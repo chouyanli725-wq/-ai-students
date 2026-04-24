@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>大学生AI求职助手</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="index.css">
+  <style>
+    /* ===== Stagger Fade-in Animation ===== */
+    .stagger-item {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .stagger-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== Page Overall Fade-in ===== */
+    body {
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    body.loaded {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Particle Background -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Main Content -->
+  <div class="container">
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-icon stagger-item" data-delay="0">🎓</div>
+      <h1 class="stagger-item" data-delay="100">大学生AI求职助手</h1>
+      <p class="stagger-item" data-delay="200">从「我该投什么」开始，AI陪你走完求职每一步</p>
+
+      <!-- Stats Row -->
+      <div class="stats-row stagger-item" data-delay="300">
+        <div class="stat-item">
+          <span class="stat-number" data-target="10" data-suffix="万+">0</span>
+          <span class="stat-label">用户</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="50" data-suffix="%">0</span>
+          <span class="stat-label">简历通过率提升</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="30" data-suffix="%">0</span>
+          <span class="stat-label">求职周期缩短</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grade Selection Section -->
+    <section class="grade-section">
+      <h2 class="grade-title stagger-item" data-delay="400">选择你的阶段</h2>
+      <div class="grade-grid">
+        <div class="grade-card stagger-item" data-delay="500" data-href="home-sophomore.html">
+          <div class="grade-icon orange">🎨</div>
+          <div class="grade-info">
+            <div class="grade-name">大二 · 探索期</div>
+            <div class="grade-desc">了解行业方向，发现兴趣领域</div>
+          </div>
+          <div class="grade-arrow">›</div>
+        </div>
+        <div class="grade-card stagger-item" data-delay="600" data-href="home-junior.html">
+          <div class="grade-icon green">🎯</div>
+          <div class="grade-info">
+            <div class="grade-name">大三 · 建设期</div>
+            <div class="grade-desc">积累项目经验，打磨求职简历</div>
+          </div>
+          <div class="grade-arrow">›</div>
+        </div>
+        <div class="grade-card stagger-item" data-delay="700" data-href="home-senior.html">
+          <div class="grade-icon blue">🚀</div>
+          <div class="grade-info">
+            <div class="grade-name">大四 · 冲刺期</div>
+            <div class="grade-desc">高效投递策略，拿下心仪Offer</div>
+          </div>
+          <div class="grade-arrow">›</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features stagger-item" data-delay="800">
+      <div class="feature-item">
+        <div class="feature-icon">📋</div>
+        <div class="feature-text">JD翻译官</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🎤</div>
+        <div class="feature-text">AI面试官</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🌳</div>
+        <div class="feature-text">技能树</div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer stagger-item" data-delay="900">
+      AI求职助手 v2.0 · 让求职更简单
+    </footer>
+
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // ===== 1. Particle Background =====
+      function createParticles() {
+        var container = document.getElementById('particles');
+        var count = 15 + Math.floor(Math.random() * 6); // 15~20
+        for (var i = 0; i < count; i++) {
+          var particle = document.createElement('div');
+          particle.className = 'particle';
+          var size = 4 + Math.random() * 8;           // 4~12px
+          var left = Math.random() * 100;              // 0~100%
+          var duration = 8 + Math.random() * 12;       // 8~20s
+          var delay = Math.random() * duration;         // random start
+          var opacity = 0.08 + Math.random() * 0.2;    // 0.08~0.28
+
+          particle.style.width = size + 'px';
+          particle.style.height = size + 'px';
+          particle.style.left = left + '%';
+          particle.style.animationDuration = duration + 's';
+          particle.style.animationDelay = '-' + delay + 's';
+          particle.style.opacity = opacity;
+          container.appendChild(particle);
+        }
+      }
+
+      // ===== 2. Stagger Fade-in =====
+      function runStaggerAnimations() {
+        var items = document.querySelectorAll('.stagger-item');
+        items.forEach(function (item) {
+          var delay = parseInt(item.getAttribute('data-delay'), 10) || 0;
+          setTimeout(function () {
+            item.classList.add('visible');
+          }, delay);
+        });
+      }
+
+      // ===== 3. Number Scroll Animation (starts 1s after page load) =====
+      function startNumberAnimations() {
+        var numbers = document.querySelectorAll('.stat-number');
+        numbers.forEach(function (el) {
+          var target = parseInt(el.getAttribute('data-target'), 10);
+          var suffix = el.getAttribute('data-suffix') || '';
+          animateNumber(el, target, 1500, suffix);
+        });
+      }
+
+      // ===== 4. Card Click: Ripple + Navigate =====
+      function initGradeCards() {
+        var cards = document.querySelectorAll('.grade-card');
+        cards.forEach(function (card) {
+          card.addEventListener('click', function (e) {
+            // Ripple effect
+            addRipple(e, card);
+
+            // Navigate after ripple animation
+            var href = card.getAttribute('data-href');
+            if (href) {
+              setTimeout(function () {
+                navigateTo(href);
+              }, 400);
+            }
+          });
+        });
+      }
+
+      // ===== 5. Page Enter: overall fade-in =====
+      function pageEnter() {
+        document.body.classList.add('loaded');
+      }
+
+      // ===== Init =====
+      document.addEventListener('DOMContentLoaded', function () {
+        createParticles();
+        pageEnter();
+        runStaggerAnimations();
+        initGradeCards();
+
+        // Number animations start 1s after page load
+        setTimeout(startNumberAnimations, 1000);
+      });
+
+    })();
+  </script>
+</body>
+</html>

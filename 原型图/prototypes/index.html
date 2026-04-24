@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大学生AI求职助手</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: linear-gradient(135deg, #4F6EF7 0%, #3B54D6 100%);
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 0 24px;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 40px 0;
+}
+.hero-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.hero p {
+  font-size: 16px;
+  opacity: 0.9;
+  line-height: 1.6;
+}
+
+/* Grade Selection */
+.grade-section {
+  margin-top: 32px;
+}
+.grade-title {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+.grade-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.grade-card {
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 16px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.grade-card:hover {
+  background: rgba(255,255,255,0.2);
+  transform: translateY(-2px);
+  border-color: rgba(255,255,255,0.4);
+}
+.grade-card:active {
+  transform: scale(0.98);
+}
+.grade-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.grade-icon.orange { background: rgba(255,149,0,0.3); }
+.grade-icon.green { background: rgba(52,199,89,0.3); }
+.grade-icon.blue { background: rgba(79,110,247,0.3); }
+.grade-info { flex: 1; }
+.grade-name {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.grade-desc {
+  font-size: 13px;
+  opacity: 0.8;
+}
+.grade-arrow {
+  font-size: 20px;
+  opacity: 0.6;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 24px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in {
+  animation: fadeInUp 0.6s ease forwards;
+}
+.delay-1 { animation-delay: 0.15s; opacity: 0; }
+.delay-2 { animation-delay: 0.3s; opacity: 0; }
+.delay-3 { animation-delay: 0.45s; opacity: 0; }
+.delay-4 { animation-delay: 0.6s; opacity: 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="hero animate-in">
+    <div class="hero-icon">&#127891;</div>
+    <h1>大学生AI求职助手</h1>
+    <p>从"我该投什么"开始<br>AI陪你走完求职每一步</p>
+  </div>
+
+  <div class="grade-section">
+    <div class="grade-title animate-in delay-1">选择你的阶段</div>
+    <div class="grade-grid">
+      <div class="grade-card animate-in delay-2" onclick="enterApp('sophomore')">
+        <div class="grade-icon orange">&#127912;</div>
+        <div class="grade-info">
+          <div class="grade-name">大二 · 探索期</div>
+          <div class="grade-desc">建立职业认知，找到适合方向</div>
+        </div>
+        <div class="grade-arrow">&#8250;</div>
+      </div>
+      <div class="grade-card animate-in delay-3" onclick="enterApp('junior')">
+        <div class="grade-icon green">&#127919;</div>
+        <div class="grade-info">
+          <div class="grade-name">大三 · 建设期</div>
+          <div class="grade-desc">补齐技能差距，积累项目经验</div>
+        </div>
+        <div class="grade-arrow">&#8250;</div>
+      </div>
+      <div class="grade-card animate-in delay-4" onclick="enterApp('senior')">
+        <div class="grade-icon blue">&#128640;</div>
+        <div class="grade-info">
+          <div class="grade-name">大四 · 冲刺期</div>
+          <div class="grade-desc">精准投递简历，高效拿到offer</div>
+        </div>
+        <div class="grade-arrow">&#8250;</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  AI求职助手 v1.0 · 让求职更简单
+</div>
+
+<script>
+function enterApp(grade) {
+  const pages = {
+    sophomore: 'home-sophomore.html',
+    junior: 'home-junior.html',
+    senior: 'home-senior.html'
+  };
+  window.location.href = pages[grade];
+}
+</script>
+
+</body>
+</html>

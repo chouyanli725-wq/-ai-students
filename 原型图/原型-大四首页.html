@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>大学生AI求职助手 - 大四冲刺期</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="home.css">
+  <style>
+    /* ===== 大四冲刺期首页专属样式 ===== */
+
+    /* 冲刺期主题色 */
+    .tab-item.active { color: #4F6EF7; }
+
+    /* 漏斗柱状条初始宽度为0，通过JS动画展开 */
+    .funnel-bar {
+      width: 0;
+    }
+
+    /* 面试卡片增强 */
+    .interview-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .interview-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: #4F6EF7;
+      border-radius: 0 4px 4px 0;
+    }
+    .interview-card .interview-round {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(79,110,247,0.12);
+      color: #4F6EF7;
+      margin-top: 6px;
+    }
+    .interview-card .btn-mock {
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #4F6EF7 0%, #3B54D6 100%);
+      color: #fff;
+      white-space: nowrap;
+      transition: all 0.2s;
+      box-shadow: 0 2px 8px rgba(79,110,247,0.25);
+      flex-shrink: 0;
+    }
+    .interview-card .btn-mock:hover {
+      box-shadow: 0 4px 14px rgba(79,110,247,0.4);
+      transform: translateY(-1px);
+    }
+    .interview-card .btn-mock:active {
+      transform: scale(0.96);
+    }
+
+    /* 岗位匹配卡片增强 */
+    .match-card {
+      position: relative;
+    }
+    .match-card .match-reason {
+      font-size: 12px;
+      color: #8E8E93;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .match-card .match-score-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      align-self: center;
+    }
+    .match-card .match-percent {
+      font-size: 11px;
+      color: #8E8E93;
+      margin-top: 2px;
+    }
+
+    /* 投递数据卡片 */
+    .funnel-update-time {
+      font-size: 12px;
+      color: #AEAEB2;
+    }
+
+    /* 滚动进入动画增强 */
+    .scroll-animate {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .scroll-animate.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <div class="container">
+
+      <!-- ===== 1. 欢迎头部 ===== -->
+      <div class="welcome-header scroll-animate">
+        <div class="welcome-row">
+          <div class="welcome-text">
+            <h2>Hi 同学，冲刺加油！</h2>
+            <p>
+              <span class="header-badge blue">冲刺期</span>
+            </p>
+          </div>
+          <a href="profile.html" class="welcome-avatar" title="个人中心">
+            👤
+          </a>
+        </div>
+      </div>
+
+      <!-- ===== 2. 投递漏斗区 ===== -->
+      <div class="card scroll-animate" style="margin-top: 16px;">
+        <div class="card-header">
+          <h3 class="card-title">投递数据</h3>
+          <span class="funnel-update-time">更新于 2小时前</span>
+        </div>
+        <div class="funnel-container">
+          <!-- 已投递 -->
+          <div class="funnel-item" onclick="Toast.info('已投递 32 家公司，最近投递：字节跳动·产品经理')">
+            <span class="funnel-number">32</span>
+            <div class="funnel-bar-bg">
+              <div class="funnel-bar blue" data-width="100%">
+                <span class="funnel-label">已投递</span>
+              </div>
+            </div>
+          </div>
+          <!-- 简历通过 -->
+          <div class="funnel-item" onclick="Toast.info('简历通过 12 家，通过率 37.5%')">
+            <span class="funnel-number">12</span>
+            <div class="funnel-bar-bg">
+              <div class="funnel-bar green" data-width="37.5%">
+                <span class="funnel-label">简历通过</span>
+              </div>
+            </div>
+          </div>
+          <!-- 面试中 -->
+          <div class="funnel-item" onclick="Toast.info('面试中 5 家，保持状态，加油！')">
+            <span class="funnel-number">5</span>
+            <div class="funnel-bar-bg">
+              <div class="funnel-bar orange" data-width="15.6%">
+                <span class="funnel-label">面试中</span>
+              </div>
+            </div>
+          </div>
+          <!-- 待回复 -->
+          <div class="funnel-item" onclick="Toast.info('待回复 15 家，平均等待 5.2 天')">
+            <span class="funnel-number">15</span>
+            <div class="funnel-bar-bg">
+              <div class="funnel-bar gray" data-width="46.9%">
+                <span class="funnel-label">待回复</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 3. 即将到来的面试区 ===== -->
+      <div class="section scroll-animate">
+        <div class="section-header">
+          <h3 class="section-title">Upcoming 面试</h3>
+        </div>
+
+        <!-- 字节跳动 -->
+        <div class="interview-card">
+          <div class="interview-info">
+            <div class="interview-company">字节跳动 · 产品经理</div>
+            <div class="interview-meta">明天 14:00</div>
+            <span class="interview-round">二面</span>
+          </div>
+          <a href="mock-interview.html?company=字节跳动&role=产品经理" class="btn-mock">模拟训练</a>
+        </div>
+
+        <!-- 美团 -->
+        <div class="interview-card">
+          <div class="interview-info">
+            <div class="interview-company">美团 · 产品运营</div>
+            <div class="interview-meta">4月20日 10:00</div>
+            <span class="interview-round">一面</span>
+          </div>
+          <a href="mock-interview.html?company=美团&role=产品运营" class="btn-mock">模拟训练</a>
+        </div>
+
+        <!-- 腾讯 -->
+        <div class="interview-card">
+          <div class="interview-info">
+            <div class="interview-company">腾讯 · 用户研究</div>
+            <div class="interview-meta">4月22日 15:00</div>
+            <span class="interview-round">HR面</span>
+          </div>
+          <a href="mock-interview.html?company=腾讯&role=用户研究" class="btn-mock">模拟训练</a>
+        </div>
+      </div>
+
+      <!-- ===== 4. 高匹配岗位区 ===== -->
+      <div class="section scroll-animate">
+        <div class="section-header">
+          <h3 class="section-title">高匹配岗位</h3>
+          <a href="javascript:void(0)" class="section-more" onclick="Toast.info('更多岗位即将上线')">更多 &gt;</a>
+        </div>
+
+        <!-- 腾讯 · 产品经理 -->
+        <div class="match-card" onclick="window.location.href='jd-result-senior.html'">
+          <div class="match-logo">🐧</div>
+          <div class="match-info">
+            <div class="match-title">腾讯 · 产品经理（实习）</div>
+            <div class="match-tags">
+              <span class="tag tag-primary">深圳</span>
+              <span class="tag tag-gray">本科</span>
+              <span class="tag tag-primary">产品</span>
+            </div>
+            <div class="match-reason">你的项目经历高度匹配</div>
+          </div>
+          <div class="match-score-wrap">
+            <span class="match-score high" data-target="82">0%</span>
+            <span class="match-percent">匹配度</span>
+          </div>
+        </div>
+
+        <!-- 阿里 · 数据分析师 -->
+        <div class="match-card" onclick="window.location.href='jd-result-senior.html'">
+          <div class="match-logo">🧡</div>
+          <div class="match-info">
+            <div class="match-title">阿里 · 数据分析师</div>
+            <div class="match-tags">
+              <span class="tag tag-warning">杭州</span>
+              <span class="tag tag-gray">本科</span>
+              <span class="tag tag-warning">数据</span>
+            </div>
+            <div class="match-reason">数据分析技能达标</div>
+          </div>
+          <div class="match-score-wrap">
+            <span class="match-score medium" data-target="75">0%</span>
+            <span class="match-percent">匹配度</span>
+          </div>
+        </div>
+
+        <!-- 快手 · 产品运营 -->
+        <div class="match-card" onclick="window.location.href='jd-result-senior.html'">
+          <div class="match-logo">📹</div>
+          <div class="match-info">
+            <div class="match-title">快手 · 产品运营</div>
+            <div class="match-tags">
+              <span class="tag tag-danger">北京</span>
+              <span class="tag tag-gray">本科</span>
+              <span class="tag tag-danger">运营</span>
+            </div>
+            <div class="match-reason">运营经验需要加强</div>
+          </div>
+          <div class="match-score-wrap">
+            <span class="match-score medium" data-target="68">0%</span>
+            <span class="match-percent">匹配度</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.container -->
+  </div><!-- /.page -->
+
+  <!-- ===== 5. 底部 Tab 栏 ===== -->
+  <nav class="tab-bar">
+    <a href="home-senior.html" class="tab-item active">
+      <span class="tab-icon">🏠</span>
+      <span class="tab-label">首页</span>
+    </a>
+    <a href="jd-translator.html" class="tab-item">
+      <span class="tab-icon">📋</span>
+      <span class="tab-label">投递</span>
+    </a>
+    <a href="mock-interview.html" class="tab-item">
+      <span class="tab-icon">🎤</span>
+      <span class="tab-label">面试</span>
+    </a>
+    <a href="profile.html" class="tab-item">
+      <span class="tab-icon">👤</span>
+      <span class="tab-label">我的</span>
+    </a>
+  </nav>
+
+  <script src="common.js"></script>
+  <script>
+    // ===== 漏斗柱状条加载动画 =====
+    function animateFunnelBars() {
+      const bars = document.querySelectorAll('.funnel-bar[data-width]');
+      bars.forEach((bar, index) => {
+        setTimeout(() => {
+          bar.style.width = bar.dataset.width;
+        }, 200 + index * 150);
+      });
+    }
+
+    // ===== 匹配度数字滚动动画 =====
+    function animateMatchScores() {
+      const scores = document.querySelectorAll('.match-score[data-target]');
+      scores.forEach(el => {
+        const target = parseInt(el.dataset.target, 10);
+        animateNumber(el, target, 1200, '%');
+      });
+    }
+
+    // ===== 滚动进入动画（IntersectionObserver） =====
+    function initScrollAnimations() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+
+            // 如果是漏斗区，触发柱状条动画
+            if (entry.target.querySelector('.funnel-bar')) {
+              animateFunnelBars();
+            }
+
+            // 如果是匹配岗位区，触发数字动画
+            if (entry.target.querySelector('.match-score[data-target]')) {
+              animateMatchScores();
+            }
+          }
+        });
+      }, { threshold: 0.15 });
+
+      document.querySelectorAll('.scroll-animate').forEach(el => {
+        observer.observe(el);
+      });
+    }
+
+    // ===== Tab 栏切换动画 =====
+    document.querySelectorAll('.tab-item').forEach(tab => {
+      tab.addEventListener('click', function(e) {
+        if (this.classList.contains('active')) return;
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        this.querySelector('.tab-icon').style.transform = 'scale(1.2)';
+        setTimeout(() => {
+          this.querySelector('.tab-icon').style.transform = '';
+        }, 200);
+      });
+    });
+
+    // ===== 页面加载初始化 =====
+    document.addEventListener('DOMContentLoaded', () => {
+      initScrollAnimations();
+    });
+  </script>
+
+</body>
+</html>

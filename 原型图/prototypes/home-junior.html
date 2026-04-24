@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大学生AI求职助手 - 首页（建设期）</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #F5F5F7;
+  color: #1C1C1E;
+  line-height: 1.6;
+  padding-bottom: 80px;
+}
+.container { max-width: 768px; margin: 0 auto; padding: 0 16px; }
+
+.header {
+  background: #fff;
+  padding: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #F2F2F7;
+}
+.header-content {
+  max-width: 768px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.welcome-text { font-size: 18px; font-weight: 600; }
+.stage-tag {
+  background: #E8F9EE;
+  color: #34C759;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+/* Skill Progress Ring */
+.skill-progress-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.ring-container {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+}
+.ring-svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: #F2F2F7; stroke-width: 8; }
+.ring-fill {
+  fill: none;
+  stroke: #34C759;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 251.2;
+  stroke-dashoffset: 138.16;
+  transition: stroke-dashoffset 1s ease-out;
+}
+.ring-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.ring-percent { font-size: 24px; font-weight: 700; color: #34C759; }
+.ring-label { font-size: 11px; color: #8E8E93; }
+
+.skill-info { flex: 1; }
+.skill-info h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.skill-info p { font-size: 14px; color: #636366; margin-bottom: 12px; }
+.target-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #EEF1FE;
+  color: #4F6EF7;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 24px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Task List */
+.task-card { padding: 12px 16px; }
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #F2F2F7;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.task-item:last-child { border-bottom: none; }
+.task-item:hover { background: #FAFAFA; margin: 0 -16px; padding: 12px 16px; border-radius: 8px; }
+
+.checkbox {
+  width: 22px; height: 22px;
+  border: 2px solid #E5E5EA;
+  border-radius: 6px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+.checkbox.checked {
+  background: #34C759;
+  border-color: #34C759;
+}
+.checkbox.checked::after {
+  content: "✓";
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.task-content { flex: 1; }
+.task-title {
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  transition: all 0.2s ease;
+}
+.task-title.done { text-decoration: line-through; color: #C7C7CC; }
+.task-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tag {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.tag-green { background: #E8F9EE; color: #34C759; }
+.tag-orange { background: #FFF4E5; color: #FF9500; }
+.tag-red { background: #FFEBEA; color: #FF3B30; }
+.task-due { font-size: 12px; color: #8E8E93; margin-top: 6px; }
+
+/* Gap Card */
+.gap-card {
+  background: linear-gradient(135deg, #fff 0%, #F0FFF4 100%);
+  border: 1px solid #E8F9EE;
+}
+.gap-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.gap-card p { font-size: 14px; color: #636366; margin-bottom: 16px; }
+.btn-secondary {
+  background: #fff;
+  color: #1C1C1E;
+  border: 1px solid #E5E5EA;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-secondary:hover { background: #F5F5F7; }
+.btn-primary {
+  background: #4F6EF7;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-primary:hover { background: #3B54D6; }
+
+/* Date Label */
+.date-label {
+  font-size: 13px;
+  color: #8E8E93;
+  margin-bottom: 12px;
+}
+
+/* Milestone */
+.milestone-banner {
+  background: linear-gradient(135deg, #34C759 0%, #2DAF4C 100%);
+  color: #fff;
+  padding: 16px 20px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+}
+.milestone-banner.show { display: flex; }
+.milestone-banner .m-icon { font-size: 28px; }
+.milestone-banner .m-text { flex: 1; }
+.milestone-banner .m-title { font-size: 15px; font-weight: 600; }
+.milestone-banner .m-desc { font-size: 13px; opacity: 0.9; }
+
+/* Tab Bar */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #F2F2F7;
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 16px;
+  cursor: pointer;
+  color: #8E8E93;
+  transition: color 0.2s ease;
+}
+.tab-item.active { color: #4F6EF7; }
+.tab-item .tab-icon { font-size: 22px; }
+.tab-item .tab-label { font-size: 11px; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 200;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeInUp 0.5s ease forwards; }
+.delay-1 { animation-delay: 0.1s; opacity: 0; }
+.delay-2 { animation-delay: 0.2s; opacity: 0; }
+
+/* Confetti */
+.confetti {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: #34C759;
+  position: absolute;
+  animation: confetti-fall 2s ease-out forwards;
+  z-index: 300;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(300px) rotate(720deg); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-content">
+    <div class="welcome-text">早安，继续建设你的能力！</div>
+    <div class="stage-tag">建设期</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Milestone Banner -->
+  <div class="milestone-banner" id="milestone">
+    <div class="m-icon">&#127881;</div>
+    <div class="m-text">
+      <div class="m-title">里程碑达成！</div>
+      <div class="m-desc">技能树完成度达到 50%，继续加油！</div>
+    </div>
+  </div>
+
+  <!-- Skill Progress -->
+  <div class="card skill-progress-card animate-in" style="margin-top: 16px;">
+    <div class="ring-container">
+      <svg class="ring-svg" width="100" height="100" viewBox="0 0 100 100">
+        <circle class="ring-bg" cx="50" cy="50" r="40"/>
+        <circle class="ring-fill" id="ringFill" cx="50" cy="50" r="40"/>
+      </svg>
+      <div class="ring-text">
+        <div class="ring-percent" id="ringPercent">45%</div>
+        <div class="ring-label">完成度</div>
+      </div>
+    </div>
+    <div class="skill-info">
+      <h3>技能树进度</h3>
+      <p>距离目标岗位还差 3 项核心技能</p>
+      <div class="target-badge">&#127942; 目标：产品经理</div>
+    </div>
+  </div>
+
+  <!-- Today's Tasks -->
+  <div class="section-title animate-in delay-1">
+    <span>今日任务</span>
+    <span style="font-size: 13px; color: #4F6EF7; font-weight: 400; cursor: pointer;" onclick="showToast('查看全部任务')">查看全部</span>
+  </div>
+  <div class="date-label animate-in delay-1">4月17日 周四</div>
+
+  <div class="card task-card animate-in delay-1">
+    <div class="task-item" onclick="toggleTask(this)">
+      <div class="checkbox"></div>
+      <div class="task-content">
+        <div class="task-title">完成Axure基础教程</div>
+        <div class="task-meta">
+          <span class="tag tag-green">核心技能</span>
+          <span class="tag tag-orange">优先级高</span>
+        </div>
+        <div class="task-due">截止：今天 23:59</div>
+      </div>
+    </div>
+    <div class="task-item" onclick="toggleTask(this)">
+      <div class="checkbox"></div>
+      <div class="task-content">
+        <div class="task-title">阅读《人人都是产品经理》第3章</div>
+        <div class="task-meta">
+          <span class="tag tag-green">核心技能</span>
+        </div>
+        <div class="task-due">截止：明天 23:59</div>
+      </div>
+    </div>
+    <div class="task-item" onclick="toggleTask(this)">
+      <div class="checkbox checked"></div>
+      <div class="task-content">
+        <div class="task-title done">整理项目经历素材</div>
+        <div class="task-meta">
+          <span class="tag tag-green">简历准备</span>
+        </div>
+        <div class="task-due">已完成</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gap Analysis Entry -->
+  <div class="card gap-card animate-in delay-2" onclick="showToast('进入Gap分析')">
+    <h3>&#128202; Gap分析</h3>
+    <p>清晰了解"你在哪、要去哪、差什么"，生成个性化建设路线</p>
+    <button class="btn-secondary">查看Gap分析</button>
+  </div>
+
+  <!-- Resume Builder Entry -->
+  <div class="card animate-in delay-2" style="cursor: pointer;" onclick="showToast('进入简历生成')">
+    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">&#128196; 简历初稿生成</h3>
+    <p style="font-size: 14px; color: #636366; margin-bottom: 16px;">基于已有经历，AI帮你从0到1写出第一份简历</p>
+    <button class="btn-primary">开始生成</button>
+  </div>
+
+</div>
+
+<!-- Bottom Tab Bar -->
+<div class="tab-bar">
+  <div class="tab-item active">
+    <div class="tab-icon">&#127968;</div>
+    <div class="tab-label">首页</div>
+  </div>
+  <div class="tab-item" onclick="window.location.href='skill-tree.html'">
+    <div class="tab-icon">&#127919;</div>
+    <div class="tab-label">技能树</div>
+  </div>
+  <div class="tab-item" onclick="window.location.href='task-management.html'">
+    <div class="tab-icon">&#128203;</div>
+    <div class="tab-label">任务</div>
+  </div>
+  <div class="tab-item" onclick="window.location.href='profile.html'">
+    <div class="tab-icon">&#128100;</div>
+    <div class="tab-label">我的</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function toggleTask(el) {
+  const checkbox = el.querySelector('.checkbox');
+  const title = el.querySelector('.task-title');
+  const isChecked = checkbox.classList.contains('checked');
+
+  if (isChecked) {
+    checkbox.classList.remove('checked');
+    title.classList.remove('done');
+  } else {
+    checkbox.classList.add('checked');
+    title.classList.add('done');
+    showToast('任务完成！技能树进度 +5%');
+    updateProgress();
+  }
+}
+
+let currentProgress = 45;
+function updateProgress() {
+  currentProgress = Math.min(currentProgress + 5, 100);
+  const ringFill = document.getElementById('ringFill');
+  const ringPercent = document.getElementById('ringPercent');
+  const circumference = 251.2;
+  const offset = circumference - (currentProgress / 100) * circumference;
+  ringFill.style.strokeDashoffset = offset;
+  ringPercent.textContent = currentProgress + '%';
+
+  if (currentProgress === 50) {
+    showMilestone();
+  }
+}
+
+function showMilestone() {
+  const banner = document.getElementById('milestone');
+  banner.classList.add('show');
+  createConfetti();
+  setTimeout(() => banner.classList.remove('show'), 4000);
+}
+
+function createConfetti() {
+  const colors = ['#34C759', '#4F6EF7', '#FF9500', '#5AC8FA', '#FF3B30'];
+  for (let i = 0; i < 20; i++) {
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti';
+    confetti.style.left = Math.random() * 100 + '%';
+    confetti.style.top = '100px';
+    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+    document.body.appendChild(confetti);
+    setTimeout(() => confetti.remove(), 2500);
+  }
+}
+
+document.querySelectorAll('.tab-item').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>

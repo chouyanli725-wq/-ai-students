@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>JD翻译官 - 敢步</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* ========== Page-specific styles ========== */
+    .jd-hero {
+      padding: var(--space-lg) 0 var(--space-md);
+      text-align: center;
+    }
+
+    .jd-hero__icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto var(--space-md);
+      background: linear-gradient(135deg, var(--accent-light), var(--info-light));
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .jd-hero__title {
+      font-size: var(--font-xl);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: var(--space-xs);
+    }
+
+    .jd-hero__desc {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* JD Input Card */
+    .jd-input-card {
+      margin-bottom: var(--space-lg);
+    }
+
+    .jd-textarea-wrap {
+      position: relative;
+      margin-bottom: var(--space-sm);
+    }
+
+    .jd-textarea {
+      width: 100%;
+      min-height: 180px;
+      padding: var(--space-md);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      font-size: var(--font-md);
+      color: var(--text);
+      resize: vertical;
+      line-height: 1.7;
+      transition: all var(--transition-fast);
+    }
+
+    .jd-textarea::placeholder {
+      color: var(--text-light);
+    }
+
+    .jd-textarea:focus {
+      border-color: var(--primary);
+      background: var(--card);
+      box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+    }
+
+    .jd-char-count {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      font-size: var(--font-xs);
+      color: var(--text-light);
+      pointer-events: none;
+    }
+
+    .jd-char-count--warn {
+      color: var(--warning);
+    }
+
+    .jd-platform-hint {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: var(--font-xs);
+      color: var(--text-light);
+      margin-bottom: var(--space-md);
+    }
+
+    .jd-platform-hint svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--text-light);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    /* Translation Results */
+    .translate-results {
+      display: none;
+    }
+
+    .translate-results--visible {
+      display: block;
+      animation: fadeInUp 0.5s ease;
+    }
+
+    .section-title {
+      font-size: var(--font-lg);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Accordion Card */
+    .accordion-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-md);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+      overflow: hidden;
+      transition: all var(--transition-normal);
+    }
+
+    .accordion-card__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-lg);
+      cursor: pointer;
+      user-select: none;
+      transition: background var(--transition-fast);
+    }
+
+    .accordion-card__header:active {
+      background: var(--bg);
+    }
+
+    .accordion-card__header-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .accordion-card__icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .accordion-card__icon--work {
+      background: var(--primary-light);
+    }
+
+    .accordion-card__icon--skill {
+      background: var(--accent-light);
+    }
+
+    .accordion-card__icon--bonus {
+      background: var(--secondary-light);
+    }
+
+    .accordion-card__icon--myth {
+      background: var(--info-light);
+    }
+
+    .accordion-card__label {
+      font-size: var(--font-md);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .accordion-card__arrow {
+      width: 20px;
+      height: 20px;
+      stroke: var(--text-light);
+      fill: none;
+      stroke-width: 2;
+      transition: transform var(--transition-normal);
+      flex-shrink: 0;
+    }
+
+    .accordion-card--open .accordion-card__arrow {
+      transform: rotate(180deg);
+    }
+
+    .accordion-card__body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .accordion-card--open .accordion-card__body {
+      max-height: 800px;
+    }
+
+    .accordion-card__content {
+      padding: 0 var(--space-lg) var(--space-lg);
+    }
+
+    /* Translation Table */
+    .translate-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .translate-table__row {
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .translate-table__row:last-child {
+      border-bottom: none;
+    }
+
+    .translate-table__cell {
+      padding: var(--space-sm) 0;
+      font-size: var(--font-sm);
+      line-height: 1.6;
+      vertical-align: top;
+    }
+
+    .translate-table__cell--original {
+      color: var(--text-secondary);
+      width: 45%;
+      padding-right: var(--space-md);
+      font-style: italic;
+    }
+
+    .translate-table__cell--translated {
+      color: var(--text);
+      width: 55%;
+      font-weight: 500;
+    }
+
+    .translate-table__cell--translated::before {
+      content: '→';
+      margin-right: var(--space-sm);
+      color: var(--primary);
+      font-style: normal;
+    }
+
+    /* Skill list items */
+    .skill-list-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      font-size: var(--font-sm);
+      color: var(--text);
+    }
+
+    .skill-list-item__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .skill-list-item--bonus .skill-list-item__dot {
+      background: var(--secondary);
+    }
+
+    /* Myth list */
+    .myth-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .myth-item__icon {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--danger-light);
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* ========== Gap Analysis Section ========== */
+    .gap-section {
+      margin-top: var(--space-xl);
+    }
+
+    .gap-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+      margin-bottom: var(--space-md);
+    }
+
+    .gap-item {
+      margin-bottom: var(--space-lg);
+    }
+
+    .gap-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .gap-item__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-sm);
+    }
+
+    .gap-item__name {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: var(--font-md);
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .gap-item__status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--font-xs);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+    }
+
+    .gap-item__status--good {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .gap-item__status--warn {
+      background: var(--warning-light);
+      color: #D4A017;
+    }
+
+    .gap-item__status--bad {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .gap-item__stars {
+      display: flex;
+      gap: 2px;
+      margin-bottom: var(--space-sm);
+    }
+
+    .gap-item__star {
+      width: 16px;
+      height: 16px;
+      position: relative;
+    }
+
+    .gap-item__star svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .gap-item__star--filled svg {
+      fill: var(--secondary);
+      stroke: var(--secondary);
+    }
+
+    .gap-item__star--empty svg {
+      fill: none;
+      stroke: var(--border);
+    }
+
+    .gap-progress {
+      height: 6px;
+      background: var(--border);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .gap-progress__bar {
+      height: 100%;
+      border-radius: var(--radius-full);
+      width: 0;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .gap-progress__bar--good {
+      background: linear-gradient(90deg, var(--success), #55EFC4);
+    }
+
+    .gap-progress__bar--warn {
+      background: linear-gradient(90deg, var(--warning), var(--secondary));
+    }
+
+    .gap-progress__bar--bad {
+      background: linear-gradient(90deg, var(--danger), var(--primary));
+    }
+
+    /* ========== Action Suggestion ========== */
+    .action-section {
+      margin-top: var(--space-xl);
+    }
+
+    .action-priority-card {
+      background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+      border: 1px solid rgba(var(--primary-rgb), 0.15);
+    }
+
+    .action-priority-card__label {
+      font-size: var(--font-xs);
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: var(--space-sm);
+    }
+
+    .action-priority-card__text {
+      font-size: var(--font-lg);
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.5;
+      margin-bottom: var(--space-sm);
+    }
+
+    .action-priority-card__desc {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Bottom CTA */
+    .bottom-cta {
+      margin-top: var(--space-lg);
+      text-align: center;
+      padding-bottom: var(--space-lg);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <a href="index.html" class="header__back">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </a>
+    <div class="header__title">JD翻译官</div>
+    <div class="header__action" style="visibility:hidden;">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
+    </div>
+  </header>
+
+  <!-- Page Content -->
+  <div class="container page">
+    <!-- Hero -->
+    <div class="jd-hero animate-fadeInUp">
+      <div class="jd-hero__icon">📋</div>
+      <h1 class="jd-hero__title">JD翻译官</h1>
+      <p class="jd-hero__desc">看不懂JD？帮你把招聘黑话翻译成大白话<br>还能分析你的能力差距</p>
+    </div>
+
+    <!-- JD Input -->
+    <div class="card jd-input-card animate-fadeInUp delay-2">
+      <div class="jd-textarea-wrap">
+        <textarea class="jd-textarea" id="jdInput" placeholder="把职位描述粘贴到这里...&#10;&#10;支持BOSS直聘、拉勾、猎聘等平台的JD" maxlength="5000"></textarea>
+        <div class="jd-char-count" id="charCount">0 / 5000</div>
+      </div>
+      <div class="jd-platform-hint">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        支持BOSS直聘、拉勾、猎聘、智联等主流招聘平台
+      </div>
+      <button class="btn btn--primary btn--block btn--lg" id="translateBtn">
+        开始翻译
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </button>
+    </div>
+
+    <!-- Translation Results -->
+    <div class="translate-results" id="translateResults">
+      <div class="section-title">
+        📋 翻译结果
+      </div>
+
+      <!-- Accordion 1: Real Work Content (expanded by default) -->
+      <div class="accordion-card accordion-card--open" data-accordion>
+        <div class="accordion-card__header">
+          <div class="accordion-card__header-left">
+            <div class="accordion-card__icon accordion-card__icon--work">💼</div>
+            <span class="accordion-card__label">真实工作内容</span>
+          </div>
+          <svg class="accordion-card__arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+        <div class="accordion-card__body">
+          <div class="accordion-card__content">
+            <div class="translate-table">
+              <div class="translate-table__row">
+                <div class="translate-table__cell translate-table__cell--original">"负责品牌内容矩阵的策划与执行"</div>
+                <div class="translate-table__cell translate-table__cell--translated">每天要写3-5篇推文/笔记，策划选题，追热点</div>
+              </div>
+              <div class="translate-table__row">
+                <div class="translate-table__cell translate-table__cell--original">"具备数据分析能力，能通过数据驱动内容优化"</div>
+                <div class="translate-table__cell translate-table__cell--translated">要会看阅读量、转化率数据，根据数据调整内容方向</div>
+              </div>
+              <div class="translate-table__row">
+                <div class="translate-table__cell translate-table__cell--original">"跨部门协作，推动项目落地"</div>
+                <div class="translate-table__cell translate-table__cell--translated">要跟设计、产品、市场等多部门沟通，推进项目执行</div>
+              </div>
+              <div class="translate-table__row">
+                <div class="translate-table__cell translate-table__cell--original">"对行业趋势保持敏感，持续输出洞察"</div>
+                <div class="translate-table__cell translate-table__cell--translated">每天刷竞品和行业资讯，定期写分析报告</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accordion 2: Required Skills -->
+      <div class="accordion-card" data-accordion>
+        <div class="accordion-card__header">
+          <div class="accordion-card__header-left">
+            <div class="accordion-card__icon accordion-card__icon--skill">🎯</div>
+            <span class="accordion-card__label">必备能力</span>
+          </div>
+          <svg class="accordion-card__arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+        <div class="accordion-card__body">
+          <div class="accordion-card__content">
+            <div class="skill-list-item"><span class="skill-list-item__dot"></span>文案写作能力 — 能独立产出公众号、小红书等内容</div>
+            <div class="skill-list-item"><span class="skill-list-item__dot"></span>数据分析基础 — 看懂核心指标，会用Excel做简单分析</div>
+            <div class="skill-list-item"><span class="skill-list-item__dot"></span>跨部门沟通 — 能清晰表达需求，推进协作</div>
+            <div class="skill-list-item"><span class="skill-list-item__dot"></span>内容工具熟练 — 秀米/135编辑器、Canva、剪映等</div>
+            <div class="skill-list-item"><span class="skill-list-item__dot"></span>项目执行能力 — 能把想法落地，按时交付</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accordion 3: Bonus Skills -->
+      <div class="accordion-card" data-accordion>
+        <div class="accordion-card__header">
+          <div class="accordion-card__header-left">
+            <div class="accordion-card__icon accordion-card__icon--bonus">⭐</div>
+            <span class="accordion-card__label">加分项</span>
+          </div>
+          <svg class="accordion-card__arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+        <div class="accordion-card__body">
+          <div class="accordion-card__content">
+            <div class="skill-list-item skill-list-item--bonus"><span class="skill-list-item__dot"></span>有运营过个人自媒体账号（粉丝>1000）</div>
+            <div class="skill-list-item skill-list-item--bonus"><span class="skill-list-item__dot"></span>了解SEO/SEM基础知识</div>
+            <div class="skill-list-item skill-list-item--bonus"><span class="skill-list-item__dot"></span>有视频剪辑经验（PR/剪映）</div>
+            <div class="skill-list-item skill-list-item--bonus"><span class="skill-list-item__dot"></span>有相关实习经验</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accordion 4: Common Myths -->
+      <div class="accordion-card" data-accordion>
+        <div class="accordion-card__header">
+          <div class="accordion-card__header-left">
+            <div class="accordion-card__icon accordion-card__icon--myth">💡</div>
+            <span class="accordion-card__label">常见误区</span>
+          </div>
+          <svg class="accordion-card__arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+        <div class="accordion-card__body">
+          <div class="accordion-card__content">
+            <div class="myth-item">
+              <span class="myth-item__icon">!</span>
+              <span>不是"每天写写文章就好" — 内容运营还包括选题策划、数据分析、用户运营等大量非写作工作</span>
+            </div>
+            <div class="myth-item">
+              <span class="myth-item__icon">!</span>
+              <span>不是"文科生随便做" — 需要商业思维和数据敏感度，纯文笔好是不够的</span>
+            </div>
+            <div class="myth-item">
+              <span class="myth-item__icon">!</span>
+              <span>不是"创意至上" — 大部分时候是在已有框架下优化，创意只是加分项</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gap Analysis Section -->
+      <div class="gap-section">
+        <div class="section-title">📊 能力差距分析</div>
+        <div class="gap-card">
+          <div id="gapList"></div>
+        </div>
+      </div>
+
+      <!-- Action Suggestion -->
+      <div class="action-section">
+        <div class="action-priority-card">
+          <div class="action-priority-card__label">🎯 最优先行动</div>
+          <div class="action-priority-card__text">学习数据分析基础</div>
+          <div class="action-priority-card__desc">数据分析是内容运营的核心能力之一，建议从Excel数据透视表和基础指标（PV、UV、转化率）开始学习。每天花15分钟，一周就能上手。</div>
+        </div>
+        <a href="action-plan.html" class="btn btn--primary btn--block btn--lg">
+          生成提升计划
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+      </div>
+
+      <div class="bottom-cta">
+        <a href="direction-explore.html" class="btn btn--ghost" style="font-size:var(--font-sm);">
+          ← 还没确定方向？先去探索岗位
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+  (function() {
+    'use strict';
+
+    var Ganbu = window.Ganbu;
+
+    // ========== Character Count ==========
+    var jdInput = document.getElementById('jdInput');
+    var charCount = document.getElementById('charCount');
+
+    jdInput.addEventListener('input', function() {
+      var len = jdInput.value.length;
+      charCount.textContent = len + ' / 5000';
+      if (len > 4500) {
+        charCount.classList.add('jd-char-count--warn');
+      } else {
+        charCount.classList.remove('jd-char-count--warn');
+      }
+    });
+
+    // ========== Translate Button ==========
+    var translateBtn = document.getElementById('translateBtn');
+    var translateResults = document.getElementById('translateResults');
+
+    translateBtn.addEventListener('click', function() {
+      var jdText = jdInput.value.trim();
+
+      if (!jdText) {
+        Ganbu.Toast.warning('请先粘贴职位描述内容');
+        jdInput.focus();
+        return;
+      }
+
+      if (jdText.length < 20) {
+        Ganbu.Toast.warning('内容太少了，请粘贴完整的JD');
+        jdInput.focus();
+        return;
+      }
+
+      Ganbu.Loading.show('正在翻译JD，分析能力差距...');
+
+      setTimeout(function() {
+        Ganbu.Loading.hide();
+        translateResults.classList.add('translate-results--visible');
+
+        // Render gap analysis
+        renderGapAnalysis();
+
+        // Scroll to results
+        setTimeout(function() {
+          translateResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+
+        // Animate progress bars after a short delay
+        setTimeout(function() {
+          animateProgressBars();
+        }, 600);
+      }, 2500);
+    });
+
+    // ========== Accordion Logic ==========
+    document.querySelectorAll('[data-accordion]').forEach(function(card) {
+      var header = card.querySelector('.accordion-card__header');
+      header.addEventListener('click', function() {
+        card.classList.toggle('accordion-card--open');
+      });
+    });
+
+    // ========== Gap Analysis Data ==========
+    var gapData = [
+      {
+        name: '文案写作',
+        status: 'good',
+        statusText: '已具备',
+        stars: 4,
+        percent: 80
+      },
+      {
+        name: '数据分析',
+        status: 'bad',
+        statusText: '需补足',
+        stars: 1,
+        percent: 20
+      },
+      {
+        name: '跨部门沟通',
+        status: 'warn',
+        statusText: '需提升',
+        stars: 2,
+        percent: 40
+      },
+      {
+        name: '内容工具',
+        status: 'good',
+        statusText: '基本匹配',
+        stars: 3,
+        percent: 60
+      }
+    ];
+
+    // ========== Render Gap Analysis ==========
+    function renderGapAnalysis() {
+      var gapList = document.getElementById('gapList');
+      gapList.innerHTML = '';
+
+      gapData.forEach(function(item) {
+        var starsHtml = '';
+        for (var i = 1; i <= 5; i++) {
+          if (i <= item.stars) {
+            starsHtml += '<span class="gap-item__star gap-item__star--filled"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>';
+          } else {
+            starsHtml += '<span class="gap-item__star gap-item__star--empty"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>';
+          }
+        }
+
+        var barClass = item.status === 'good' ? 'good' : item.status === 'warn' ? 'warn' : 'bad';
+
+        var html =
+          '<div class="gap-item">' +
+            '<div class="gap-item__header">' +
+              '<div class="gap-item__name">' + item.name + '</div>' +
+              '<span class="gap-item__status gap-item__status--' + item.status + '">' +
+                (item.status === 'good' ? '✅ ' : item.status === 'warn' ? '⚠️ ' : '❌ ') +
+                item.statusText +
+              '</span>' +
+            '</div>' +
+            '<div class="gap-item__stars">' + starsHtml + '</div>' +
+            '<div class="gap-progress">' +
+              '<div class="gap-progress__bar gap-progress__bar--' + barClass + '" data-percent="' + item.percent + '"></div>' +
+            '</div>' +
+          '</div>';
+
+        gapList.innerHTML += html;
+      });
+    }
+
+    // ========== Animate Progress Bars ==========
+    function animateProgressBars() {
+      document.querySelectorAll('.gap-progress__bar').forEach(function(bar) {
+        var percent = bar.dataset.percent;
+        bar.style.width = percent + '%';
+      });
+    }
+
+    // ========== Init ==========
+    Ganbu.PageTransition.init();
+    Ganbu.observeAnimations();
+
+  })();
+  </script>
+</body>
+</html>

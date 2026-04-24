@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JD翻译官 - 大三版结果</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* ===== JD Result Page Styles ===== */
+
+    /* Job Info Header */
+    .job-header {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .job-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 4px;
+    }
+    .job-company {
+      font-size: 15px;
+      color: #4F6EF7;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .job-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .job-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      background: #F2F2F7;
+      color: #636366;
+    }
+
+    /* Tab Switcher */
+    .tabs-container {
+      background: #fff;
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 16px;
+      display: flex;
+      position: relative;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 0;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #8E8E93;
+      cursor: pointer;
+      transition: color 0.3s;
+      position: relative;
+      z-index: 2;
+      border-radius: 10px;
+    }
+    .tab-btn.active {
+      color: #4F6EF7;
+    }
+    .tab-indicator {
+      position: absolute;
+      bottom: 4px;
+      height: calc(100% - 8px);
+      background: #EEF1FE;
+      border-radius: 10px;
+      transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1;
+    }
+
+    /* Tab Panel */
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* ===== Tab1: Skill Tree ===== */
+    .skill-section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .skill-section-title .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .skill-section-title .badge.must { background: rgba(255,59,48,0.1); color: #FF3B30; }
+    .skill-section-title .badge.bonus { background: rgba(255,149,0,0.1); color: #FF9500; }
+
+    .skill-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      border-left: 4px solid transparent;
+    }
+    .skill-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      transform: translateY(-1px);
+    }
+    .skill-card:active { transform: scale(0.98); }
+    .skill-card.completed {
+      border-left-color: #34C759;
+    }
+    .skill-card.in-progress {
+      border-left-color: #FF9500;
+    }
+    .skill-card.not-started {
+      border-left-color: #C7C7CC;
+    }
+    .skill-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .skill-card.completed .skill-icon {
+      background: rgba(52,199,89,0.12);
+      color: #34C759;
+    }
+    .skill-card.in-progress .skill-icon {
+      background: rgba(255,149,0,0.12);
+      color: #FF9500;
+    }
+    .skill-card.not-started .skill-icon {
+      background: #F2F2F7;
+      color: #8E8E93;
+    }
+    .skill-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .skill-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1C1C1E;
+    }
+    .skill-status {
+      font-size: 12px;
+      margin-top: 2px;
+    }
+    .skill-card.completed .skill-status { color: #34C759; }
+    .skill-card.in-progress .skill-status { color: #FF9500; }
+    .skill-card.not-started .skill-status { color: #8E8E93; }
+    .skill-progress-bar {
+      width: 100%;
+      height: 4px;
+      background: #F2F2F7;
+      border-radius: 2px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .skill-progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .skill-card.completed .skill-progress-fill { background: #34C759; }
+    .skill-card.in-progress .skill-progress-fill { background: #FF9500; }
+    .skill-card.not-started .skill-progress-fill { background: #C7C7CC; }
+    .skill-arrow {
+      color: #C7C7CC;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Skill Summary */
+    .skill-summary {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .skill-summary-label {
+      font-size: 13px;
+      color: #8E8E93;
+      margin-bottom: 8px;
+    }
+    .skill-summary-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .skill-summary-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1C1C1E;
+      white-space: nowrap;
+    }
+    .skill-summary-progress {
+      flex: 1;
+    }
+
+    /* ===== Tab2: Gap Analysis ===== */
+    .chart-container {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .chart-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 20px;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .chart-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #636366;
+    }
+    .chart-legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+    .chart-legend-dot.mine { background: #4F6EF7; }
+    .chart-legend-dot.required { background: #E5E5EA; }
+
+    .bar-group {
+      margin-bottom: 16px;
+    }
+    .bar-group:last-child { margin-bottom: 0; }
+    .bar-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1C1C1E;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .bar-label-right {
+      font-size: 12px;
+      font-weight: 500;
+      color: #8E8E93;
+    }
+    .bar-label-right.danger { color: #FF3B30; font-weight: 600; }
+    .bar-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .bar-row-label {
+      font-size: 11px;
+      color: #8E8E93;
+      width: 36px;
+      flex-shrink: 0;
+    }
+    .bar-track {
+      flex: 1;
+      height: 10px;
+      background: #F2F2F7;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0;
+    }
+    .bar-fill.mine { background: linear-gradient(90deg, #4F6EF7, #7B93FA); }
+    .bar-fill.required { background: #D1D1D6; }
+    .bar-fill.danger { background: linear-gradient(90deg, #FF3B30, #FF6961); }
+    .bar-value {
+      font-size: 11px;
+      font-weight: 600;
+      color: #636366;
+      width: 32px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* Gap List */
+    .gap-list {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .gap-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid #F2F2F7;
+    }
+    .gap-item:last-child { border-bottom: none; }
+    .gap-priority {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+    .gap-priority.high { background: #FF3B30; }
+    .gap-priority.medium { background: #FF9500; }
+    .gap-priority.low { background: #34C759; }
+    .gap-content { flex: 1; }
+    .gap-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1C1C1E;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .gap-diff {
+      font-size: 12px;
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .gap-diff.high { background: rgba(255,59,48,0.1); color: #FF3B30; }
+    .gap-diff.medium { background: rgba(255,149,0,0.1); color: #FF9500; }
+    .gap-diff.low { background: rgba(52,199,89,0.1); color: #34C759; }
+    .gap-tag {
+      font-size: 11px;
+      color: #8E8E93;
+      margin-top: 2px;
+    }
+    .gap-suggestion {
+      font-size: 13px;
+      color: #636366;
+      margin-top: 4px;
+    }
+
+    /* ===== Tab3: Roadmap ===== */
+    .roadmap {
+      position: relative;
+      padding-left: 28px;
+    }
+    .roadmap::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(180deg, #4F6EF7, #7B93FA, #B4C4FA);
+      border-radius: 1px;
+    }
+    .roadmap-stage {
+      position: relative;
+      margin-bottom: 16px;
+    }
+    .roadmap-stage:last-child { margin-bottom: 0; }
+    .roadmap-dot {
+      position: absolute;
+      left: -28px;
+      top: 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #4F6EF7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #fff;
+      z-index: 2;
+      box-shadow: 0 2px 8px rgba(79,110,247,0.3);
+    }
+    .stage-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .stage-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .stage-card:active { transform: scale(0.98); }
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stage-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1C1C1E;
+    }
+    .stage-duration {
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 10px;
+      background: #EEF1FE;
+      color: #4F6EF7;
+      font-weight: 600;
+    }
+    .stage-toggle {
+      font-size: 12px;
+      color: #8E8E93;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.2s;
+    }
+    .stage-toggle:hover { color: #636366; }
+    .stage-toggle-icon {
+      transition: transform 0.3s;
+      display: inline-block;
+    }
+    .stage-card.expanded .stage-toggle-icon {
+      transform: rotate(180deg);
+    }
+    .stage-tasks {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .stage-card.expanded .stage-tasks {
+      max-height: 300px;
+    }
+    .stage-task-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid #F2F2F7;
+    }
+    .stage-task-bullet {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4F6EF7;
+      flex-shrink: 0;
+    }
+    .stage-task-text {
+      font-size: 13px;
+      color: #636366;
+    }
+
+    /* Add Task Button */
+    .btn-add-task {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px;
+      margin-top: 16px;
+      border-radius: 12px;
+      background: #fff;
+      border: 2px dashed #D1D1D6;
+      color: #636366;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-add-task:hover {
+      border-color: #4F6EF7;
+      color: #4F6EF7;
+      background: #FAFBFF;
+    }
+    .btn-add-task:active { transform: scale(0.98); }
+
+    /* ===== Bottom Action Bar ===== */
+    .bottom-action-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 768px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid #E5E5EA;
+      padding: 12px 16px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      display: flex;
+      gap: 12px;
+      z-index: 200;
+    }
+    .bottom-action-bar .btn {
+      flex: 1;
+    }
+
+    /* ===== Bottom Sheet Skill Detail ===== */
+    .skill-detail-section {
+      margin-bottom: 16px;
+    }
+    .skill-detail-section:last-child { margin-bottom: 0; }
+    .skill-detail-label {
+      font-size: 12px;
+      color: #8E8E93;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .skill-detail-value {
+      font-size: 14px;
+      color: #1C1C1E;
+      line-height: 1.6;
+    }
+    .skill-detail-resource {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #F2F2F7;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: #1C1C1E;
+    }
+    .skill-detail-resource:last-child { margin-bottom: 0; }
+    .skill-detail-action {
+      background: #EEF1FE;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #4F6EF7;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ===== Page spacing for bottom bar ===== */
+    .page-content {
+      padding-bottom: 80px;
+    }
+
+    /* ===== Animations ===== */
+    @keyframes barGrow {
+      from { width: 0; }
+    }
+    .bar-animate {
+      animation: barGrow 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="container page-content">
+
+      <!-- 1. Header -->
+      <div class="header">
+        <button class="header-back" onclick="history.back()">&#8592;</button>
+        <div class="header-title">JD翻译官</div>
+        <button class="header-action" onclick="copyShareLink()">分享</button>
+      </div>
+
+      <!-- 2. Job Info Header -->
+      <div class="job-header animate-in" style="margin-top:12px;">
+        <div class="job-name">产品经理</div>
+        <div class="job-company">字节跳动</div>
+        <div class="job-tags">
+          <span class="job-tag">互联网</span>
+          <span class="job-tag">全职</span>
+          <span class="job-tag">北京</span>
+        </div>
+      </div>
+
+      <!-- 3. Tab Switcher -->
+      <div class="tabs-container animate-in delay-1" id="mainTabs">
+        <div class="tab-indicator"></div>
+        <div class="tab-btn active" data-tab="skills">技能树</div>
+        <div class="tab-btn" data-tab="gap">Gap分析</div>
+        <div class="tab-btn" data-tab="roadmap">建设路线</div>
+      </div>
+
+      <!-- 4. Tab1: Skill Tree -->
+      <div class="tab-panel active" data-panel="skills" id="panelSkills">
+        <!-- Core Skills -->
+        <div style="margin-bottom:20px;">
+          <div class="skill-section-title">
+            核心技能 <span class="badge must">必须掌握</span>
+          </div>
+
+          <div class="skill-card completed" onclick="showSkillDetail('需求分析','completed')">
+            <div class="skill-icon">&#9989;</div>
+            <div class="skill-info">
+              <div class="skill-name">需求分析</div>
+              <div class="skill-status">已掌握</div>
+              <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:100%"></div></div>
+            </div>
+            <span class="skill-arrow">&#8250;</span>
+          </div>
+
+          <div class="skill-card completed" onclick="showSkillDetail('原型设计','completed')">
+            <div class="skill-icon">&#9989;</div>
+            <div class="skill-info">
+              <div class="skill-name">原型设计</div>
+              <div class="skill-status">已掌握</div>
+              <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:100%"></div></div>
+            </div>
+            <span class="skill-arrow">&#8250;</span>
+          </div>
+
+          <div class="skill-card in-progress" onclick="showSkillDetail('数据分析','in-progress')">
+            <div class="skill-icon">&#9888;&#65039;</div>
+            <div class="skill-info">
+              <div class="skill-name">数据分析</div>
+              <div class="skill-status">进行中</div>
+              <div class="skill-progress-bar"><div class="skill-progress-fill" data-width="60" style="width:0%"></div></div>
+            </div>
+            <span class="skill-arrow">&#8250;</span>
+          </div>
+
+          <div class="skill-card not-started" onclick="showSkillDetail('项目管理','not-started')">
+            <div class="skill-icon">&#10060;</div>
+            <div class="skill-info">
+              <div class="skill-name">项目管理</div>
+              <div class="skill-status">未开始</div>
+              <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:0%"></div></div>
+            </div>
+            <span class="skill-arrow">&#8250;</span>
+          </div>
+        </div>
+
+        <!-- Bonus Skills -->
+        <div style="margin-bottom:20px;">
+          <div class="skill-section-title">
+            加分技能 <span class="badge bonus">提升竞争力</span>
+          </div>
+
+          <div class="skill-card completed" onclick="showSkillDetail('Axure','completed')">
+            <div class="skill-icon">&#9989;</div>
+            <div class="skill-info">
+              <div class="skill-name">Axure</div>
+              <div class="skill-status">已掌握</div>
+              <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:100%"></div></div>
+            </div>
+            <span class="skill-arrow">&#8250;</span>
+          </div>
+
+          <div class="skill-card completed" onclick="showSkillDetail('Figma','completed')">
+            <div class="skill-icon">&#9989;</div>
+            <div class="skill-info">
+              <div class="skill-name">Figma</div>
+              <div class="skill-status">已掌握</div>
+              <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:100%"></div></div>
+            </div>
+            <span class="skill-arrow">&#8250;</span>
+          </div>
+
+          <div class="skill-card not-started" onclick="showSkillDetail('SQL','not-started')">
+            <div class="skill-icon">&#10060;</div>
+            <div class="skill-info">
+              <div class="skill-name">SQL</div>
+              <div class="skill-status">未开始</div>
+              <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:0%"></div></div>
+            </div>
+            <span class="skill-arrow">&#8250;</span>
+          </div>
+
+          <div class="skill-card not-started" onclick="showSkillDetail('Python','not-started')">
+            <div class="skill-icon">&#10060;</div>
+            <div class="skill-info">
+              <div class="skill-name">Python</div>
+              <div class="skill-status">未开始</div>
+              <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:0%"></div></div>
+            </div>
+            <span class="skill-arrow">&#8250;</span>
+          </div>
+
+          <div class="skill-card not-started" onclick="showSkillDetail('A/B测试','not-started')">
+            <div class="skill-icon">&#10060;</div>
+            <div class="skill-info">
+              <div class="skill-name">A/B测试</div>
+              <div class="skill-status">未开始</div>
+              <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:0%"></div></div>
+            </div>
+            <span class="skill-arrow">&#8250;</span>
+          </div>
+        </div>
+
+        <!-- Skill Summary -->
+        <div class="skill-summary">
+          <div class="skill-summary-label">核心技能完成度</div>
+          <div class="skill-summary-bar">
+            <div class="skill-summary-text">2/4 已掌握</div>
+            <div class="skill-summary-progress">
+              <div class="progress-bar" style="height:10px;">
+                <div class="progress-fill green" id="skillSummaryFill" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Tab2: Gap Analysis -->
+      <div class="tab-panel" data-panel="gap" id="panelGap">
+        <!-- Bar Chart -->
+        <div class="chart-container">
+          <div class="chart-title">能力对比图</div>
+          <div class="chart-legend">
+            <div class="chart-legend-item">
+              <span class="chart-legend-dot mine"></span>
+              <span>当前能力</span>
+            </div>
+            <div class="chart-legend-item">
+              <span class="chart-legend-dot required"></span>
+              <span>岗位要求</span>
+            </div>
+          </div>
+
+          <!-- 需求分析 -->
+          <div class="bar-group">
+            <div class="bar-label">
+              <span>需求分析</span>
+              <span class="bar-label-right">差距小</span>
+            </div>
+            <div class="bar-pair">
+              <div class="bar-row">
+                <span class="bar-row-label">我</span>
+                <div class="bar-track"><div class="bar-fill mine" data-width="85"></div></div>
+                <span class="bar-value">85%</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-row-label">要求</span>
+                <div class="bar-track"><div class="bar-fill required" data-width="90"></div></div>
+                <span class="bar-value">90%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 原型设计 -->
+          <div class="bar-group">
+            <div class="bar-label">
+              <span>原型设计</span>
+              <span class="bar-label-right">差距小</span>
+            </div>
+            <div class="bar-pair">
+              <div class="bar-row">
+                <span class="bar-row-label">我</span>
+                <div class="bar-track"><div class="bar-fill mine" data-width="80"></div></div>
+                <span class="bar-value">80%</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-row-label">要求</span>
+                <div class="bar-track"><div class="bar-fill required" data-width="85"></div></div>
+                <span class="bar-value">85%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 数据分析 -->
+          <div class="bar-group">
+            <div class="bar-label">
+              <span>数据分析</span>
+              <span class="bar-label-right danger">差距大</span>
+            </div>
+            <div class="bar-pair">
+              <div class="bar-row">
+                <span class="bar-row-label">我</span>
+                <div class="bar-track"><div class="bar-fill danger" data-width="40"></div></div>
+                <span class="bar-value">40%</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-row-label">要求</span>
+                <div class="bar-track"><div class="bar-fill required" data-width="80"></div></div>
+                <span class="bar-value">80%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 项目管理 -->
+          <div class="bar-group">
+            <div class="bar-label">
+              <span>项目管理</span>
+              <span class="bar-label-right danger">差距大</span>
+            </div>
+            <div class="bar-pair">
+              <div class="bar-row">
+                <span class="bar-row-label">我</span>
+                <div class="bar-track"><div class="bar-fill danger" data-width="20"></div></div>
+                <span class="bar-value">20%</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-row-label">要求</span>
+                <div class="bar-track"><div class="bar-fill required" data-width="70"></div></div>
+                <span class="bar-value">70%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gap List -->
+        <div class="gap-list">
+          <div class="card-title" style="margin-bottom:12px;">差距清单</div>
+
+          <div class="gap-item">
+            <div class="gap-priority high"></div>
+            <div class="gap-content">
+              <div class="gap-name">
+                数据分析
+                <span class="gap-diff high">差距40%</span>
+                <span class="gap-tag">核心技能</span>
+              </div>
+              <div class="gap-suggestion">建议2周集中突破</div>
+            </div>
+          </div>
+
+          <div class="gap-item">
+            <div class="gap-priority high"></div>
+            <div class="gap-content">
+              <div class="gap-name">
+                项目管理
+                <span class="gap-diff high">差距50%</span>
+                <span class="gap-tag">核心技能</span>
+              </div>
+              <div class="gap-suggestion">建议通过实战项目学习</div>
+            </div>
+          </div>
+
+          <div class="gap-item">
+            <div class="gap-priority medium"></div>
+            <div class="gap-content">
+              <div class="gap-name">
+                SQL
+                <span class="gap-diff medium">加分项</span>
+                <span class="gap-tag">加分技能</span>
+              </div>
+              <div class="gap-suggestion">建议1周入门</div>
+            </div>
+          </div>
+
+          <div class="gap-item">
+            <div class="gap-priority low"></div>
+            <div class="gap-content">
+              <div class="gap-name">
+                A/B测试
+                <span class="gap-diff low">加分项</span>
+                <span class="gap-tag">加分技能</span>
+              </div>
+              <div class="gap-suggestion">可在工作中学习</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Tab3: Roadmap -->
+      <div class="tab-panel" data-panel="roadmap" id="panelRoadmap">
+        <div class="roadmap">
+
+          <!-- Stage 1 -->
+          <div class="roadmap-stage">
+            <div class="roadmap-dot">1</div>
+            <div class="stage-card" onclick="toggleStage(this)">
+              <div class="stage-header">
+                <div class="stage-title">补齐数据分析</div>
+                <div class="stage-duration">2周</div>
+              </div>
+              <div class="stage-toggle">
+                <span>查看详细任务</span>
+                <span class="stage-toggle-icon">&#9660;</span>
+              </div>
+              <div class="stage-tasks">
+                <div class="stage-task-item">
+                  <div class="stage-task-bullet"></div>
+                  <div class="stage-task-text">学习SQL基础查询</div>
+                </div>
+                <div class="stage-task-item">
+                  <div class="stage-task-bullet"></div>
+                  <div class="stage-task-text">完成数据分析项目</div>
+                </div>
+                <div class="stage-task-item">
+                  <div class="stage-task-bullet"></div>
+                  <div class="stage-task-text">学习常用分析模型</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 2 -->
+          <div class="roadmap-stage">
+            <div class="roadmap-dot">2</div>
+            <div class="stage-card" onclick="toggleStage(this)">
+              <div class="stage-header">
+                <div class="stage-title">学习项目管理</div>
+                <div class="stage-duration">2周</div>
+              </div>
+              <div class="stage-toggle">
+                <span>查看详细任务</span>
+                <span class="stage-toggle-icon">&#9660;</span>
+              </div>
+              <div class="stage-tasks">
+                <div class="stage-task-item">
+                  <div class="stage-task-bullet"></div>
+                  <div class="stage-task-text">阅读项目管理书籍</div>
+                </div>
+                <div class="stage-task-item">
+                  <div class="stage-task-bullet"></div>
+                  <div class="stage-task-text">使用工具管理一个项目</div>
+                </div>
+                <div class="stage-task-item">
+                  <div class="stage-task-bullet"></div>
+                  <div class="stage-task-text">学习敏捷开发流程</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 3 -->
+          <div class="roadmap-stage">
+            <div class="roadmap-dot">3</div>
+            <div class="stage-card" onclick="toggleStage(this)">
+              <div class="stage-header">
+                <div class="stage-title">完成实战项目</div>
+                <div class="stage-duration">1个月</div>
+              </div>
+              <div class="stage-toggle">
+                <span>查看详细任务</span>
+                <span class="stage-toggle-icon">&#9660;</span>
+              </div>
+              <div class="stage-tasks">
+                <div class="stage-task-item">
+                  <div class="stage-task-bullet"></div>
+                  <div class="stage-task-text">独立完成一个产品从0到1</div>
+                </div>
+                <div class="stage-task-item">
+                  <div class="stage-task-bullet"></div>
+                  <div class="stage-task-text">积累可展示的项目成果</div>
+                </div>
+                <div class="stage-task-item">
+                  <div class="stage-task-bullet"></div>
+                  <div class="stage-task-text">准备简历素材</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Add to Task Button -->
+        <button class="btn-add-task" onclick="addToTaskList()">
+          <span>&#10133;</span>
+          <span>添加到任务列表</span>
+        </button>
+      </div>
+
+    </div><!-- /container -->
+  </div><!-- /page -->
+
+  <!-- 7. Bottom Action Bar -->
+  <div class="bottom-action-bar">
+    <button class="btn btn-secondary" onclick="history.back()">换个岗位</button>
+    <button class="btn btn-primary" onclick="joinRoadmap()">加入建设路线</button>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    (function() {
+
+      // ===== Tab Switching =====
+      const tabsContainer = document.getElementById('mainTabs');
+      const tabBtns = tabsContainer.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      const indicator = tabsContainer.querySelector('.tab-indicator');
+
+      function activateTab(btn) {
+        const target = btn.dataset.tab;
+
+        tabBtns.forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+
+        tabPanels.forEach(p => {
+          if (p.dataset.panel === target) {
+            p.style.display = 'block';
+            p.classList.add('active');
+            // Trigger animations for the activated panel
+            if (target === 'skills') animateSkillProgress();
+            if (target === 'gap') animateBars();
+          } else {
+            p.style.display = 'none';
+            p.classList.remove('active');
+          }
+        });
+
+        // Move indicator
+        requestAnimationFrame(() => {
+          indicator.style.left = btn.offsetLeft + 'px';
+          indicator.style.width = btn.offsetWidth + 'px';
+        });
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => activateTab(btn));
+      });
+
+      // Set initial indicator
+      requestAnimationFrame(() => {
+        const activeBtn = tabsContainer.querySelector('.tab-btn.active');
+        if (activeBtn) {
+          indicator.style.left = activeBtn.offsetLeft + 'px';
+          indicator.style.width = activeBtn.offsetWidth + 'px';
+        }
+      });
+
+      // ===== Skill Progress Animation =====
+      function animateSkillProgress() {
+        document.querySelectorAll('#panelSkills .skill-progress-fill[data-width]').forEach(fill => {
+          setTimeout(() => {
+            fill.style.width = fill.dataset.width + '%';
+          }, 200);
+        });
+        // Summary bar
+        const summaryFill = document.getElementById('skillSummaryFill');
+        if (summaryFill) {
+          setTimeout(() => {
+            summaryFill.style.width = '50%';
+          }, 400);
+        }
+      }
+
+      // ===== Bar Chart Animation =====
+      function animateBars() {
+        document.querySelectorAll('#panelGap .bar-fill[data-width]').forEach(fill => {
+          setTimeout(() => {
+            fill.style.width = fill.dataset.width + '%';
+          }, 200);
+        });
+      }
+
+      // Initial animation for default tab
+      setTimeout(animateSkillProgress, 500);
+
+      // ===== Stage Toggle =====
+      window.toggleStage = function(card) {
+        card.classList.toggle('expanded');
+      };
+
+      // ===== Copy Share Link =====
+      window.copyShareLink = function() {
+        const url = window.location.href;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).then(() => {
+            Toast.success('已复制分享链接');
+          });
+        } else {
+          // Fallback
+          const textarea = document.createElement('textarea');
+          textarea.value = url;
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          Toast.success('已复制分享链接');
+        }
+      };
+
+      // ===== Add to Task List =====
+      window.addToTaskList = function() {
+        Toast.success('已添加到任务管理');
+      };
+
+      // ===== Join Roadmap =====
+      window.joinRoadmap = function() {
+        Toast.success('已加入建设路线，加油！');
+      };
+
+      // ===== Skill Detail Bottom Sheet =====
+      const skillDetails = {
+        '需求分析': {
+          status: '已掌握',
+          resources: [
+            { name: '《需求工程》- 经典教材', type: '书籍' },
+            { name: '用户调研方法论实战课', type: '课程' },
+            { name: 'PRD模板库（含20+模板）', type: '资源' }
+          ],
+          time: '已掌握，保持练习',
+          nextAction: '尝试独立完成一份完整的PRD文档'
+        },
+        '原型设计': {
+          status: '已掌握',
+          resources: [
+            { name: 'Figma官方教程', type: '课程' },
+            { name: '《About Face》交互设计精髓', type: '书籍' },
+            { name: 'Dribbble设计灵感库', type: '资源' }
+          ],
+          time: '已掌握，保持练习',
+          nextAction: '尝试高保真原型设计，提升视觉表现力'
+        },
+        '数据分析': {
+          status: '进行中 (60%)',
+          resources: [
+            { name: 'SQL必知必会 - 入门经典', type: '书籍' },
+            { name: 'Kaggle数据分析实战项目', type: '项目' },
+            { name: 'Python数据分析(Pandas)教程', type: '课程' }
+          ],
+          time: '预计还需2周',
+          nextAction: '完成SQL基础查询学习，开始数据分析实战项目'
+        },
+        '项目管理': {
+          status: '未开始',
+          resources: [
+            { name: 'PMP项目管理认证课程', type: '课程' },
+            { name: '《敏捷软件开发》- 清晰易懂', type: '书籍' },
+            { name: 'Jira / Notion项目管理实战', type: '工具' }
+          ],
+          time: '预计需要2-3周',
+          nextAction: '阅读《敏捷软件开发》，了解Scrum流程'
+        },
+        'Axure': {
+          status: '已掌握',
+          resources: [
+            { name: 'Axure RP 9 官方文档', type: '文档' },
+            { name: 'Axure高保真原型教程', type: '课程' }
+          ],
+          time: '已掌握，保持练习',
+          nextAction: '学习Axure高级交互，提升原型复杂度'
+        },
+        'Figma': {
+          status: '已掌握',
+          resources: [
+            { name: 'Figma Community 模板库', type: '资源' },
+            { name: 'Figma Auto Layout进阶教程', type: '课程' }
+          ],
+          time: '已掌握，保持练习',
+          nextAction: '学习Figma组件系统与设计规范搭建'
+        },
+        'SQL': {
+          status: '未开始',
+          resources: [
+            { name: 'SQLZOO交互式练习平台', type: '练习' },
+            { name: 'LeetCode数据库题库', type: '练习' },
+            { name: '《SQL基础教程》- 日本经典', type: '书籍' }
+          ],
+          time: '预计需要1周入门',
+          nextAction: '从SQLZOO开始，每天30分钟基础查询练习'
+        },
+        'Python': {
+          status: '未开始',
+          resources: [
+            { name: 'Python Crash Course入门书', type: '书籍' },
+            { name: 'Coursera Python课程', type: '课程' },
+            { name: 'Jupyter Notebook实战', type: '工具' }
+          ],
+          time: '预计需要2-3周入门',
+          nextAction: '安装Python环境，完成基础语法学习'
+        },
+        'A/B测试': {
+          status: '未开始',
+          resources: [
+            { name: '《精益数据分析》', type: '书籍' },
+            { name: 'Google Optimize实验设计指南', type: '文档' }
+          ],
+          time: '可在工作中学习',
+          nextAction: '了解A/B测试基本原理和实验设计方法'
+        }
+      };
+
+      window.showSkillDetail = function(skillName, status) {
+        const detail = skillDetails[skillName];
+        if (!detail) return;
+
+        let resourcesHtml = '';
+        detail.resources.forEach(r => {
+          resourcesHtml += `
+            <div class="skill-detail-resource">
+              <span>&#128218;</span>
+              <span>${r.name}</span>
+              <span class="tag tag-gray" style="margin-left:auto;">${r.type}</span>
+            </div>
+          `;
+        });
+
+        const content = `
+          <div class="skill-detail-section">
+            <div class="skill-detail-label">当前状态</div>
+            <div class="skill-detail-value">
+              <span class="tag ${status === 'completed' ? 'tag-success' : status === 'in-progress' ? 'tag-warning' : 'tag-gray'}">${detail.status}</span>
+            </div>
+          </div>
+          <div class="skill-detail-section">
+            <div class="skill-detail-label">学习资源</div>
+            ${resourcesHtml}
+          </div>
+          <div class="skill-detail-section">
+            <div class="skill-detail-label">预计时间</div>
+            <div class="skill-detail-value">${detail.time}</div>
+          </div>
+          <div class="skill-detail-section">
+            <div class="skill-detail-label">下一步行动</div>
+            <div class="skill-detail-action">
+              <span>&#10132;</span>
+              <span>${detail.nextAction}</span>
+            </div>
+          </div>
+        `;
+
+        Modal.show({
+          title: skillName,
+          content: content,
+          buttons: [
+            {
+              text: '关闭',
+              class: 'btn-secondary',
+              action: 'Modal.close()'
+            }
+          ]
+        });
+      };
+
+    })();
+  </script>
+</body>
+</html>

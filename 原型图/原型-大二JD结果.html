@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>JD翻译官 - 产品经理</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* ===== JD结果页专属样式 ===== */
+
+    /* 岗位信息头部 */
+    .job-header {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .job-header .job-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 6px;
+    }
+    .job-header .job-company {
+      font-size: 15px;
+      color: #636366;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .job-header .job-company::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #34C759;
+      border-radius: 50%;
+    }
+    .job-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tab 切换区 */
+    .tabs-wrapper {
+      background: #fff;
+      border-radius: 16px;
+      padding: 4px 0;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      position: relative;
+    }
+    .tabs-nav {
+      display: flex;
+      position: relative;
+      padding: 0 4px;
+    }
+    .tab-btn {
+      flex: 1;
+      text-align: center;
+      padding: 12px 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #8E8E93;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: color 0.3s;
+      position: relative;
+      z-index: 1;
+    }
+    .tab-btn.active {
+      color: #4F6EF7;
+      font-weight: 600;
+    }
+    .tab-indicator {
+      position: absolute;
+      bottom: 0;
+      height: 3px;
+      background: #4F6EF7;
+      border-radius: 3px;
+      transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .tab-panel {
+      display: none;
+      padding: 16px;
+      animation: fadeIn 0.35s ease;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* ===== Tab1: 时间线 ===== */
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(180deg, #4F6EF7, #7B93FA, #B4C4FA);
+      border-radius: 2px;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -24px;
+      top: 6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid #4F6EF7;
+      z-index: 1;
+      transition: all 0.3s;
+    }
+    .timeline-item.expanded .timeline-dot {
+      background: #4F6EF7;
+      box-shadow: 0 0 0 4px rgba(79,110,247,0.2);
+    }
+    .timeline-time {
+      font-size: 13px;
+      font-weight: 700;
+      color: #4F6EF7;
+      margin-bottom: 2px;
+    }
+    .timeline-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1C1C1E;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .timeline-title .expand-arrow {
+      font-size: 12px;
+      color: #C7C7CC;
+      transition: transform 0.3s;
+      margin-left: auto;
+    }
+    .timeline-item.expanded .timeline-title .expand-arrow {
+      transform: rotate(180deg);
+    }
+    .timeline-detail {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s, margin 0.3s;
+      opacity: 0;
+      margin-top: 0;
+    }
+    .timeline-item.expanded .timeline-detail {
+      max-height: 120px;
+      opacity: 1;
+      margin-top: 8px;
+    }
+    .timeline-detail-text {
+      font-size: 13px;
+      color: #636366;
+      line-height: 1.7;
+      background: #F8F9FC;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border-left: 3px solid #4F6EF7;
+    }
+
+    /* ===== Tab2: 性格特质网格 ===== */
+    .traits-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .trait-card {
+      background: #F8F9FC;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      transition: all 0.3s;
+      cursor: default;
+    }
+    .trait-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(79,110,247,0.12);
+      background: #EEF1FE;
+    }
+    .trait-icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .trait-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1C1C1E;
+      margin-bottom: 4px;
+    }
+    .trait-desc {
+      font-size: 12px;
+      color: #8E8E93;
+      line-height: 1.5;
+    }
+
+    /* 高光/至暗时刻 */
+    .moment-card {
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .moment-card:last-child {
+      margin-bottom: 0;
+    }
+    .moment-card.highlight {
+      background: rgba(52,199,89,0.08);
+      border: 1px solid rgba(52,199,89,0.2);
+    }
+    .moment-card.dark {
+      background: rgba(255,149,0,0.08);
+      border: 1px solid rgba(255,149,0,0.2);
+    }
+    .moment-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .moment-label {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .moment-card.highlight .moment-label { color: #34C759; }
+    .moment-card.dark .moment-label { color: #FF9500; }
+    .moment-text {
+      font-size: 14px;
+      color: #3A3A3C;
+      line-height: 1.6;
+    }
+
+    /* ===== Tab3: 相关岗位推荐 ===== */
+    .recommend-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1.5px solid #F2F2F7;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .recommend-card:last-child {
+      margin-bottom: 0;
+    }
+    .recommend-card:hover {
+      border-color: #4F6EF7;
+      box-shadow: 0 4px 12px rgba(79,110,247,0.1);
+      transform: translateX(4px);
+    }
+    .recommend-card:active {
+      transform: scale(0.98);
+    }
+    .recommend-info {
+      flex: 1;
+    }
+    .recommend-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1C1C1E;
+      margin-bottom: 2px;
+    }
+    .recommend-company {
+      font-size: 13px;
+      color: #8E8E93;
+      margin-bottom: 4px;
+    }
+    .recommend-desc {
+      font-size: 12px;
+      color: #4F6EF7;
+      background: #EEF1FE;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .recommend-arrow {
+      font-size: 18px;
+      color: #C7C7CC;
+      flex-shrink: 0;
+      margin-left: 12px;
+      transition: transform 0.2s;
+    }
+    .recommend-card:hover .recommend-arrow {
+      transform: translateX(3px);
+      color: #4F6EF7;
+    }
+
+    /* ===== 底部操作栏 ===== */
+    .bottom-action-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 768px;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid #E5E5EA;
+      padding: 12px 16px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      display: flex;
+      gap: 12px;
+      z-index: 200;
+    }
+    .bottom-action-bar .btn {
+      flex: 1;
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .btn-added {
+      background: #34C759 !important;
+      color: #fff !important;
+      box-shadow: 0 4px 12px rgba(52,199,89,0.3) !important;
+      pointer-events: none;
+    }
+
+    /* 页面加载淡入动画 */
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.5s ease forwards;
+    }
+    .fade-delay-1 { animation-delay: 0.1s; }
+    .fade-delay-2 { animation-delay: 0.2s; }
+    .fade-delay-3 { animation-delay: 0.3s; }
+    .fade-delay-4 { animation-delay: 0.4s; }
+    .fade-delay-5 { animation-delay: 0.5s; }
+    .fade-delay-6 { animation-delay: 0.6s; }
+    .fade-delay-7 { animation-delay: 0.7s; }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <div class="container">
+
+      <!-- ===== 1. 顶部导航 ===== -->
+      <div class="header fade-in-up">
+        <button class="header-back" onclick="history.back()">
+          <span>&#8592;</span>
+        </button>
+        <div class="header-title">JD翻译官</div>
+        <button class="header-action" onclick="copyShareLink()">分享</button>
+      </div>
+
+      <!-- ===== 2. 岗位信息头部 ===== -->
+      <div class="job-header fade-in-up fade-delay-1">
+        <div class="job-name">产品经理</div>
+        <div class="job-company">字节跳动</div>
+        <div class="job-tags">
+          <span class="tag tag-primary">互联网</span>
+          <span class="tag tag-success">全职</span>
+          <span class="tag tag-warning">北京</span>
+        </div>
+      </div>
+
+      <!-- ===== 3. Tab切换区 ===== -->
+      <div class="tabs-wrapper fade-in-up fade-delay-2">
+        <div class="tabs-nav">
+          <button class="tab-btn active" data-tab="tab1">真实工作内容</button>
+          <button class="tab-btn" data-tab="tab2">适合什么样的人</button>
+          <button class="tab-btn" data-tab="tab3">相关岗位推荐</button>
+          <div class="tab-indicator"></div>
+        </div>
+
+        <!-- Tab1: 真实工作内容 -->
+        <div class="tab-panel active" data-panel="tab1">
+          <div class="timeline">
+            <!-- 09:00 -->
+            <div class="timeline-item" onclick="toggleTimeline(this)">
+              <div class="timeline-dot"></div>
+              <div class="timeline-time">09:00</div>
+              <div class="timeline-title">
+                晨会同步进度 <span>&#128197;</span>
+                <span class="expand-arrow">&#9660;</span>
+              </div>
+              <div class="timeline-detail">
+                <div class="timeline-detail-text">与团队同步昨天的工作进展，讨论今天的计划安排</div>
+              </div>
+            </div>
+            <!-- 10:00 -->
+            <div class="timeline-item" onclick="toggleTimeline(this)">
+              <div class="timeline-dot"></div>
+              <div class="timeline-time">10:00</div>
+              <div class="timeline-title">
+                分析用户反馈数据 <span>&#128202;</span>
+                <span class="expand-arrow">&#9660;</span>
+              </div>
+              <div class="timeline-detail">
+                <div class="timeline-detail-text">打开数据看板，查看昨日DAU、转化率等核心指标，发现异常数据并定位原因</div>
+              </div>
+            </div>
+            <!-- 11:30 -->
+            <div class="timeline-item" onclick="toggleTimeline(this)">
+              <div class="timeline-dot"></div>
+              <div class="timeline-time">11:30</div>
+              <div class="timeline-title">
+                撰写需求文档 <span>&#9997;&#65039;</span>
+                <span class="expand-arrow">&#9660;</span>
+              </div>
+              <div class="timeline-detail">
+                <div class="timeline-detail-text">将用户需求转化为PRD，包含功能描述、交互流程、验收标准</div>
+              </div>
+            </div>
+            <!-- 14:00 -->
+            <div class="timeline-item" onclick="toggleTimeline(this)">
+              <div class="timeline-dot"></div>
+              <div class="timeline-time">14:00</div>
+              <div class="timeline-title">
+                与设计师讨论方案 <span>&#127912;</span>
+                <span class="expand-arrow">&#9660;</span>
+              </div>
+              <div class="timeline-detail">
+                <div class="timeline-detail-text">拿着PRD和设计师对齐视觉方案，讨论交互细节</div>
+              </div>
+            </div>
+            <!-- 16:00 -->
+            <div class="timeline-item" onclick="toggleTimeline(this)">
+              <div class="timeline-dot"></div>
+              <div class="timeline-time">16:00</div>
+              <div class="timeline-title">
+                协调研发资源 <span>&#128187;</span>
+                <span class="expand-arrow">&#9660;</span>
+              </div>
+              <div class="timeline-detail">
+                <div class="timeline-detail-text">和开发同学确认技术方案，评估排期，处理需求变更</div>
+              </div>
+            </div>
+            <!-- 18:00 -->
+            <div class="timeline-item" onclick="toggleTimeline(this)">
+              <div class="timeline-dot"></div>
+              <div class="timeline-time">18:00</div>
+              <div class="timeline-title">
+                回顾与总结 <span>&#128221;</span>
+                <span class="expand-arrow">&#9660;</span>
+              </div>
+              <div class="timeline-detail">
+                <div class="timeline-detail-text">整理今天的会议纪要，更新项目进度表</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab2: 适合什么样的人 -->
+        <div class="tab-panel" data-panel="tab2">
+          <!-- 性格特质网格 -->
+          <div class="traits-grid">
+            <div class="trait-card">
+              <span class="trait-icon">&#129504;</span>
+              <div class="trait-name">逻辑思维</div>
+              <div class="trait-desc">需要把模糊的需求变成清晰的方案</div>
+            </div>
+            <div class="trait-card">
+              <span class="trait-icon">&#10084;&#65039;</span>
+              <div class="trait-name">同理心</div>
+              <div class="trait-desc">要站在用户角度思考问题</div>
+            </div>
+            <div class="trait-card">
+              <span class="trait-icon">&#128172;</span>
+              <div class="trait-name">沟通协调</div>
+              <div class="trait-desc">每天要和设计、开发、运营打交道</div>
+            </div>
+            <div class="trait-card">
+              <span class="trait-icon">&#128200;</span>
+              <div class="trait-name">数据敏感</div>
+              <div class="trait-desc">用数据说话，而不是凭感觉</div>
+            </div>
+          </div>
+
+          <!-- 高光时刻 -->
+          <div class="moment-card highlight">
+            <span class="moment-icon">&#127775;</span>
+            <div>
+              <div class="moment-label">高光时刻</div>
+              <div class="moment-text">产品上线后用户量翻倍，看到自己的创意变成现实</div>
+            </div>
+          </div>
+
+          <!-- 至暗时刻 -->
+          <div class="moment-card dark">
+            <span class="moment-icon">&#127769;</span>
+            <div>
+              <div class="moment-label">至暗时刻</div>
+              <div class="moment-text">需求被开发挑战，需要反复论证说服团队</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab3: 相关岗位推荐 -->
+        <div class="tab-panel" data-panel="tab3">
+          <div class="recommend-card" onclick="addRecommend(this)">
+            <div class="recommend-info">
+              <div class="recommend-name">用户研究</div>
+              <div class="recommend-company">字节跳动</div>
+              <span class="recommend-desc">更专注于用户洞察</span>
+            </div>
+            <span class="recommend-arrow">&#8250;</span>
+          </div>
+          <div class="recommend-card" onclick="addRecommend(this)">
+            <div class="recommend-info">
+              <div class="recommend-name">产品运营</div>
+              <div class="recommend-company">美团</div>
+              <span class="recommend-desc">偏重执行和数据分析</span>
+            </div>
+            <span class="recommend-arrow">&#8250;</span>
+          </div>
+          <div class="recommend-card" onclick="addRecommend(this)">
+            <div class="recommend-info">
+              <div class="recommend-name">数据产品经理</div>
+              <div class="recommend-company">腾讯</div>
+              <span class="recommend-desc">技术门槛更高</span>
+            </div>
+            <span class="recommend-arrow">&#8250;</span>
+          </div>
+          <div class="recommend-card" onclick="addRecommend(this)">
+            <div class="recommend-info">
+              <div class="recommend-name">交互设计师</div>
+              <div class="recommend-company">阿里</div>
+              <span class="recommend-desc">更偏视觉和体验</span>
+            </div>
+            <span class="recommend-arrow">&#8250;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部占位，防止内容被固定栏遮挡 -->
+      <div style="height: 80px;"></div>
+
+    </div><!-- /.container -->
+  </div><!-- /.page -->
+
+  <!-- ===== 底部操作栏 ===== -->
+  <div class="bottom-action-bar fade-in-up fade-delay-3">
+    <button class="btn btn-secondary" onclick="window.location.href='jd-translator.html'">换个岗位试试</button>
+    <button class="btn btn-primary" id="btnAddList" onclick="addToExploreList()">加入探索清单</button>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    // ===== Tab 切换（含滑动指示器） =====
+    (function() {
+      const tabsNav = document.querySelector('.tabs-nav');
+      const tabBtns = tabsNav.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      const indicator = tabsNav.querySelector('.tab-indicator');
+
+      function setIndicator(btn) {
+        indicator.style.left = btn.offsetLeft + 'px';
+        indicator.style.width = btn.offsetWidth + 'px';
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          tabBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          tabPanels.forEach(p => {
+            if (p.dataset.panel === target) {
+              p.style.display = 'block';
+              p.classList.add('active');
+              // 触发淡入动画
+              p.style.animation = 'none';
+              p.offsetHeight; // reflow
+              p.style.animation = '';
+            } else {
+              p.style.display = 'none';
+              p.classList.remove('active');
+            }
+          });
+          setIndicator(btn);
+        });
+      });
+
+      // 初始化指示器位置
+      const activeBtn = tabsNav.querySelector('.tab-btn.active');
+      if (activeBtn) {
+        // 等待字体加载完成后再定位
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            setIndicator(activeBtn);
+          });
+        });
+      }
+
+      // 窗口大小变化时重新定位
+      window.addEventListener('resize', () => {
+        const current = tabsNav.querySelector('.tab-btn.active');
+        if (current) setIndicator(current);
+      });
+    })();
+
+    // ===== 时间线展开/收起 =====
+    function toggleTimeline(item) {
+      const wasExpanded = item.classList.contains('expanded');
+      // 收起所有
+      document.querySelectorAll('.timeline-item.expanded').forEach(el => {
+        el.classList.remove('expanded');
+      });
+      // 如果之前未展开，则展开当前
+      if (!wasExpanded) {
+        item.classList.add('expanded');
+      }
+    }
+
+    // ===== 分享按钮 =====
+    function copyShareLink() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+          Toast.success('已复制分享链接');
+        }).catch(() => {
+          Toast.success('已复制分享链接');
+        });
+      } else {
+        Toast.success('已复制分享链接');
+      }
+    }
+
+    // ===== 相关岗位推荐加入清单 =====
+    function addRecommend(card) {
+      const name = card.querySelector('.recommend-name').textContent;
+      Toast.success('已加入探索清单');
+      // 点击反馈动画
+      card.style.borderColor = '#34C759';
+      card.style.background = 'rgba(52,199,89,0.04)';
+      setTimeout(() => {
+        card.style.borderColor = '';
+        card.style.background = '';
+      }, 800);
+    }
+
+    // ===== 底部"加入探索清单"按钮 =====
+    let addedToList = false;
+    function addToExploreList() {
+      if (addedToList) return;
+      addedToList = true;
+      const btn = document.getElementById('btnAddList');
+      btn.classList.add('btn-added');
+      btn.innerHTML = '已加入 &#10003;';
+      Toast.success('已加入探索清单');
+    }
+  </script>
+
+</body>
+</html>

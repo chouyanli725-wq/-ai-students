@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JD翻译官</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #F5F5F7;
+  color: #1C1C1E;
+  line-height: 1.6;
+  min-height: 100vh;
+  padding-bottom: 100px;
+}
+.container { max-width: 768px; margin: 0 auto; padding: 0 16px; }
+
+.header {
+  background: #fff;
+  padding: 12px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #F2F2F7;
+}
+.header-content {
+  max-width: 768px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.back-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: #F5F5F7;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: all 0.2s ease;
+}
+.back-btn:hover { background: #E5E5EA; }
+.header-title { font-size: 17px; font-weight: 600; flex: 1; }
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+/* Input Section */
+.input-section { margin-top: 16px; }
+.input-label {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: block;
+}
+.input-hint {
+  font-size: 13px;
+  color: #8E8E93;
+  margin-bottom: 12px;
+}
+.jd-textarea {
+  width: 100%;
+  min-height: 200px;
+  padding: 16px;
+  border: 2px solid #E5E5EA;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+.jd-textarea:focus {
+  outline: none;
+  border-color: #4F6EF7;
+  box-shadow: 0 0 0 3px rgba(79,110,247,0.1);
+}
+
+/* Quick Actions */
+.quick-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.quick-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #E5E5EA;
+  background: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #636366;
+}
+.quick-btn:hover {
+  border-color: #4F6EF7;
+  color: #4F6EF7;
+  background: #FAFBFF;
+}
+
+/* Bottom Bar */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #F2F2F7;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.bottom-bar-inner {
+  max-width: 768px;
+  margin: 0 auto;
+}
+.btn-primary {
+  width: 100%;
+  background: #4F6EF7;
+  color: #fff;
+  border: none;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-primary:hover:not(:disabled) { background: #3B54D6; }
+.btn-primary:disabled {
+  background: #C7C7CC;
+  cursor: not-allowed;
+}
+
+/* Grade Selector */
+.grade-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.grade-chip {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: 2px solid #E5E5EA;
+  background: #fff;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.grade-chip:hover { border-color: #C7C7CC; }
+.grade-chip.active {
+  border-color: #4F6EF7;
+  background: #EEF1FE;
+}
+.grade-chip .chip-name {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.grade-chip .chip-desc {
+  font-size: 11px;
+  color: #8E8E93;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 200;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Loading Overlay */
+.loading-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(255,255,255,0.95);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+}
+.loading-overlay.active { display: flex; }
+.loading-icon {
+  font-size: 56px;
+  margin-bottom: 20px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+.loading-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #1C1C1E;
+}
+.loading-desc {
+  font-size: 14px;
+  color: #8E8E93;
+}
+.loading-dots::after {
+  content: '';
+  animation: dots 1.5s infinite;
+}
+@keyframes dots {
+  0% { content: '.'; }
+  33% { content: '..'; }
+  66% { content: '...'; }
+  100% { content: '.'; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-content">
+    <button class="back-btn" onclick="history.back()">&#8592;</button>
+    <div class="header-title">JD翻译官</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card" style="margin-top: 16px;">
+    <div class="input-label">&#128203; 粘贴JD内容</div>
+    <div class="input-hint">将招聘网站的岗位描述粘贴到下方，AI帮你翻译成「人话」</div>
+    <textarea class="jd-textarea" id="jdInput" placeholder="例如：负责公司核心产品的需求分析、原型设计、项目管理..." oninput="checkInput()"></textarea>
+    <div class="quick-actions">
+      <button class="quick-btn" onclick="pasteExample()">&#128451; 粘贴示例</button>
+      <button class="quick-btn" onclick="clearInput()">&#128465; 清空</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="input-label">&#127891; 选择你的阶段</div>
+    <div class="input-hint">不同阶段会看到不同的分析侧重点</div>
+    <div class="grade-selector">
+      <div class="grade-chip active" onclick="selectGrade(this, 'sophomore')">
+        <div class="chip-name">大二</div>
+        <div class="chip-desc">探索导向</div>
+      </div>
+      <div class="grade-chip" onclick="selectGrade(this, 'junior')">
+        <div class="chip-name">大三</div>
+        <div class="chip-desc">建设导向</div>
+      </div>
+      <div class="grade-chip" onclick="selectGrade(this, 'senior')">
+        <div class="chip-name">大四</div>
+        <div class="chip-desc">投递导向</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <div class="bottom-bar-inner">
+    <button class="btn-primary" id="analyzeBtn" onclick="analyzeJD()" disabled>
+      &#129302; AI翻译并分析
+    </button>
+  </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-icon">&#129302;</div>
+  <div class="loading-title">AI正在翻译JD</div>
+  <div class="loading-desc">提取关键信息、翻译「黑话」、分析匹配度<span class="loading-dots"></span></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let selectedGrade = 'sophomore';
+
+function selectGrade(el, grade) {
+  document.querySelectorAll('.grade-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  selectedGrade = grade;
+}
+
+function checkInput() {
+  const val = document.getElementById('jdInput').value.trim();
+  document.getElementById('analyzeBtn').disabled = val.length < 10;
+}
+
+function pasteExample() {
+  const example = `【产品经理】
+岗位职责：
+1. 负责公司核心产品的需求分析、原型设计和项目管理；
+2. 深入理解用户需求，撰写PRD文档；
+3. 协调设计、开发、测试等团队，推动产品上线；
+4. 跟踪产品数据，持续优化产品体验。
+
+任职要求：
+1. 本科及以上学历，计算机或相关专业优先；
+2. 熟悉Axure、Figma等原型工具；
+3. 具备良好的逻辑思维能力和沟通表达能力；
+4. 有互联网产品实习经验者优先。`;
+  document.getElementById('jdInput').value = example;
+  checkInput();
+}
+
+function clearInput() {
+  document.getElementById('jdInput').value = '';
+  checkInput();
+}
+
+function analyzeJD() {
+  const loading = document.getElementById('loadingOverlay');
+  loading.classList.add('active');
+
+  setTimeout(() => {
+    loading.classList.remove('active');
+    const pages = {
+      sophomore: 'jd-result-sophomore.html',
+      junior: 'jd-result-junior.html',
+      senior: 'jd-result-senior.html'
+    };
+    window.location.href = pages[selectedGrade];
+  }, 2500);
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+</script>
+
+</body>
+</html>

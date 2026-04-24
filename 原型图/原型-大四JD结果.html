@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>JD翻译官 - 产品经理（大四版）</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* ===== 大四版 JD 结果页专属样式 ===== */
+
+    /* 岗位信息头部 */
+    .job-header {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .job-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 6px;
+    }
+    .job-company {
+      font-size: 15px;
+      color: #636366;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .job-company::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #34C759;
+      border-radius: 50%;
+    }
+    .job-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== 匹配度总览卡片 ===== */
+    .match-overview {
+      background: linear-gradient(135deg, #4F6EF7 0%, #3B54D6 100%);
+      border-radius: 16px;
+      padding: 24px 20px;
+      margin-bottom: 12px;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(79,110,247,0.3);
+    }
+    .match-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .match-number-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .match-number {
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -2px;
+    }
+    .match-percent {
+      font-size: 20px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+    .match-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(52,199,89,0.25);
+      color: #5BD97A;
+    }
+    .match-dimensions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .match-dim-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s;
+    }
+    .match-dim-item:hover {
+      background: rgba(255,255,255,0.18);
+    }
+    .match-dim-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .match-dim-text {
+      flex: 1;
+      font-size: 13px;
+    }
+    .match-dim-status {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .match-dim-status.matched {
+      background: rgba(52,199,89,0.25);
+      color: #5BD97A;
+    }
+    .match-dim-status.partial {
+      background: rgba(255,149,0,0.25);
+      color: #FFAD33;
+    }
+    .match-dim-status.lack {
+      background: rgba(255,59,48,0.25);
+      color: #FF6961;
+    }
+
+    /* ===== Tab 切换区 ===== */
+    .tabs-wrapper {
+      background: #fff;
+      border-radius: 16px;
+      padding: 4px 0;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      position: relative;
+    }
+    .tabs-nav {
+      display: flex;
+      position: relative;
+      padding: 0 4px;
+    }
+    .tab-btn {
+      flex: 1;
+      text-align: center;
+      padding: 12px 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #8E8E93;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: color 0.3s;
+      position: relative;
+      z-index: 1;
+    }
+    .tab-btn.active {
+      color: #4F6EF7;
+      font-weight: 600;
+    }
+    .tab-indicator {
+      position: absolute;
+      bottom: 0;
+      height: 3px;
+      background: #4F6EF7;
+      border-radius: 3px;
+      transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .tab-panel {
+      display: none;
+      padding: 16px;
+      animation: fadeIn 0.35s ease;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* ===== Tab1: 匹配分析 ===== */
+    .analysis-section {
+      margin-bottom: 16px;
+    }
+    .analysis-section:last-child {
+      margin-bottom: 0;
+    }
+    .analysis-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .analysis-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .analysis-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #3A3A3C;
+      transition: transform 0.2s;
+    }
+    .analysis-item:active {
+      transform: scale(0.98);
+    }
+    .analysis-item.green {
+      background: rgba(52,199,89,0.08);
+      border: 1px solid rgba(52,199,89,0.15);
+    }
+    .analysis-item.orange {
+      background: rgba(255,149,0,0.08);
+      border: 1px solid rgba(255,149,0,0.15);
+    }
+    .analysis-item-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .analysis-item.green .analysis-item-icon { color: #34C759; }
+    .analysis-item.orange .analysis-item-icon { color: #FF9500; }
+
+    /* 简历优化建议卡片 */
+    .resume-tips-card {
+      background: rgba(79,110,247,0.06);
+      border: 1px solid rgba(79,110,247,0.15);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .resume-tips-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #4F6EF7;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .resume-tips-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 14px 0;
+    }
+    .resume-tips-list li {
+      position: relative;
+      padding: 6px 0 6px 20px;
+      font-size: 13px;
+      color: #3A3A3C;
+      line-height: 1.6;
+    }
+    .resume-tips-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 13px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4F6EF7;
+      opacity: 0.5;
+    }
+
+    /* ===== Tab2: 面试题库 ===== */
+    .filter-tags {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .filter-tag {
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #8E8E93;
+      background: #F2F2F7;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      border: none;
+    }
+    .filter-tag:hover {
+      background: #E5E5EA;
+    }
+    .filter-tag.active {
+      background: #4F6EF7;
+      color: #fff;
+    }
+
+    /* 面试题卡片 */
+    .question-card {
+      background: #fff;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      border: 1.5px solid #F2F2F7;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .question-card:last-child {
+      margin-bottom: 0;
+    }
+    .question-card:hover {
+      border-color: #E5E5EA;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .question-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .question-header:hover {
+      background: #FAFBFF;
+    }
+    .question-type-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .question-type-tag.behavior {
+      background: rgba(79,110,247,0.1);
+      color: #4F6EF7;
+    }
+    .question-type-tag.technical {
+      background: rgba(255,149,0,0.1);
+      color: #FF9500;
+    }
+    .question-type-tag.hr {
+      background: rgba(52,199,89,0.1);
+      color: #34C759;
+    }
+    .question-text {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1C1C1E;
+      line-height: 1.5;
+    }
+    .question-expand-icon {
+      font-size: 12px;
+      color: #C7C7CC;
+      transition: transform 0.3s;
+      flex-shrink: 0;
+    }
+    .question-card.expanded .question-expand-icon {
+      transform: rotate(180deg);
+    }
+    .question-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .question-card.expanded .question-body {
+      max-height: 500px;
+    }
+    .question-detail {
+      padding: 0 16px 16px;
+      border-top: 1px solid #F2F2F7;
+    }
+    .question-detail-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 0;
+      font-size: 13px;
+      color: #636366;
+      line-height: 1.6;
+    }
+    .question-detail-label {
+      font-weight: 600;
+      color: #8E8E93;
+      flex-shrink: 0;
+      min-width: 56px;
+    }
+    .question-detail-value {
+      flex: 1;
+    }
+    .question-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #F2F2F7;
+      margin-top: 4px;
+    }
+    .question-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      background: none;
+    }
+    .question-action-btn.ai-btn {
+      background: #EEF1FE;
+      color: #4F6EF7;
+    }
+    .question-action-btn.ai-btn:hover {
+      background: #DDE3FD;
+    }
+    .question-action-btn.ai-btn.generating {
+      background: #F2F2F7;
+      color: #8E8E93;
+      pointer-events: none;
+    }
+    .question-action-btn.fav-btn {
+      color: #C7C7CC;
+    }
+    .question-action-btn.fav-btn:hover {
+      color: #FF9500;
+    }
+    .question-action-btn.fav-btn.favorited {
+      color: #FF9500;
+    }
+    .question-action-btn.fav-btn.favorited .fav-icon {
+      animation: scaleIn 0.3s ease;
+    }
+
+    /* AI 答案区域 */
+    .ai-answer-area {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .ai-answer-area.show {
+      max-height: 400px;
+    }
+    .ai-answer-content {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #F8F9FC;
+      border-radius: 10px;
+      border-left: 3px solid #4F6EF7;
+      font-size: 13px;
+      color: #3A3A3C;
+      line-height: 1.7;
+    }
+    .ai-answer-content .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 14px;
+      background: #4F6EF7;
+      margin-left: 2px;
+      vertical-align: middle;
+      animation: blink 0.8s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* ===== Tab3: 投递建议 ===== */
+    .info-card {
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .info-card.blue {
+      background: rgba(79,110,247,0.08);
+      border: 1px solid rgba(79,110,247,0.15);
+      color: #3A3A3C;
+    }
+    .info-card-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .info-card.blue .info-card-icon { color: #4F6EF7; }
+
+    .resume-version {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .resume-version-label {
+      font-size: 13px;
+      color: #8E8E93;
+      margin-bottom: 2px;
+    }
+    .resume-version-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1C1C1E;
+    }
+    .resume-version-badge {
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: #EEF1FE;
+      color: #4F6EF7;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .resume-version-badge:hover {
+      background: #DDE3FD;
+    }
+
+    /* 准备清单 */
+    .checklist-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .checklist-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .checklist-progress-text {
+      font-size: 13px;
+      color: #8E8E93;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .checklist-progress-bar {
+      flex: 1;
+    }
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #fff;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .checklist-item:last-child {
+      margin-bottom: 0;
+    }
+    .checklist-item:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .checklist-item:active {
+      transform: scale(0.98);
+    }
+    .checklist-item.checked {
+      background: rgba(52,199,89,0.04);
+    }
+    .checklist-box {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #C7C7CC;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s;
+      flex-shrink: 0;
+      font-size: 14px;
+      color: transparent;
+    }
+    .checklist-item.checked .checklist-box {
+      background: #34C759;
+      border-color: #34C759;
+      color: #fff;
+      transform: scale(1.1);
+    }
+    .checklist-text {
+      font-size: 14px;
+      color: #1C1C1E;
+      transition: all 0.2s;
+    }
+    .checklist-item.checked .checklist-text {
+      text-decoration: line-through;
+      color: #8E8E93;
+    }
+
+    /* ===== 底部操作栏 ===== */
+    .bottom-action-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 768px;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid #E5E5EA;
+      padding: 12px 16px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      display: flex;
+      gap: 12px;
+      z-index: 200;
+    }
+    .bottom-action-bar .btn {
+      flex: 1;
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .btn-added {
+      background: #34C759 !important;
+      color: #fff !important;
+      box-shadow: 0 4px 12px rgba(52,199,89,0.3) !important;
+      pointer-events: none;
+    }
+
+    /* 页面加载淡入动画 */
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.5s ease forwards;
+    }
+    .fade-delay-1 { animation-delay: 0.1s; }
+    .fade-delay-2 { animation-delay: 0.2s; }
+    .fade-delay-3 { animation-delay: 0.3s; }
+    .fade-delay-4 { animation-delay: 0.4s; }
+    .fade-delay-5 { animation-delay: 0.5s; }
+    .fade-delay-6 { animation-delay: 0.6s; }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <div class="container">
+
+      <!-- ===== 1. 顶部导航 ===== -->
+      <div class="header fade-in-up">
+        <button class="header-back" onclick="history.back()">
+          <span>&#8592;</span>
+        </button>
+        <div class="header-title">JD翻译官</div>
+        <button class="header-action" onclick="copyShareLink()">分享</button>
+      </div>
+
+      <!-- ===== 2. 岗位信息头部 ===== -->
+      <div class="job-header fade-in-up fade-delay-1">
+        <div class="job-name">产品经理</div>
+        <div class="job-company">字节跳动</div>
+        <div class="job-tags">
+          <span class="tag tag-primary">互联网</span>
+          <span class="tag tag-success">全职</span>
+          <span class="tag tag-warning">北京</span>
+        </div>
+      </div>
+
+      <!-- ===== 3. 匹配度总览卡片 ===== -->
+      <div class="match-overview fade-in-up fade-delay-2">
+        <div class="match-header">
+          <div class="match-number-wrap">
+            <span class="match-number" id="matchNumber">0</span>
+            <span class="match-percent">%</span>
+          </div>
+          <div class="match-label">&#9989; 高度匹配</div>
+        </div>
+        <div class="match-dimensions">
+          <div class="match-dim-item">
+            <span class="match-dim-icon">&#9989;</span>
+            <span class="match-dim-text">学历要求</span>
+            <span class="match-dim-status matched">匹配</span>
+          </div>
+          <div class="match-dim-item">
+            <span class="match-dim-icon">&#9888;&#65039;</span>
+            <span class="match-dim-text">专业技能</span>
+            <span class="match-dim-status partial">部分匹配</span>
+          </div>
+          <div class="match-dim-item">
+            <span class="match-dim-icon">&#9989;</span>
+            <span class="match-dim-text">项目经历</span>
+            <span class="match-dim-status matched">匹配</span>
+          </div>
+          <div class="match-dim-item">
+            <span class="match-dim-icon">&#10060;</span>
+            <span class="match-dim-text">实习经验</span>
+            <span class="match-dim-status lack">不足</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 4. Tab切换区 ===== -->
+      <div class="tabs-wrapper fade-in-up fade-delay-3">
+        <div class="tabs-nav">
+          <button class="tab-btn active" data-tab="tab1">匹配分析</button>
+          <button class="tab-btn" data-tab="tab2">面试题库</button>
+          <button class="tab-btn" data-tab="tab3">投递建议</button>
+          <div class="tab-indicator"></div>
+        </div>
+
+        <!-- ===== Tab1: 匹配分析 ===== -->
+        <div class="tab-panel active" data-panel="tab1">
+          <!-- 优势 -->
+          <div class="analysis-section">
+            <div class="analysis-title">
+              <span style="color:#34C759;">&#128994;</span> 你的优势
+            </div>
+            <div class="analysis-list">
+              <div class="analysis-item green">
+                <span class="analysis-item-icon">&#9989;</span>
+                <span>有完整的产品设计项目经验，包含需求分析到上线全流程</span>
+              </div>
+              <div class="analysis-item green">
+                <span class="analysis-item-icon">&#9989;</span>
+                <span>熟练使用Axure和Figma，满足原型设计要求</span>
+              </div>
+              <div class="analysis-item green">
+                <span class="analysis-item-icon">&#9989;</span>
+                <span>有数据分析基础，能独立完成用户行为分析</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 需提升 -->
+          <div class="analysis-section">
+            <div class="analysis-title">
+              <span style="color:#FF9500;">&#128992;</span> 需要提升
+            </div>
+            <div class="analysis-list">
+              <div class="analysis-item orange">
+                <span class="analysis-item-icon">&#9888;&#65039;</span>
+                <span>缺乏大厂实习经验，建议补充相关经历描述</span>
+              </div>
+              <div class="analysis-item orange">
+                <span class="analysis-item-icon">&#9888;&#65039;</span>
+                <span>SQL能力不足，建议在简历中弱化或补充学习计划</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 简历优化建议 -->
+          <div class="analysis-section">
+            <div class="resume-tips-card">
+              <div class="resume-tips-title">
+                <span>&#128221;</span> 简历优化建议
+              </div>
+              <ul class="resume-tips-list">
+                <li>建议突出你的数据分析项目经历</li>
+                <li>补充SQL技能的描述（即使正在学习）</li>
+                <li>用STAR法则重新组织项目描述</li>
+              </ul>
+              <button class="btn btn-primary btn-block btn-sm" onclick="optimizeResume()">
+                &#10024; 一键优化简历
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Tab2: 面试题库 ===== -->
+        <div class="tab-panel" data-panel="tab2">
+          <!-- 筛选标签 -->
+          <div class="filter-tags">
+            <button class="filter-tag active" data-filter="all">全部</button>
+            <button class="filter-tag" data-filter="behavior">行为面</button>
+            <button class="filter-tag" data-filter="technical">专业面</button>
+            <button class="filter-tag" data-filter="hr">HR面</button>
+          </div>
+
+          <!-- 面试题列表 -->
+          <div id="questionList">
+            <!-- Q1: 行为面 -->
+            <div class="question-card" data-type="behavior">
+              <div class="question-header" onclick="toggleQuestion(this)">
+                <span class="question-type-tag behavior">行为面</span>
+                <span class="question-text">请介绍一下你最有成就感的一个项目</span>
+                <span class="question-expand-icon">&#9660;</span>
+              </div>
+              <div class="question-body">
+                <div class="question-detail">
+                  <div class="question-detail-item">
+                    <span class="question-detail-label">考察点</span>
+                    <span class="question-detail-value">表达能力、项目理解深度</span>
+                  </div>
+                  <div class="question-detail-item">
+                    <span class="question-detail-label">答题思路</span>
+                    <span class="question-detail-value">用STAR法则组织答案</span>
+                  </div>
+                  <div class="question-actions">
+                    <button class="question-action-btn ai-btn" onclick="generateAIAnswer(this, 'behavior', 0)">
+                      &#129302; AI生成我的答案
+                    </button>
+                    <button class="question-action-btn fav-btn" onclick="toggleFavorite(this)">
+                      <span class="fav-icon">&#9734;</span>
+                    </button>
+                  </div>
+                  <div class="ai-answer-area">
+                    <div class="ai-answer-content"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Q2: 专业面 -->
+            <div class="question-card" data-type="technical">
+              <div class="question-header" onclick="toggleQuestion(this)">
+                <span class="question-type-tag technical">专业面</span>
+                <span class="question-text">如何评估一个产品功能是否应该做？</span>
+                <span class="question-expand-icon">&#9660;</span>
+              </div>
+              <div class="question-body">
+                <div class="question-detail">
+                  <div class="question-detail-item">
+                    <span class="question-detail-label">考察点</span>
+                    <span class="question-detail-value">产品思维、数据分析能力</span>
+                  </div>
+                  <div class="question-detail-item">
+                    <span class="question-detail-label">答题思路</span>
+                    <span class="question-detail-value">从用户价值、商业价值、技术成本三个维度分析</span>
+                  </div>
+                  <div class="question-actions">
+                    <button class="question-action-btn ai-btn" onclick="generateAIAnswer(this, 'technical', 1)">
+                      &#129302; AI生成我的答案
+                    </button>
+                    <button class="question-action-btn fav-btn" onclick="toggleFavorite(this)">
+                      <span class="fav-icon">&#9734;</span>
+                    </button>
+                  </div>
+                  <div class="ai-answer-area">
+                    <div class="ai-answer-content"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Q3: 专业面 -->
+            <div class="question-card" data-type="technical">
+              <div class="question-header" onclick="toggleQuestion(this)">
+                <span class="question-type-tag technical">专业面</span>
+                <span class="question-text">你如何处理需求冲突？</span>
+                <span class="question-expand-icon">&#9660;</span>
+              </div>
+              <div class="question-body">
+                <div class="question-detail">
+                  <div class="question-detail-item">
+                    <span class="question-detail-label">考察点</span>
+                    <span class="question-detail-value">沟通协调、优先级判断</span>
+                  </div>
+                  <div class="question-detail-item">
+                    <span class="question-detail-label">答题思路</span>
+                    <span class="question-detail-value">说明评估标准和沟通方法</span>
+                  </div>
+                  <div class="question-actions">
+                    <button class="question-action-btn ai-btn" onclick="generateAIAnswer(this, 'technical', 2)">
+                      &#129302; AI生成我的答案
+                    </button>
+                    <button class="question-action-btn fav-btn" onclick="toggleFavorite(this)">
+                      <span class="fav-icon">&#9734;</span>
+                    </button>
+                  </div>
+                  <div class="ai-answer-area">
+                    <div class="ai-answer-content"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Q4: HR面 -->
+            <div class="question-card" data-type="hr">
+              <div class="question-header" onclick="toggleQuestion(this)">
+                <span class="question-type-tag hr">HR面</span>
+                <span class="question-text">你为什么选择字节跳动？</span>
+                <span class="question-expand-icon">&#9660;</span>
+              </div>
+              <div class="question-body">
+                <div class="question-detail">
+                  <div class="question-detail-item">
+                    <span class="question-detail-label">考察点</span>
+                    <span class="question-detail-value">对公司了解程度、求职动机</span>
+                  </div>
+                  <div class="question-detail-item">
+                    <span class="question-detail-label">答题思路</span>
+                    <span class="question-detail-value">结合公司产品和个人职业规划</span>
+                  </div>
+                  <div class="question-actions">
+                    <button class="question-action-btn ai-btn" onclick="generateAIAnswer(this, 'hr', 3)">
+                      &#129302; AI生成我的答案
+                    </button>
+                    <button class="question-action-btn fav-btn" onclick="toggleFavorite(this)">
+                      <span class="fav-icon">&#9734;</span>
+                    </button>
+                  </div>
+                  <div class="ai-answer-area">
+                    <div class="ai-answer-content"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Tab3: 投递建议 ===== -->
+        <div class="tab-panel" data-panel="tab3">
+          <!-- 投递梯队 -->
+          <div class="info-card blue">
+            <span class="info-card-icon">&#128204;</span>
+            <span>建议作为<strong>匹配档</strong>投递（第二梯队）</span>
+          </div>
+
+          <!-- 简历版本建议 -->
+          <div class="resume-version">
+            <div>
+              <div class="resume-version-label">推荐简历版本</div>
+              <div class="resume-version-name">产品经理版简历</div>
+            </div>
+            <span class="resume-version-badge" onclick="Toast.success('已切换到产品经理版简历')">使用此版本</span>
+          </div>
+
+          <!-- 投递前准备清单 -->
+          <div class="checklist-title">
+            <span>&#128203;</span> 投递前准备清单
+          </div>
+          <div class="checklist-progress">
+            <span class="checklist-progress-text" id="checklistProgressText">0/5 已完成</span>
+            <div class="checklist-progress-bar">
+              <div class="progress-bar">
+                <div class="progress-fill green" id="checklistProgressBar" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+          <div id="checklistContainer">
+            <div class="checklist-item" onclick="toggleChecklist(this)">
+              <div class="checklist-box">&#10003;</div>
+              <span class="checklist-text">修改简历突出数据分析能力</span>
+            </div>
+            <div class="checklist-item" onclick="toggleChecklist(this)">
+              <div class="checklist-box">&#10003;</div>
+              <span class="checklist-text">准备项目介绍（STAR法则）</span>
+            </div>
+            <div class="checklist-item" onclick="toggleChecklist(this)">
+              <div class="checklist-box">&#10003;</div>
+              <span class="checklist-text">模拟面试3轮</span>
+            </div>
+            <div class="checklist-item" onclick="toggleChecklist(this)">
+              <div class="checklist-box">&#10003;</div>
+              <span class="checklist-text">了解字节跳动最新产品动态</span>
+            </div>
+            <div class="checklist-item" onclick="toggleChecklist(this)">
+              <div class="checklist-box">&#10003;</div>
+              <span class="checklist-text">准备2个想问面试官的问题</span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /.tabs-wrapper -->
+
+      <!-- 底部占位，防止内容被固定栏遮挡 -->
+      <div style="height: 80px;"></div>
+
+    </div><!-- /.container -->
+  </div><!-- /.page -->
+
+  <!-- ===== 底部操作栏 ===== -->
+  <div class="bottom-action-bar fade-in-up fade-delay-4">
+    <button class="btn btn-secondary" onclick="Toast.info('完整题库即将上线')">查看完整面试题库</button>
+    <button class="btn btn-primary" id="btnAddList" onclick="addToDeliveryList()">加入投递清单</button>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    (function() {
+
+      // ===== 匹配度数字滚动动画 =====
+      setTimeout(() => {
+        const numEl = document.getElementById('matchNumber');
+        animateNumber(numEl, 78, 1200);
+      }, 400);
+
+      // ===== Tab 切换（含滑动指示器） =====
+      const tabsNav = document.querySelector('.tabs-nav');
+      const tabBtns = tabsNav.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      const indicator = tabsNav.querySelector('.tab-indicator');
+
+      function setIndicator(btn) {
+        indicator.style.left = btn.offsetLeft + 'px';
+        indicator.style.width = btn.offsetWidth + 'px';
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          tabBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          tabPanels.forEach(p => {
+            if (p.dataset.panel === target) {
+              p.style.display = 'block';
+              p.classList.add('active');
+              p.style.animation = 'none';
+              p.offsetHeight;
+              p.style.animation = '';
+            } else {
+              p.style.display = 'none';
+              p.classList.remove('active');
+            }
+          });
+          setIndicator(btn);
+        });
+      });
+
+      // 初始化指示器位置
+      const activeBtn = tabsNav.querySelector('.tab-btn.active');
+      if (activeBtn) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            setIndicator(activeBtn);
+          });
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        const current = tabsNav.querySelector('.tab-btn.active');
+        if (current) setIndicator(current);
+      });
+
+      // ===== 分享按钮 =====
+      window.copyShareLink = function() {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(window.location.href).then(() => {
+            Toast.success('已复制分享链接');
+          }).catch(() => {
+            Toast.success('已复制分享链接');
+          });
+        } else {
+          Toast.success('已复制分享链接');
+        }
+      };
+
+      // ===== 一键优化简历 =====
+      window.optimizeResume = function() {
+        Toast.success('正在跳转到简历优化...');
+      };
+
+      // ===== 面试题展开/折叠 =====
+      window.toggleQuestion = function(header) {
+        const card = header.closest('.question-card');
+        const wasExpanded = card.classList.contains('expanded');
+        // 收起所有
+        document.querySelectorAll('.question-card.expanded').forEach(el => {
+          el.classList.remove('expanded');
+        });
+        if (!wasExpanded) {
+          card.classList.add('expanded');
+        }
+      };
+
+      // ===== 筛选标签切换 =====
+      const filterTags = document.querySelectorAll('.filter-tag');
+      const questionCards = document.querySelectorAll('.question-card');
+
+      filterTags.forEach(tag => {
+        tag.addEventListener('click', () => {
+          filterTags.forEach(t => t.classList.remove('active'));
+          tag.classList.add('active');
+          const filter = tag.dataset.filter;
+          questionCards.forEach(card => {
+            if (filter === 'all' || card.dataset.type === filter) {
+              card.style.display = '';
+              card.style.animation = 'fadeInUp 0.3s ease forwards';
+            } else {
+              card.style.display = 'none';
+            }
+          });
+        });
+      });
+
+      // ===== 收藏按钮切换 =====
+      window.toggleFavorite = function(btn) {
+        btn.classList.toggle('favorited');
+        const icon = btn.querySelector('.fav-icon');
+        if (btn.classList.contains('favorited')) {
+          icon.innerHTML = '&#9733;';
+          Toast.success('已收藏');
+        } else {
+          icon.innerHTML = '&#9734;';
+          Toast.info('已取消收藏');
+        }
+      };
+
+      // ===== AI 生成答案（打字机效果） =====
+      const aiAnswers = {
+        'behavior-0': '在我大三期间，我主导了一个校园二手交易平台的产品设计项目。在项目背景方面，我发现同学们在二手交易时缺乏可靠的渠道，于是通过用户调研确认了核心需求。在任务设计上，我负责从需求分析、原型设计到推动上线的全流程。行动方面，我使用Figma完成了高保真原型，通过A/B测试优化了发布流程，最终推动技术团队完成开发。结果方面，平台上线一个月内获得了2000+注册用户，日均交易量达到50笔，获得了校内创业大赛一等奖。',
+        'technical-1': '评估一个产品功能是否应该做，我会从三个维度进行分析：第一，用户价值维度——通过用户调研和数据分析确认真实需求，评估功能对用户体验的提升程度，计算潜在的用户满意度提升。第二，商业价值维度——分析功能对核心指标（如DAU、留存率、转化率）的影响，评估投入产出比，考虑对商业变现的贡献。第三，技术成本维度——评估开发周期、技术风险和维护成本，考虑是否会影响现有功能的稳定性。综合三个维度的分析，我会给出优先级排序建议，并在产品评审会上与团队达成共识。',
+        'technical-2': '处理需求冲突时，我会遵循以下流程：首先，明确各需求方的背景和核心诉求，理解需求背后的真实问题。其次，建立评估标准，我会从用户价值、商业价值、紧急程度、开发成本四个维度对需求进行打分排序。然后，组织需求评审会议，让各利益相关方了解排序依据和优先级逻辑。如果仍有分歧，我会准备数据支撑论点，用A/B测试结果或用户反馈数据来说服团队。最后，对于被延后的需求，我会给出明确的排期计划，确保需求方感受到被重视。',
+        'hr-3': '我选择字节跳动主要有三个原因：第一，产品理念契合——字节跳动始终秉持"数据驱动"的产品理念，这与我的产品思维高度一致，我非常认同用数据说话、快速迭代的方式。第二，成长空间大——字节跳动拥有丰富的产品矩阵和全球化视野，作为产品经理可以接触到海量用户和复杂的业务场景，这对个人成长非常有价值。第三，技术氛围浓厚——字节跳动在推荐算法、AI技术方面处于行业领先地位，能够与技术顶尖的团队合作，推动创新产品的落地。我相信我的产品思维和数据分析能力可以为团队带来价值。'
+      };
+
+      window.generateAIAnswer = function(btn, type, index) {
+        const key = type + '-' + index;
+        const answer = aiAnswers[key];
+        if (!answer) return;
+
+        const detail = btn.closest('.question-detail');
+        const answerArea = detail.querySelector('.ai-answer-area');
+        const answerContent = answerArea.querySelector('.ai-answer-content');
+
+        // 如果已经展示了答案，则收起
+        if (answerArea.classList.contains('show')) {
+          answerArea.classList.remove('show');
+          btn.innerHTML = '&#129302; AI生成我的答案';
+          return;
+        }
+
+        // 显示加载状态
+        btn.classList.add('generating');
+        btn.innerHTML = '&#9203; 正在生成...';
+
+        setTimeout(() => {
+          btn.classList.remove('generating');
+          btn.innerHTML = '&#129302; 收起答案';
+          answerArea.classList.add('show');
+
+          // 打字机效果
+          answerContent.innerHTML = '<span class="typing-cursor"></span>';
+          let i = 0;
+          function typeChar() {
+            if (i < answer.length) {
+              // 在光标前插入文字
+              const cursor = answerContent.querySelector('.typing-cursor');
+              const textNode = document.createTextNode(answer.charAt(i));
+              answerContent.insertBefore(textNode, cursor);
+              i++;
+              setTimeout(typeChar, 20);
+            } else {
+              // 移除光标
+              const cursor = answerContent.querySelector('.typing-cursor');
+              if (cursor) cursor.remove();
+            }
+          }
+          typeChar();
+        }, 800);
+      };
+
+      // ===== 准备清单 Checkbox =====
+      let checklistCompleted = 0;
+      const totalChecklist = 5;
+      let allDoneTriggered = false;
+
+      window.toggleChecklist = function(item) {
+        item.classList.toggle('checked');
+        const checked = item.classList.contains('checked');
+        checklistCompleted += checked ? 1 : -1;
+
+        // 更新进度
+        const progressText = document.getElementById('checklistProgressText');
+        const progressBar = document.getElementById('checklistProgressBar');
+        progressText.textContent = checklistCompleted + '/' + totalChecklist + ' 已完成';
+        progressBar.style.width = (checklistCompleted / totalChecklist * 100) + '%';
+
+        // 全部完成
+        if (checklistCompleted === totalChecklist && !allDoneTriggered) {
+          allDoneTriggered = true;
+          setTimeout(() => {
+            Toast.success('准备就绪！祝你面试顺利！');
+            Confetti.trigger();
+          }, 300);
+        }
+
+        if (checklistCompleted < totalChecklist) {
+          allDoneTriggered = false;
+        }
+      };
+
+      // ===== 加入投递清单 =====
+      let addedToList = false;
+      window.addToDeliveryList = function() {
+        if (addedToList) return;
+        addedToList = true;
+        const btn = document.getElementById('btnAddList');
+        btn.classList.add('btn-added');
+        btn.innerHTML = '已加入 &#10003;';
+        Toast.success('已加入投递清单');
+      };
+
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>任务管理 - 大学生AI求职助手</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="home.css">
+  <style>
+    /* ===== Task Management Page Styles ===== */
+    .tm-header {
+      background: #fff;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #F2F2F7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tm-header-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1C1C1E;
+    }
+    .tm-add-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4F6EF7 0%, #3B54D6 100%);
+      color: #fff;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(79,110,247,0.3);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .tm-add-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 6px 16px rgba(79,110,247,0.4);
+    }
+    .tm-add-btn:active { transform: scale(0.95); }
+
+    /* Progress Overview */
+    .tm-overview {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      margin: 16px 16px 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .tm-stats {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 16px;
+    }
+    .tm-stat-item {
+      text-align: center;
+    }
+    .tm-stat-number {
+      font-size: 28px;
+      font-weight: 800;
+      color: #1C1C1E;
+      line-height: 1;
+    }
+    .tm-stat-number.blue { color: #4F6EF7; }
+    .tm-stat-number.green { color: #34C759; }
+    .tm-stat-number.orange { color: #FF9500; }
+    .tm-stat-label {
+      font-size: 12px;
+      color: #8E8E93;
+      margin-top: 4px;
+    }
+    .tm-progress-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .tm-progress-label {
+      font-size: 13px;
+      color: #8E8E93;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .tm-progress-bar {
+      flex: 1;
+      height: 10px;
+      background: #F2F2F7;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .tm-progress-fill {
+      height: 100%;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #4F6EF7, #7B93FA);
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .tm-progress-percent {
+      font-size: 14px;
+      font-weight: 700;
+      color: #4F6EF7;
+      min-width: 40px;
+      text-align: right;
+    }
+
+    /* Task Groups */
+    .tm-group {
+      margin: 0 16px 16px;
+    }
+    .tm-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+      border-radius: 8px;
+    }
+    .tm-group-header:hover { background: rgba(0,0,0,0.02); }
+    .tm-group-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1C1C1E;
+    }
+    .tm-group-date {
+      font-size: 12px;
+      color: #8E8E93;
+      font-weight: 400;
+      margin-left: 8px;
+    }
+    .tm-group-count {
+      font-size: 12px;
+      color: #8E8E93;
+      background: #F2F2F7;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-right: 8px;
+    }
+    .tm-group-arrow {
+      font-size: 14px;
+      color: #C7C7CC;
+      transition: transform 0.3s;
+    }
+    .tm-group.collapsed .tm-group-arrow {
+      transform: rotate(-90deg);
+    }
+    .tm-group-body {
+      overflow: hidden;
+      transition: max-height 0.3s ease, opacity 0.3s ease;
+      max-height: 1000px;
+      opacity: 1;
+    }
+    .tm-group.collapsed .tm-group-body {
+      max-height: 0;
+      opacity: 0;
+    }
+
+    /* Task Card */
+    .tm-task {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.2s;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .tm-task:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      transform: translateY(-1px);
+    }
+    .tm-task:active { transform: scale(0.98); }
+    .tm-task.completed {
+      opacity: 0.55;
+    }
+    .tm-task.completed .tm-task-name {
+      text-decoration: line-through;
+      color: #8E8E93;
+    }
+    .tm-task-checkbox {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #C7C7CC;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.2s;
+      cursor: pointer;
+      font-size: 14px;
+      color: transparent;
+    }
+    .tm-task-checkbox:hover {
+      border-color: #4F6EF7;
+    }
+    .tm-task.completed .tm-task-checkbox {
+      background: #4F6EF7;
+      border-color: #4F6EF7;
+      color: #fff;
+    }
+    .tm-task-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .tm-task-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: #1C1C1E;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .tm-task-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tm-task-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .tm-task-tag.core { background: #EEF1FE; color: #4F6EF7; }
+    .tm-task-tag.reading { background: rgba(90,200,250,0.12); color: #5AC8FA; }
+    .tm-task-tag.skill { background: rgba(255,149,0,0.12); color: #FF9500; }
+    .tm-task-tag.interview { background: rgba(255,59,48,0.12); color: #FF3B30; }
+    .tm-task-tag.explore { background: rgba(175,82,222,0.12); color: #AF52DE; }
+    .tm-task-tag.sprint { background: rgba(52,199,89,0.12); color: #34C759; }
+    .tm-task-deadline {
+      font-size: 12px;
+      color: #8E8E93;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .tm-task-deadline.urgent { color: #FF3B30; }
+    .tm-task-completed-info {
+      font-size: 12px;
+      color: #8E8E93;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .tm-task-action {
+      flex-shrink: 0;
+      align-self: center;
+    }
+    .tm-start-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #4F6EF7 0%, #3B54D6 100%);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(79,110,247,0.3);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .tm-start-btn:hover {
+      box-shadow: 0 4px 12px rgba(79,110,247,0.4);
+      transform: scale(1.05);
+    }
+    .tm-start-btn:active { transform: scale(0.95); }
+
+    /* Page padding */
+    .tm-page {
+      padding-bottom: 80px;
+    }
+  </style>
+</head>
+<body>
+  <div class="tm-page">
+    <!-- Header -->
+    <div class="tm-header" data-animate>
+      <div class="tm-header-title">任务管理</div>
+      <div class="tm-add-btn" id="addTaskBtn">+</div>
+    </div>
+
+    <!-- Progress Overview -->
+    <div class="tm-overview" data-animate>
+      <div class="tm-stats">
+        <div class="tm-stat-item">
+          <div class="tm-stat-number" id="statTotal">12</div>
+          <div class="tm-stat-label">总任务</div>
+        </div>
+        <div class="tm-stat-item">
+          <div class="tm-stat-number green" id="statDone">5</div>
+          <div class="tm-stat-label">已完成</div>
+        </div>
+        <div class="tm-stat-item">
+          <div class="tm-stat-number orange" id="statInProgress">7</div>
+          <div class="tm-stat-label">进行中</div>
+        </div>
+      </div>
+      <div class="tm-progress-section">
+        <span class="tm-progress-label">总进度</span>
+        <div class="tm-progress-bar">
+          <div class="tm-progress-fill" id="progressFill" style="width: 42%"></div>
+        </div>
+        <span class="tm-progress-percent" id="progressPercent">42%</span>
+      </div>
+    </div>
+
+    <!-- Today -->
+    <div class="tm-group" data-animate>
+      <div class="tm-group-header" onclick="toggleGroup(this)">
+        <div>
+          <span class="tm-group-title">今天</span>
+          <span class="tm-group-date">4月19日 周日</span>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <span class="tm-group-count">3</span>
+          <span class="tm-group-arrow">▼</span>
+        </div>
+      </div>
+      <div class="tm-group-body">
+        <!-- Task 1 -->
+        <div class="tm-task" data-task-id="1">
+          <div class="tm-task-checkbox" onclick="toggleTask(this, event)">✓</div>
+          <div class="tm-task-content">
+            <div class="tm-task-name">完成Axure基础教程</div>
+            <div class="tm-task-meta">
+              <span class="tm-task-tag core">核心技能</span>
+              <span class="tm-task-deadline urgent">截止：今天 23:59</span>
+            </div>
+          </div>
+          <div class="tm-task-action">
+            <div class="tm-start-btn" onclick="startTask(event)">开始</div>
+          </div>
+        </div>
+        <!-- Task 2 -->
+        <div class="tm-task" data-task-id="2">
+          <div class="tm-task-checkbox" onclick="toggleTask(this, event)">✓</div>
+          <div class="tm-task-content">
+            <div class="tm-task-name">阅读产品经理书籍</div>
+            <div class="tm-task-meta">
+              <span class="tm-task-tag reading">推荐阅读</span>
+              <span class="tm-task-deadline">截止：今天</span>
+            </div>
+          </div>
+        </div>
+        <!-- Task 3 (completed) -->
+        <div class="tm-task completed" data-task-id="3">
+          <div class="tm-task-checkbox" onclick="toggleTask(this, event)">✓</div>
+          <div class="tm-task-content">
+            <div class="tm-task-name">整理项目素材</div>
+            <div class="tm-task-meta">
+              <span class="tm-task-completed-info">✓ 已完成</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tomorrow -->
+    <div class="tm-group" data-animate>
+      <div class="tm-group-header" onclick="toggleGroup(this)">
+        <div>
+          <span class="tm-group-title">明天</span>
+          <span class="tm-group-date">4月20日 周一</span>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <span class="tm-group-count">2</span>
+          <span class="tm-group-arrow">▼</span>
+        </div>
+      </div>
+      <div class="tm-group-body">
+        <!-- Task 4 -->
+        <div class="tm-task" data-task-id="4">
+          <div class="tm-task-checkbox" onclick="toggleTask(this, event)">✓</div>
+          <div class="tm-task-content">
+            <div class="tm-task-name">SQL练习：JOIN查询</div>
+            <div class="tm-task-meta">
+              <span class="tm-task-tag skill">加分技能</span>
+            </div>
+          </div>
+        </div>
+        <!-- Task 5 -->
+        <div class="tm-task" data-task-id="5">
+          <div class="tm-task-checkbox" onclick="toggleTask(this, event)">✓</div>
+          <div class="tm-task-content">
+            <div class="tm-task-name">准备面试自我介绍</div>
+            <div class="tm-task-meta">
+              <span class="tm-task-tag interview">面试准备</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- This Week -->
+    <div class="tm-group" data-animate>
+      <div class="tm-group-header" onclick="toggleGroup(this)">
+        <div>
+          <span class="tm-group-title">本周</span>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <span class="tm-group-count">2</span>
+          <span class="tm-group-arrow">▼</span>
+        </div>
+      </div>
+      <div class="tm-group-body">
+        <!-- Task 6 -->
+        <div class="tm-task" data-task-id="6">
+          <div class="tm-task-checkbox" onclick="toggleTask(this, event)">✓</div>
+          <div class="tm-task-content">
+            <div class="tm-task-name">竞品分析报告</div>
+            <div class="tm-task-meta">
+              <span class="tm-task-tag explore">探索期</span>
+              <span class="tm-task-deadline">截止：4月22日</span>
+            </div>
+          </div>
+        </div>
+        <!-- Task 7 -->
+        <div class="tm-task" data-task-id="7">
+          <div class="tm-task-checkbox" onclick="toggleTask(this, event)">✓</div>
+          <div class="tm-task-content">
+            <div class="tm-task-name">修改简历</div>
+            <div class="tm-task-meta">
+              <span class="tm-task-tag sprint">冲刺准备</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completed -->
+    <div class="tm-group" data-animate>
+      <div class="tm-group-header" onclick="toggleGroup(this)">
+        <div>
+          <span class="tm-group-title">已完成</span>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <span class="tm-group-count">2</span>
+          <span class="tm-group-arrow">▼</span>
+        </div>
+      </div>
+      <div class="tm-group-body">
+        <!-- Task 8 -->
+        <div class="tm-task completed" data-task-id="8">
+          <div class="tm-task-checkbox" onclick="toggleTask(this, event)">✓</div>
+          <div class="tm-task-content">
+            <div class="tm-task-name">职业画像测评</div>
+            <div class="tm-task-meta">
+              <span class="tm-task-completed-info">完成于 4月15日</span>
+            </div>
+          </div>
+        </div>
+        <!-- Task 9 -->
+        <div class="tm-task completed" data-task-id="9">
+          <div class="tm-task-checkbox" onclick="toggleTask(this, event)">✓</div>
+          <div class="tm-task-content">
+            <div class="tm-task-name">JD翻译官体验</div>
+            <div class="tm-task-meta">
+              <span class="tm-task-completed-info">完成于 4月14日</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <div class="tab-bar">
+    <a href="home-junior.html" class="tab-item">
+      <span class="tab-icon">🏠</span>
+      <span class="tab-label">首页</span>
+    </a>
+    <a href="skill-tree.html" class="tab-item">
+      <span class="tab-icon">🌳</span>
+      <span class="tab-label">技能树</span>
+    </a>
+    <a href="task-management.html" class="tab-item active">
+      <span class="tab-icon">✅</span>
+      <span class="tab-label">任务</span>
+    </a>
+    <a href="profile.html" class="tab-item">
+      <span class="tab-icon">👤</span>
+      <span class="tab-label">我的</span>
+    </a>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    // ===== Add Task Button =====
+    document.getElementById('addTaskBtn').addEventListener('click', () => {
+      Toast.info('添加任务功能即将上线');
+    });
+
+    // ===== Toggle Task Completion =====
+    function toggleTask(checkbox, event) {
+      event.stopPropagation();
+      const task = checkbox.closest('.tm-task');
+      const wasCompleted = task.classList.contains('completed');
+
+      if (wasCompleted) {
+        task.classList.remove('completed');
+        Toast.info('任务已恢复为未完成');
+      } else {
+        task.classList.add('completed');
+        Toast.success('任务已完成！');
+      }
+      updateProgress();
+    }
+
+    // ===== Start Task Button =====
+    function startTask(event) {
+      event.stopPropagation();
+      Toast.info('正在打开学习资源...');
+    }
+
+    // ===== Update Progress Stats =====
+    function updateProgress() {
+      const allTasks = document.querySelectorAll('.tm-task');
+      const completedTasks = document.querySelectorAll('.tm-task.completed');
+      const total = allTasks.length;
+      const done = completedTasks.length;
+      const inProgress = total - done;
+      const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statDone').textContent = done;
+      document.getElementById('statInProgress').textContent = inProgress;
+      document.getElementById('progressFill').style.width = percent + '%';
+      document.getElementById('progressPercent').textContent = percent + '%';
+    }
+
+    // ===== Toggle Group Collapse =====
+    function toggleGroup(header) {
+      const group = header.closest('.tm-group');
+      group.classList.toggle('collapsed');
+    }
+
+    // ===== Animate stats on load =====
+    document.addEventListener('DOMContentLoaded', () => {
+      // Animate stat numbers
+      setTimeout(() => {
+        animateNumber(document.getElementById('statTotal'), 12, 800);
+        animateNumber(document.getElementById('statDone'), 5, 800);
+        animateNumber(document.getElementById('statInProgress'), 7, 800);
+      }, 300);
+    });
+  </script>
+</body>
+</html>

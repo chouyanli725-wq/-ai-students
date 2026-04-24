@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>个人中心 - 敢步</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* Profile Hero Card */
+    .profile-hero {
+      background: linear-gradient(135deg, var(--primary), #FF8E8E, var(--secondary));
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl) var(--space-lg);
+      margin-bottom: var(--space-lg);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-hero::before {
+      content: '';
+      position: absolute;
+      top: -30%;
+      right: -20%;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .profile-hero::after {
+      content: '';
+      position: absolute;
+      bottom: -20%;
+      left: -10%;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .profile-hero__avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      border: 3px solid rgba(255, 255, 255, 0.5);
+      margin: 0 auto var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .profile-hero__name {
+      font-size: var(--font-2xl);
+      font-weight: 700;
+      color: white;
+      margin-bottom: var(--space-xs);
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+    }
+
+    .profile-hero__name-edit {
+      font-size: var(--font-sm);
+      opacity: 0.7;
+      cursor: pointer;
+    }
+
+    .profile-hero__joined {
+      font-size: var(--font-sm);
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: var(--space-xs);
+      position: relative;
+      z-index: 1;
+    }
+
+    .profile-hero__motto {
+      font-size: var(--font-sm);
+      color: rgba(255, 255, 255, 0.9);
+      font-style: italic;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      transition: all var(--transition-normal);
+    }
+
+    .stat-card:active {
+      transform: scale(0.97);
+    }
+
+    .stat-card__number {
+      font-size: var(--font-3xl);
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+      margin-bottom: var(--space-xs);
+    }
+
+    .stat-card__label {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+    }
+
+    /* Progress Overview */
+    .progress-overview {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+      margin-bottom: var(--space-lg);
+    }
+
+    .progress-overview__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-lg);
+    }
+
+    .progress-overview__title {
+      font-size: var(--font-lg);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .progress-overview__percent {
+      font-size: var(--font-sm);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .progress-overview__ring {
+      display: flex;
+      justify-content: center;
+      margin-bottom: var(--space-lg);
+    }
+
+    .progress-ring-large {
+      position: relative;
+      width: 140px;
+      height: 140px;
+    }
+
+    .progress-ring-large svg {
+      width: 140px;
+      height: 140px;
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring-large__bg {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 10;
+    }
+
+    .progress-ring-large__fill {
+      fill: none;
+      stroke: url(#progressGradient);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .progress-ring-large__text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .progress-ring-large__number {
+      font-size: var(--font-3xl);
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .progress-ring-large__label {
+      font-size: var(--font-xs);
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .progress-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .progress-checklist__item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      font-size: var(--font-md);
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+
+    .progress-checklist__item--done {
+      color: var(--success);
+    }
+
+    .progress-checklist__item--active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .progress-checklist__item--pending {
+      color: var(--text-light);
+    }
+
+    .progress-checklist__icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .progress-checklist__item--done .progress-checklist__icon {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .progress-checklist__item--active .progress-checklist__icon {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .progress-checklist__item--pending .progress-checklist__icon {
+      background: var(--border);
+      color: var(--text-light);
+    }
+
+    /* Menu List */
+    .menu-list {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+      overflow: hidden;
+      margin-bottom: var(--space-lg);
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      cursor: pointer;
+      transition: background var(--transition-fast);
+      text-decoration: none;
+    }
+
+    .menu-item:active {
+      background: var(--bg);
+    }
+
+    .menu-item + .menu-item {
+      border-top: 1px solid var(--border-light);
+    }
+
+    .menu-item__icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .menu-item__icon--red { background: var(--primary-light); }
+    .menu-item__icon--orange { background: var(--secondary-light); }
+    .menu-item__icon--green { background: var(--accent-light); }
+    .menu-item__icon--blue { background: var(--info-light); }
+    .menu-item__icon--purple { background: #F0EDFF; }
+    .menu-item__icon--gray { background: var(--bg); }
+
+    .menu-item__text {
+      flex: 1;
+      font-size: var(--font-md);
+      color: var(--text);
+    }
+
+    .menu-item__arrow {
+      color: var(--text-light);
+      font-size: 14px;
+    }
+
+    .menu-item__badge {
+      background: var(--danger);
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      min-width: 20px;
+      text-align: center;
+    }
+
+    /* Toggle in menu */
+    .menu-item__toggle {
+      flex-shrink: 0;
+    }
+
+    /* Bottom Section */
+    .profile-bottom {
+      text-align: center;
+      padding: var(--space-xl) 0;
+    }
+
+    .profile-bottom__brand {
+      font-size: var(--font-md);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: var(--space-xs);
+    }
+
+    .profile-bottom__version {
+      font-size: var(--font-sm);
+      color: var(--text-light);
+      margin-bottom: var(--space-xl);
+    }
+
+    .btn--danger {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1.5px solid var(--danger);
+    }
+
+    .btn--danger:active {
+      background: var(--danger);
+      color: white;
+    }
+
+    /* Name Edit Input */
+    .name-edit-input {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      border-radius: var(--radius-sm);
+      padding: 4px 12px;
+      color: white;
+      font-size: var(--font-2xl);
+      font-weight: 700;
+      text-align: center;
+      width: 160px;
+      outline: none;
+    }
+
+    .name-edit-input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <a href="index.html" class="header__back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </a>
+      <div class="header__title">个人中心</div>
+      <div class="header__action"></div>
+    </header>
+
+    <!-- Page Content -->
+    <div class="page">
+      <!-- Profile Hero Card -->
+      <div class="profile-hero scroll-animate">
+        <div class="profile-hero__avatar">🧑‍🎓</div>
+        <div class="profile-hero__name" id="profileName">
+          <span id="nameDisplay">求职者</span>
+          <span class="profile-hero__name-edit" id="nameEditBtn">✏️</span>
+        </div>
+        <div class="profile-hero__joined" id="profileJoined">加入敢步 7天前</div>
+        <div class="profile-hero__motto">"从害怕开始，到敢于行动！"</div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid scroll-animate">
+        <div class="stat-card">
+          <div class="stat-card__number" data-target="1" data-suffix="次">0</div>
+          <div class="stat-card__label">诊断次数</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__number" data-target="12" data-suffix="个">0</div>
+          <div class="stat-card__label">完成任务</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__number" data-target="7" data-suffix="天">0</div>
+          <div class="stat-card__label">学习天数</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__number" data-target="3" data-suffix="个">0</div>
+          <div class="stat-card__label">收藏案例</div>
+        </div>
+      </div>
+
+      <!-- Progress Overview -->
+      <div class="progress-overview scroll-animate">
+        <div class="progress-overview__header">
+          <div class="progress-overview__title">求职准备度</div>
+          <div class="progress-overview__percent">35%</div>
+        </div>
+
+        <div class="progress-overview__ring">
+          <div class="progress-ring-large">
+            <svg viewBox="0 0 140 140">
+              <defs>
+                <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#FF6B6B;" />
+                  <stop offset="100%" style="stop-color:#FFB347;" />
+                </linearGradient>
+              </defs>
+              <circle class="progress-ring-large__bg" cx="70" cy="70" r="58" />
+              <circle class="progress-ring-large__fill" cx="70" cy="70" r="58"
+                stroke-dasharray="364.42"
+                stroke-dashoffset="364.42"
+                id="progressRingFill" />
+            </svg>
+            <div class="progress-ring-large__text">
+              <div class="progress-ring-large__number" id="progressPercent">0%</div>
+              <div class="progress-ring-large__label">准备度</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-checklist">
+          <div class="progress-checklist__item progress-checklist__item--done">
+            <span class="progress-checklist__icon">✅</span>
+            <span>完成状态诊断</span>
+          </div>
+          <div class="progress-checklist__item progress-checklist__item--done">
+            <span class="progress-checklist__icon">✅</span>
+            <span>探索岗位方向</span>
+          </div>
+          <div class="progress-checklist__item progress-checklist__item--active">
+            <span class="progress-checklist__icon">🔄</span>
+            <span>JD翻译分析</span>
+          </div>
+          <div class="progress-checklist__item progress-checklist__item--pending">
+            <span class="progress-checklist__icon">⬜</span>
+            <span>微行动清单</span>
+          </div>
+          <div class="progress-checklist__item progress-checklist__item--pending">
+            <span class="progress-checklist__icon">⬜</span>
+            <span>简历制作</span>
+          </div>
+          <div class="progress-checklist__item progress-checklist__item--pending">
+            <span class="progress-checklist__icon">⬜</span>
+            <span>模拟面试</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu List -->
+      <div class="menu-list scroll-animate">
+        <a href="assessment-result.html" class="menu-item">
+          <div class="menu-item__icon menu-item__icon--red">📊</div>
+          <span class="menu-item__text">我的测评报告</span>
+          <span class="menu-item__arrow">›</span>
+        </a>
+        <a href="action-plan.html" class="menu-item">
+          <div class="menu-item__icon menu-item__icon--orange">📋</div>
+          <span class="menu-item__text">我的行动清单</span>
+          <span class="menu-item__badge">5</span>
+        </a>
+        <a href="resume-interview.html" class="menu-item">
+          <div class="menu-item__icon menu-item__icon--green">📝</div>
+          <span class="menu-item__text">我的简历</span>
+          <span class="menu-item__arrow">›</span>
+        </a>
+        <a href="case-study.html" class="menu-item">
+          <div class="menu-item__icon menu-item__icon--blue">💼</div>
+          <span class="menu-item__text">收藏的案例</span>
+          <span class="menu-item__arrow">›</span>
+        </a>
+        <div class="menu-item" id="reminderToggle">
+          <div class="menu-item__icon menu-item__icon--purple">⏰</div>
+          <span class="menu-item__text">每日提醒</span>
+          <div class="menu-item__toggle">
+            <label class="toggle">
+              <input type="checkbox" class="toggle__input" id="reminderCheckbox">
+              <div class="toggle__track">
+                <div class="toggle__thumb"></div>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div class="menu-item" id="feedbackBtn">
+          <div class="menu-item__icon menu-item__icon--gray">💬</div>
+          <span class="menu-item__text">意见反馈</span>
+          <span class="menu-item__arrow">›</span>
+        </div>
+      </div>
+
+      <!-- Bottom Section -->
+      <div class="profile-bottom scroll-animate">
+        <div class="profile-bottom__brand">关于敢步</div>
+        <div class="profile-bottom__version">V1.0 MVP</div>
+        <button class="btn btn--danger btn--block" id="resetDataBtn">
+          重置所有数据
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+  (function() {
+    'use strict';
+
+    /* ==================== Name Edit ==================== */
+    const nameDisplay = document.getElementById('nameDisplay');
+    const nameEditBtn = document.getElementById('nameEditBtn');
+    const profileName = document.getElementById('profileName');
+    let isEditing = false;
+
+    // Load saved name
+    const savedName = Ganbu.Store.get('user_name', '求职者');
+    nameDisplay.textContent = savedName;
+
+    nameEditBtn.addEventListener('click', () => {
+      if (!isEditing) {
+        isEditing = true;
+        const currentName = nameDisplay.textContent;
+        nameDisplay.style.display = 'none';
+        nameEditBtn.style.display = 'none';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'name-edit-input';
+        input.value = currentName;
+        input.maxLength = 10;
+        input.id = 'nameInput';
+
+        profileName.insertBefore(input, nameEditBtn);
+        input.focus();
+        input.select();
+
+        function saveName() {
+          const newName = input.value.trim() || '求职者';
+          nameDisplay.textContent = newName;
+          nameDisplay.style.display = '';
+          nameEditBtn.style.display = '';
+          input.remove();
+          isEditing = false;
+          Ganbu.Store.set('user_name', newName);
+          Ganbu.Toast.success('昵称已更新');
+        }
+
+        input.addEventListener('blur', saveName);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            input.blur();
+          }
+          if (e.key === 'Escape') {
+            input.value = currentName;
+            input.blur();
+          }
+        });
+      }
+    });
+
+    /* ==================== Animated Stats ==================== */
+    let statsAnimated = false;
+
+    function animateStats() {
+      if (statsAnimated) return;
+      statsAnimated = true;
+
+      document.querySelectorAll('.stat-card__number').forEach(el => {
+        const target = parseInt(el.dataset.target);
+        const suffix = el.dataset.suffix || '';
+        Ganbu.animateNumber(el, target, {
+          duration: 1200,
+          suffix: suffix,
+          easing: 'easeOutCubic'
+        });
+      });
+    }
+
+    /* ==================== Progress Ring Animation ==================== */
+    let progressAnimated = false;
+
+    function animateProgress() {
+      if (progressAnimated) return;
+      progressAnimated = true;
+
+      const percent = 35;
+      const circumference = 2 * Math.PI * 58; // r=58
+      const offset = circumference - (percent / 100) * circumference;
+
+      const fill = document.getElementById('progressRingFill');
+      const text = document.getElementById('progressPercent');
+
+      setTimeout(() => {
+        fill.style.strokeDashoffset = offset;
+        Ganbu.animateNumber(text, percent, {
+          duration: 1500,
+          suffix: '%',
+          easing: 'easeOutCubic'
+        });
+      }, 300);
+    }
+
+    /* ==================== Scroll Observer for Animations ==================== */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          // Check which element entered
+          if (entry.target.classList.contains('stats-grid')) {
+            animateStats();
+          }
+          if (entry.target.classList.contains('progress-overview')) {
+            animateProgress();
+          }
+        }
+      });
+    }, { threshold: 0.3 });
+
+    document.querySelectorAll('.stats-grid, .progress-overview').forEach(el => {
+      observer.observe(el);
+    });
+
+    /* ==================== Reminder Toggle ==================== */
+    const reminderCheckbox = document.getElementById('reminderCheckbox');
+    const savedReminder = Ganbu.Store.get('reminder_enabled', false);
+    reminderCheckbox.checked = savedReminder;
+
+    reminderCheckbox.addEventListener('change', () => {
+      const enabled = reminderCheckbox.checked;
+      Ganbu.Store.set('reminder_enabled', enabled);
+      if (enabled) {
+        Ganbu.Toast.success('每日提醒已开启');
+      } else {
+        Ganbu.Toast.info('每日提醒已关闭');
+      }
+    });
+
+    /* ==================== Feedback Button ==================== */
+    document.getElementById('feedbackBtn').addEventListener('click', () => {
+      Ganbu.Modal.show({
+        type: 'bottom-sheet',
+        title: '意见反馈',
+        content: `
+          <div style="padding: 0;">
+            <div class="form-group">
+              <label class="form-label">你的反馈对我们很重要</label>
+              <textarea class="form-textarea" id="feedbackText" placeholder="请描述你的建议或遇到的问题..." style="min-height:120px;"></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">联系方式（选填）</label>
+              <input type="text" class="form-input" placeholder="方便我们回复你">
+            </div>
+          </div>
+        `,
+        buttons: [
+          {
+            text: '提交反馈',
+            type: 'primary',
+            onClick: () => {
+              const text = document.getElementById('feedbackText');
+              if (text && text.value.trim()) {
+                Ganbu.Modal.close();
+                Ganbu.Toast.success('感谢你的反馈！');
+              } else {
+                Ganbu.Toast.warning('请输入反馈内容');
+              }
+            }
+          }
+        ]
+      });
+    });
+
+    /* ==================== Reset Data ==================== */
+    document.getElementById('resetDataBtn').addEventListener('click', () => {
+      Ganbu.Modal.show({
+        type: 'center',
+        title: '⚠️ 确认重置',
+        content: `
+          <div style="text-align:center;color:var(--text-secondary);font-size:var(--font-md);line-height:1.6;">
+            此操作将清除所有本地数据，包括：<br>
+            <span style="color:var(--danger);">个人信息、测评结果、行动清单、收藏案例</span><br><br>
+            <strong style="color:var(--text);">此操作不可撤销！</strong>
+          </div>
+        `,
+        buttons: [
+          {
+            text: '取消',
+            type: 'outline',
+            onClick: () => Ganbu.Modal.close()
+          },
+          {
+            text: '确认重置',
+            type: 'primary',
+            onClick: () => {
+              Ganbu.Store.clear();
+              Ganbu.Modal.close();
+              Ganbu.Toast.success('数据已重置');
+
+              // Reset UI
+              nameDisplay.textContent = '求职者';
+              reminderCheckbox.checked = false;
+              statsAnimated = false;
+              progressAnimated = false;
+
+              // Reset progress ring
+              const fill = document.getElementById('progressRingFill');
+              fill.style.strokeDashoffset = 364.42;
+              document.getElementById('progressPercent').textContent = '0%';
+
+              // Reset stat numbers
+              document.querySelectorAll('.stat-card__number').forEach(el => {
+                el.textContent = '0';
+              });
+
+              // Re-trigger animations after a delay
+              setTimeout(() => {
+                animateStats();
+                animateProgress();
+              }, 500);
+            }
+          }
+        ]
+      });
+    });
+
+    /* ==================== Init ==================== */
+    Ganbu.PageTransition.init();
+    Ganbu.observeAnimations();
+
+  })();
+  </script>
+</body>
+</html>

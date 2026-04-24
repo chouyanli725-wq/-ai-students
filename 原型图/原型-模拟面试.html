@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>大学生AI求职助手 - AI模拟面试</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* ===== AI模拟面试页面专属样式 ===== */
+    body {
+      padding-bottom: 0;
+      background: #F5F5F7;
+    }
+
+    /* ===== Header ===== */
+    .interview-header {
+      background: #fff;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #F2F2F7;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .round-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(79,110,247,0.12);
+      color: #4F6EF7;
+      white-space: nowrap;
+    }
+
+    /* ===== Interviewer Card ===== */
+    .interviewer-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 12px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .interviewer-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4F6EF7, #7B93FA);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(79,110,247,0.25);
+    }
+    .interviewer-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .interviewer-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1C1C1E;
+    }
+    .interviewer-detail {
+      font-size: 13px;
+      color: #8E8E93;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .interview-type-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(79,110,247,0.1);
+      color: #4F6EF7;
+      margin-top: 4px;
+    }
+
+    /* ===== Chat Area ===== */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+    .chat-wrapper {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 54px - 76px - 130px);
+      min-height: 400px;
+    }
+    .chat-message {
+      display: flex;
+      gap: 8px;
+      max-width: 85%;
+      animation: fadeInUp 0.35s ease;
+    }
+    .chat-message.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+    .chat-message.ai {
+      align-self: flex-start;
+    }
+    .chat-avatar-small {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4F6EF7, #7B93FA);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .chat-bubble-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chat-bubble {
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+    .chat-message.ai .chat-bubble {
+      background: #fff;
+      color: #1C1C1E;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .chat-message.user .chat-bubble {
+      background: linear-gradient(135deg, #4F6EF7, #3B54D6);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-time {
+      font-size: 11px;
+      color: #AEAEB2;
+      padding: 0 4px;
+    }
+    .chat-message.user .chat-time {
+      text-align: right;
+    }
+
+    /* Typing indicator */
+    .typing-indicator-wrap {
+      display: flex;
+      gap: 8px;
+      align-self: flex-start;
+      max-width: 85%;
+      animation: fadeInUp 0.3s ease;
+    }
+    .typing-bubble {
+      background: #fff;
+      border-radius: 18px;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      padding: 14px 18px;
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      background: #C7C7CC;
+      border-radius: 50%;
+      animation: typing 1.2s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    /* ===== Feedback Card ===== */
+    .feedback-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 4px 0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      animation: fadeInUp 0.4s ease;
+      border: 1px solid #F2F2F7;
+    }
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #F2F2F7;
+    }
+    .feedback-icon {
+      font-size: 18px;
+    }
+    .feedback-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1C1C1E;
+    }
+    .feedback-scores {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .score-item {
+      flex: 1;
+      text-align: center;
+      padding: 10px 8px;
+      background: #F8F9FC;
+      border-radius: 12px;
+    }
+    .score-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #4F6EF7;
+      line-height: 1.2;
+    }
+    .score-label {
+      font-size: 12px;
+      color: #8E8E93;
+      margin-top: 2px;
+    }
+    .feedback-list {
+      margin-bottom: 10px;
+    }
+    .feedback-list-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1C1C1E;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .feedback-list-title.green { color: #34C759; }
+    .feedback-list-title.orange { color: #FF9500; }
+    .feedback-item {
+      font-size: 13px;
+      color: #3C3C43;
+      padding: 5px 0 5px 20px;
+      position: relative;
+      line-height: 1.5;
+    }
+    .feedback-item::before {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 12px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .feedback-item.good::before { background: #34C759; }
+    .feedback-item.improve::before { background: #FF9500; }
+    .reference-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #4F6EF7;
+      background: #EEF1FE;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      margin-top: 10px;
+    }
+    .reference-btn:hover { background: #DDE3FD; }
+    .reference-btn:active { transform: scale(0.97); }
+    .reference-answer {
+      margin-top: 10px;
+      padding: 12px;
+      background: #F8F9FC;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #3C3C43;
+      display: none;
+    }
+    .reference-answer.show {
+      display: block;
+      animation: fadeInUp 0.3s ease;
+    }
+
+    /* ===== Input Area ===== */
+    .input-area {
+      background: #fff;
+      border-top: 1px solid #E5E5EA;
+      padding: 10px 16px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 768px;
+      z-index: 100;
+    }
+    .input-hint {
+      font-size: 12px;
+      color: #8E8E93;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .input-textarea {
+      flex: 1;
+      border: 1.5px solid #E5E5EA;
+      border-radius: 20px;
+      padding: 10px 16px;
+      font-size: 14px;
+      color: #1C1C1E;
+      background: #F8F9FC;
+      outline: none;
+      resize: none;
+      min-height: 40px;
+      max-height: 100px;
+      line-height: 1.5;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-textarea:focus {
+      border-color: #4F6EF7;
+      box-shadow: 0 0 0 3px rgba(79,110,247,0.1);
+      background: #fff;
+    }
+    .input-textarea::placeholder { color: #C7C7CC; }
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4F6EF7, #3B54D6);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(79,110,247,0.3);
+    }
+    .send-btn:hover { box-shadow: 0 4px 14px rgba(79,110,247,0.4); }
+    .send-btn:active { transform: scale(0.92); }
+    .send-btn:disabled {
+      background: #C7C7CC;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .voice-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #F2F2F7;
+      color: #8E8E93;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .voice-btn:hover { background: #E5E5EA; }
+    .voice-btn:active { transform: scale(0.92); }
+    .voice-btn.recording {
+      background: #FF3B30;
+      color: #fff;
+      animation: pulse 1.2s infinite;
+    }
+    .voice-btn.recording::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,59,48,0.3);
+      animation: pulseRing 1.2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+
+    /* ===== End Screen ===== */
+    .end-screen {
+      display: none;
+      padding: 20px 16px;
+      padding-bottom: 40px;
+      animation: fadeInUp 0.5s ease;
+    }
+    .end-screen.show {
+      display: block;
+    }
+    .report-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .report-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 20px;
+    }
+    .report-score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4F6EF7, #7B93FA);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      box-shadow: 0 8px 24px rgba(79,110,247,0.3);
+    }
+    .report-score-number {
+      font-size: 42px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+    }
+    .report-score-label {
+      font-size: 13px;
+      color: rgba(255,255,255,0.85);
+      margin-top: 2px;
+    }
+    .dimension-list {
+      text-align: left;
+      margin-top: 20px;
+    }
+    .dimension-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .dimension-label {
+      font-size: 14px;
+      color: #3C3C43;
+      width: 80px;
+      flex-shrink: 0;
+    }
+    .dimension-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: #F2F2F7;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .dimension-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      width: 0;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .dimension-bar-fill.blue { background: linear-gradient(90deg, #4F6EF7, #7B93FA); }
+    .dimension-bar-fill.green { background: linear-gradient(90deg, #34C759, #5BD97A); }
+    .dimension-bar-fill.orange { background: linear-gradient(90deg, #FF9500, #FFAD33); }
+    .dimension-bar-fill.purple { background: linear-gradient(90deg, #AF52DE, #C77DFF); }
+    .dimension-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1C1C1E;
+      width: 42px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .report-comment {
+      text-align: left;
+      margin-top: 16px;
+      padding: 14px;
+      background: #F8F9FC;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #3C3C43;
+    }
+    .report-comment-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1C1C1E;
+      margin-bottom: 6px;
+    }
+    .end-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 0 16px;
+    }
+
+    /* ===== Responsive ===== */
+    @media (min-width: 769px) {
+      .input-area {
+        max-width: 768px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 1. 顶部导航 ===== -->
+  <div class="interview-header">
+    <a href="home-senior.html" class="header-back" title="返回">&#8592;</a>
+    <span class="header-title">AI模拟面试</span>
+    <span class="round-badge" id="roundBadge">第 1/5 轮</span>
+  </div>
+
+  <!-- ===== 2. 面试场景卡片 ===== -->
+  <div class="interviewer-card" id="interviewerCard">
+    <div class="interviewer-avatar">&#129302;</div>
+    <div class="interviewer-info">
+      <div class="interviewer-name">AI面试官 · 小明</div>
+      <div class="interviewer-detail" id="companyRole">字节跳动 · 产品经理</div>
+      <span class="interview-type-tag">专业面</span>
+    </div>
+  </div>
+
+  <!-- ===== 3. 对话区域 ===== -->
+  <div class="chat-wrapper" id="chatWrapper">
+    <div class="chat-area" id="chatArea">
+      <!-- Messages will be inserted here by JS -->
+    </div>
+  </div>
+
+  <!-- ===== 6. 输入区域 ===== -->
+  <div class="input-area" id="inputArea">
+    <div class="input-hint" id="inputHint">&#128161; 提示：用STAR法则组织答案（情境-任务-行动-结果）</div>
+    <div class="input-row">
+      <button class="voice-btn" id="voiceBtn" title="语音输入">&#127908;</button>
+      <textarea class="input-textarea" id="inputText" placeholder="输入你的回答..." rows="1"></textarea>
+      <button class="send-btn" id="sendBtn" disabled title="发送">&#10148;</button>
+    </div>
+  </div>
+
+  <!-- ===== 7. 面试结束页面 ===== -->
+  <div class="end-screen" id="endScreen">
+    <div class="report-card">
+      <div class="report-title">面试报告</div>
+      <div class="report-score-circle">
+        <div class="report-score-number" id="totalScore">0</div>
+        <div class="report-score-label">综合评分</div>
+      </div>
+      <div class="dimension-list">
+        <div class="dimension-item">
+          <span class="dimension-label">逻辑思维</span>
+          <div class="dimension-bar-bg">
+            <div class="dimension-bar-fill blue" id="dimBar1" data-width="85%"></div>
+          </div>
+          <span class="dimension-value" id="dimVal1">0%</span>
+        </div>
+        <div class="dimension-item">
+          <span class="dimension-label">表达能力</span>
+          <div class="dimension-bar-bg">
+            <div class="dimension-bar-fill green" id="dimBar2" data-width="78%"></div>
+          </div>
+          <span class="dimension-value" id="dimVal2">0%</span>
+        </div>
+        <div class="dimension-item">
+          <span class="dimension-label">专业深度</span>
+          <div class="dimension-bar-bg">
+            <div class="dimension-bar-fill orange" id="dimBar3" data-width="82%"></div>
+          </div>
+          <span class="dimension-value" id="dimVal3">0%</span>
+        </div>
+        <div class="dimension-item">
+          <span class="dimension-label">应变能力</span>
+          <div class="dimension-bar-bg">
+            <div class="dimension-bar-fill purple" id="dimBar4" data-width="75%"></div>
+          </div>
+          <span class="dimension-value" id="dimVal4">0%</span>
+        </div>
+      </div>
+      <div class="report-comment">
+        <div class="report-comment-label">综合评语</div>
+        整体表现不错！建议加强表达的简洁性和专业术语的使用。
+      </div>
+    </div>
+    <div class="end-actions">
+      <button class="btn btn-primary btn-block btn-lg" onclick="restartInterview()">再来一轮</button>
+      <button class="btn btn-secondary btn-block btn-lg" onclick="window.location.href='home-senior.html'">返回首页</button>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    // ===== 配置 =====
+    const TOTAL_QUESTIONS = 5;
+
+    const questions = [
+      {
+        text: '请用1-2分钟做一个自我介绍。',
+        contentScore: 82,
+        expressionScore: 75,
+        strengths: ['结构清晰，使用了STAR法则', '有具体数据支撑'],
+        improvements: ['可以更简洁，突出重点'],
+        reference: '好的自我介绍应该包含三个部分：基本信息（学校、专业、年级）、核心经历（1-2个与岗位相关的项目或实习）、求职动机（为什么选择这个岗位和公司）。建议控制在1-2分钟内，重点突出与岗位匹配的经历和技能。例如："面试官您好，我是XX大学XX专业的大四学生。在校期间我主导了XX项目，负责XX模块的设计与开发，最终实现了XX%的增长。我对贵公司的XX产品非常感兴趣，希望能在产品经理岗位上发挥我的XX能力。"'
+      },
+      {
+        text: '请介绍你在XX项目中的角色和主要贡献。',
+        contentScore: 78,
+        expressionScore: 80,
+        strengths: ['项目描述具体，角色定位清晰', '量化了成果，有数据意识'],
+        improvements: ['缺少对团队协作的描述'],
+        reference: '介绍项目经历时，建议使用STAR法则：Situation（项目背景和目标）、Task（你的具体职责）、Action（你采取的关键行动和方法）、Result（最终成果和数据）。重点突出"你"做了什么，而不是"团队"做了什么。同时要体现你的思考过程和决策逻辑，而不仅仅是执行层面。'
+      },
+      {
+        text: '如果两个需求发生冲突，你会如何处理？',
+        contentScore: 85,
+        expressionScore: 72,
+        strengths: ['有清晰的优先级判断框架', '考虑了多方利益相关者'],
+        improvements: ['可以补充具体的案例来支撑观点'],
+        reference: '处理需求冲突是产品经理的核心能力之一。建议从以下几个维度回答：1）评估维度：用户价值、商业价值、开发成本、紧急程度；2）沟通机制：与需求方充分沟通，理解背后的真实诉求；3）决策方法：用数据说话，必要时进行A/B测试；4）妥协方案：寻找折中方案，分阶段实现。可以举一个实际遇到的案例来说明你的处理方式。'
+      },
+      {
+        text: '你如何评估一个产品功能是否值得做？',
+        contentScore: 80,
+        expressionScore: 78,
+        strengths: ['评估框架完整，逻辑清晰', '关注了用户反馈和数据指标'],
+        improvements: ['可以加入竞品分析的角度'],
+        reference: '评估产品功能可以从多个维度进行：1）用户价值：是否解决真实痛点，用户需求强度如何；2）商业价值：对核心指标（DAU、留存、收入等）的影响；3）技术可行性：开发成本和维护成本；4）战略一致性：是否符合产品方向和公司战略；5）机会成本：同样的资源投入其他功能是否收益更高。建议结合具体案例，展示你的分析思维。'
+      },
+      {
+        text: '你对我们公司最近的产品有什么了解或看法？',
+        contentScore: 76,
+        expressionScore: 74,
+        strengths: ['对公司产品有一定了解', '提出了建设性的改进建议'],
+        improvements: ['建议更深入地分析产品策略和用户场景', '可以对比竞品来突出差异化思考'],
+        reference: '回答这类问题需要做好功课：1）了解公司核心产品和最新动态；2）分析产品的目标用户和使用场景；3）思考产品的竞争优势和不足；4）提出有建设性的建议。注意：建议要基于事实和数据，避免空泛的赞美。可以表达你对产品某个具体功能的体验和改进想法，展示你的产品思维。'
+      }
+    ];
+
+    const sampleAnswers = [
+      '面试官您好，我是XX大学计算机专业的大四学生。在校期间，我担任了学生会技术部部长，负责开发了校园活动管理平台，服务了超过5000名师生。我还在XX公司完成了产品经理实习，参与了XX功能的从0到1搭建。我对产品经理这个岗位充满热情，希望能在贵公司发挥我的技术背景和产品思维。',
+      '在校园活动管理平台项目中，我担任项目负责人。当时学校活动管理完全依赖纸质流程，效率很低。我带领5人团队，从需求调研开始，设计了完整的线上化方案。我负责产品规划和原型设计，使用Figma完成了40多个页面的设计。最终平台上线后，活动审批效率提升了60%，获得了学校的优秀项目奖。',
+      '我会从几个维度来处理需求冲突。首先，我会评估两个需求的用户价值和商业价值，用数据来量化优先级。其次，我会与两个需求方深入沟通，了解他们的真实诉求，有时候表面上冲突的需求，底层诉求是一致的。如果确实需要取舍，我会拉上相关方开会讨论，用数据说话，达成共识。最后，对于被延后的需求，我会给出明确的时间预期。',
+      '我会从五个维度来评估：第一是用户价值，这个功能是否解决了真实痛点；第二是商业价值，对核心业务指标的影响有多大；第三是技术成本，ROI是否合理；第四是战略一致性，是否符合产品发展方向；第五是机会成本，同样的资源做其他事情是否收益更高。我会综合这些维度给出评估结论，并准备数据支撑。',
+      '我最近一直在关注贵公司的产品。我注意到贵公司最近推出了XX功能，这个功能很好地解决了用户在XX场景下的痛点。从产品策略来看，我认为贵公司正在向XX方向拓展。不过我也发现了一些可以改进的地方，比如XX功能的入口不够明显，可能会影响用户发现率。我建议可以通过XX方式来优化。'
+    ];
+
+    // ===== 状态管理 =====
+    let currentQuestion = 0;
+    let isTyping = false;
+    let isRecording = false;
+    let interviewFinished = false;
+
+    // ===== DOM 引用 =====
+    const chatArea = document.getElementById('chatArea');
+    const chatWrapper = document.getElementById('chatWrapper');
+    const inputArea = document.getElementById('inputArea');
+    const inputText = document.getElementById('inputText');
+    const sendBtn = document.getElementById('sendBtn');
+    const voiceBtn = document.getElementById('voiceBtn');
+    const roundBadge = document.getElementById('roundBadge');
+    const endScreen = document.getElementById('endScreen');
+    const interviewerCard = document.getElementById('interviewerCard');
+    const inputHint = document.getElementById('inputHint');
+
+    // ===== 初始化 =====
+    function init() {
+      // 读取URL参数
+      const params = new URLSearchParams(window.location.search);
+      const company = params.get('company') || '字节跳动';
+      const role = params.get('role') || '产品经理';
+      document.getElementById('companyRole').textContent = company + ' · ' + role;
+
+      // 绑定事件
+      inputText.addEventListener('input', onInputChange);
+      inputText.addEventListener('keydown', onKeyDown);
+      sendBtn.addEventListener('click', sendMessage);
+      voiceBtn.addEventListener('click', toggleRecording);
+
+      // 自动调整textarea高度
+      inputText.addEventListener('input', autoResize);
+
+      // 开始面试
+      startInterview();
+    }
+
+    // ===== 开始面试 =====
+    function startInterview() {
+      currentQuestion = 0;
+      interviewFinished = false;
+      chatArea.innerHTML = '';
+      endScreen.classList.remove('show');
+      chatWrapper.style.display = 'flex';
+      inputArea.style.display = 'block';
+      interviewerCard.style.display = 'flex';
+      roundBadge.textContent = '第 1/' + TOTAL_QUESTIONS + ' 轮';
+
+      // 显示初始AI消息（打字机效果）
+      const welcomeMsg = '你好！我是今天的面试官小明。很高兴认识你，我们先从自我介绍开始吧。请用1-2分钟介绍一下你自己。';
+      setTimeout(() => {
+        showTypingIndicator();
+        setTimeout(() => {
+          removeTypingIndicator();
+          addAIMessage(welcomeMsg, () => {
+            // 打字机完成后显示第一道题
+            setTimeout(() => {
+              addQuestionBubble(questions[0].text);
+            }, 500);
+          });
+        }, 800);
+      }, 600);
+    }
+
+    // ===== 添加AI消息（打字机效果） =====
+    function addAIMessage(text, callback) {
+      isTyping = true;
+      const msgEl = createMessageElement('ai', '');
+      chatArea.appendChild(msgEl);
+      scrollToBottom();
+
+      const bubble = msgEl.querySelector('.chat-bubble');
+      typewriter(bubble, text, 30, () => {
+        isTyping = false;
+        if (callback) callback();
+      });
+    }
+
+    // ===== 添加用户消息 =====
+    function addUserMessage(text) {
+      const now = new Date();
+      const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+      const msgEl = document.createElement('div');
+      msgEl.className = 'chat-message user';
+      msgEl.innerHTML = `
+        <div class="chat-avatar-small" style="background:linear-gradient(135deg,#8E8E93,#AEAEB2);font-size:14px;">&#128100;</div>
+        <div class="chat-bubble-wrap">
+          <div class="chat-bubble">${escapeHtml(text)}</div>
+          <div class="chat-time">${timeStr}</div>
+        </div>
+      `;
+      chatArea.appendChild(msgEl);
+      scrollToBottom();
+    }
+
+    // ===== 添加题目气泡 =====
+    function addQuestionBubble(text) {
+      const msgEl = createMessageElement('ai', '');
+      chatArea.appendChild(msgEl);
+      scrollToBottom();
+
+      const bubble = msgEl.querySelector('.chat-bubble');
+      typewriter(bubble, text, 25);
+    }
+
+    // ===== 创建消息元素 =====
+    function createMessageElement(type, text) {
+      const msgEl = document.createElement('div');
+      msgEl.className = 'chat-message ' + type;
+
+      if (type === 'ai') {
+        msgEl.innerHTML = `
+          <div class="chat-avatar-small">&#129302;</div>
+          <div class="chat-bubble-wrap">
+            <div class="chat-bubble">${escapeHtml(text)}</div>
+          </div>
+        `;
+      }
+      return msgEl;
+    }
+
+    // ===== 显示打字指示器 =====
+    function showTypingIndicator() {
+      const indicator = document.createElement('div');
+      indicator.className = 'typing-indicator-wrap';
+      indicator.id = 'typingIndicator';
+      indicator.innerHTML = `
+        <div class="chat-avatar-small">&#129302;</div>
+        <div class="typing-bubble">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      `;
+      chatArea.appendChild(indicator);
+      scrollToBottom();
+    }
+
+    // ===== 移除打字指示器 =====
+    function removeTypingIndicator() {
+      const indicator = document.getElementById('typingIndicator');
+      if (indicator) indicator.remove();
+    }
+
+    // ===== 发送消息 =====
+    function sendMessage() {
+      const text = inputText.value.trim();
+      if (!text || isTyping || interviewFinished) return;
+
+      inputText.value = '';
+      autoResize();
+      sendBtn.disabled = true;
+
+      addUserMessage(text);
+
+      // 显示打字指示器，然后显示反馈
+      showTypingIndicator();
+      setTimeout(() => {
+        removeTypingIndicator();
+        showFeedback(currentQuestion);
+      }, 1200);
+    }
+
+    // ===== 显示反馈卡片 =====
+    function showFeedback(qIndex) {
+      const q = questions[qIndex];
+
+      const card = document.createElement('div');
+      card.className = 'feedback-card';
+      card.innerHTML = `
+        <div class="feedback-header">
+          <span class="feedback-icon">&#128200;</span>
+          <span class="feedback-title">AI评估 · 第${qIndex + 1}题</span>
+        </div>
+        <div class="feedback-scores">
+          <div class="score-item">
+            <div class="score-value" data-target="${q.contentScore}">0</div>
+            <div class="score-label">内容评分</div>
+          </div>
+          <div class="score-item">
+            <div class="score-value" data-target="${q.expressionScore}">0</div>
+            <div class="score-label">表达评分</div>
+          </div>
+        </div>
+        <div class="feedback-list">
+          <div class="feedback-list-title green">&#10004; 优点</div>
+          ${q.strengths.map(s => `<div class="feedback-item good">${s}</div>`).join('')}
+        </div>
+        <div class="feedback-list">
+          <div class="feedback-list-title orange">&#9888; 改进建议</div>
+          ${q.improvements.map(s => `<div class="feedback-item improve">${s}</div>`).join('')}
+        </div>
+        <button class="reference-btn" onclick="toggleReference(this, ${qIndex})">&#128196; 查看参考回答</button>
+        <div class="reference-answer" id="refAnswer${qIndex}"></div>
+      `;
+      chatArea.appendChild(card);
+      scrollToBottom();
+
+      // 评分数字滚动动画
+      setTimeout(() => {
+        card.querySelectorAll('.score-value[data-target]').forEach(el => {
+          animateNumber(el, parseInt(el.dataset.target), 800);
+        });
+      }, 200);
+
+      currentQuestion++;
+
+      if (currentQuestion < TOTAL_QUESTIONS) {
+        // 更新轮次
+        roundBadge.textContent = '第 ' + (currentQuestion + 1) + '/' + TOTAL_QUESTIONS + ' 轮';
+
+        // 显示下一题
+        setTimeout(() => {
+          showTypingIndicator();
+          setTimeout(() => {
+            removeTypingIndicator();
+            addAIMessage('回答得不错！我们继续下一题。', () => {
+              setTimeout(() => {
+                addQuestionBubble(questions[currentQuestion].text);
+              }, 400);
+            });
+          }, 1000);
+        }, 1500);
+      } else {
+        // 面试结束
+        setTimeout(() => {
+          showTypingIndicator();
+          setTimeout(() => {
+            removeTypingIndicator();
+            addAIMessage('面试到此结束，感谢你的参与！正在为你生成面试报告...', () => {
+              setTimeout(() => {
+                showEndScreen();
+              }, 800);
+            });
+          }, 1000);
+        }, 1500);
+      }
+    }
+
+    // ===== 切换参考回答 =====
+    function toggleReference(btn, qIndex) {
+      const refEl = document.getElementById('refAnswer' + qIndex);
+      if (refEl.classList.contains('show')) {
+        refEl.classList.remove('show');
+        btn.innerHTML = '&#128196; 查看参考回答';
+      } else {
+        refEl.classList.add('show');
+        btn.innerHTML = '&#128196; 收起参考回答';
+        typewriter(refEl, questions[qIndex].reference, 20);
+        scrollToBottom();
+      }
+    }
+
+    // ===== 显示结束页面 =====
+    function showEndScreen() {
+      interviewFinished = true;
+      chatWrapper.style.display = 'none';
+      inputArea.style.display = 'none';
+      interviewerCard.style.display = 'none';
+      roundBadge.textContent = '面试完成';
+      endScreen.classList.add('show');
+
+      // 触发confetti
+      Confetti.trigger();
+
+      // 综合评分动画
+      setTimeout(() => {
+        animateNumber(document.getElementById('totalScore'), 80, 1500);
+      }, 300);
+
+      // 维度评分条动画
+      const dims = [
+        { bar: 'dimBar1', val: 'dimVal1', target: 85 },
+        { bar: 'dimBar2', val: 'dimVal2', target: 78 },
+        { bar: 'dimBar3', val: 'dimVal3', target: 82 },
+        { bar: 'dimBar4', val: 'dimVal4', target: 75 }
+      ];
+      dims.forEach((d, i) => {
+        setTimeout(() => {
+          document.getElementById(d.bar).style.width = d.target + '%';
+          animateNumber(document.getElementById(d.val), d.target, 1000, '%');
+        }, 500 + i * 200);
+      });
+    }
+
+    // ===== 重新开始 =====
+    function restartInterview() {
+      // 重置维度条
+      ['dimBar1', 'dimBar2', 'dimBar3', 'dimBar4'].forEach(id => {
+        document.getElementById(id).style.width = '0';
+      });
+      startInterview();
+    }
+
+    // ===== 语音录制 =====
+    function toggleRecording() {
+      if (isRecording) return;
+      if (isTyping || interviewFinished) {
+        Toast.warning('当前无法录音');
+        return;
+      }
+
+      isRecording = true;
+      voiceBtn.classList.add('recording');
+      Toast.info('正在录音...');
+
+      // 3秒后自动停止并填入示例回答
+      setTimeout(() => {
+        if (!isRecording) return;
+        isRecording = false;
+        voiceBtn.classList.remove('recording');
+
+        const answer = sampleAnswers[currentQuestion] || sampleAnswers[0];
+        inputText.value = answer;
+        autoResize();
+        sendBtn.disabled = false;
+        Toast.success('录音完成，已自动填入');
+      }, 3000);
+    }
+
+    // ===== 输入变化处理 =====
+    function onInputChange() {
+      sendBtn.disabled = !inputText.value.trim();
+    }
+
+    // ===== 键盘事件 =====
+    function onKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    // ===== 自动调整textarea高度 =====
+    function autoResize() {
+      inputText.style.height = 'auto';
+      inputText.style.height = Math.min(inputText.scrollHeight, 100) + 'px';
+    }
+
+    // ===== 滚动到底部 =====
+    function scrollToBottom() {
+      requestAnimationFrame(() => {
+        chatArea.scrollTop = chatArea.scrollHeight;
+      });
+    }
+
+    // ===== HTML转义 =====
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ===== 启动 =====
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+
+</body>
+</html>

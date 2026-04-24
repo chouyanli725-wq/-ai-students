@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>大学生AI求职助手 - 大三建设期</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="home.css">
+  <style>
+    /* ===== Junior Home Specific Styles ===== */
+
+    /* Milestone Banner Close */
+    .milestone-banner .milestone-close {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      font-size: 18px;
+      color: rgba(255,255,255,0.8);
+      cursor: pointer;
+      transition: transform 0.2s;
+      line-height: 1;
+      z-index: 2;
+    }
+    .milestone-banner .milestone-close:hover { transform: scale(1.2); }
+    .milestone-banner.slide-out {
+      animation: slideOutRight 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes slideOutRight {
+      0% { transform: translateX(0); opacity: 1; }
+      100% { transform: translateX(110%); opacity: 0; }
+    }
+
+    /* Task deadline */
+    .task-deadline {
+      font-size: 12px;
+      color: #8E8E93;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .task-deadline.urgent { color: #FF3B30; font-weight: 500; }
+
+    /* Task checkbox custom green for junior */
+    .task-item .checkbox-box {
+      border-color: #C7C7CC;
+    }
+    .task-item.completed .checkbox-box {
+      background: #34C759;
+      border-color: #34C759;
+    }
+
+    /* Progress ring green variant */
+    .progress-ring-fill.green {
+      stroke: #34C759;
+    }
+
+    /* View skill tree button */
+    .btn-view-tree {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      background: rgba(52,199,89,0.12);
+      color: #34C759;
+      transition: all 0.2s;
+      margin-top: 12px;
+    }
+    .btn-view-tree:hover { background: rgba(52,199,89,0.2); }
+    .btn-view-tree:active { transform: scale(0.96); }
+
+    /* Quick action card with left accent */
+    .quick-action-junior {
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .quick-action-junior:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); transform: translateY(-2px); }
+    .quick-action-junior:active { transform: scale(0.96); }
+    .quick-action-junior .qa-icon { font-size: 28px; }
+    .quick-action-junior .qa-title { font-size: 14px; font-weight: 600; color: #1C1C1E; }
+    .quick-action-junior .qa-desc { font-size: 12px; color: #8E8E93; line-height: 1.4; }
+    .quick-action-junior .qa-arrow {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: #C7C7CC;
+    }
+
+    /* Stage tag */
+    .stage-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(52,199,89,0.12);
+      color: #34C759;
+    }
+
+    /* Tab bar junior green active */
+    .tab-item.active.junior-active { color: #34C759; }
+
+    /* Scroll animation initial state */
+    [data-animate] {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="container">
+
+      <!-- 1. Welcome Header -->
+      <div class="welcome-header" data-animate>
+        <div class="welcome-row">
+          <div class="welcome-text">
+            <h2>Hi 同学，继续加油！ <span class="stage-tag">建设期</span></h2>
+            <p>今天也要元气满满地提升自己</p>
+          </div>
+          <a href="profile.html" class="welcome-avatar" title="个人中心">
+            <span>👤</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. Milestone Banner -->
+      <div id="milestoneBanner" class="milestone-banner" data-animate style="margin-top:16px;">
+        <span class="milestone-close" id="milestoneClose">&times;</span>
+        <span class="milestone-icon">&#127881;</span>
+        <div class="milestone-text">
+          <h4>里程碑达成！</h4>
+          <p>技能树完成度突破50%，继续加油！</p>
+        </div>
+      </div>
+
+      <!-- 3. Skill Progress Card -->
+      <div class="card" data-animate style="margin-top:16px;">
+        <div class="progress-ring-container">
+          <div class="progress-ring">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle class="progress-ring-bg" cx="50" cy="50" r="42"></circle>
+              <circle
+                id="progressRingFill"
+                class="progress-ring-fill green"
+                cx="50" cy="50" r="42"
+                stroke="#34C759"
+                stroke-dasharray="263.89"
+                stroke-dashoffset="263.89"
+              ></circle>
+            </svg>
+            <div class="progress-ring-text">
+              <span class="progress-ring-number" id="progressNumber">0</span>
+              <span class="progress-ring-label">完成度</span>
+            </div>
+          </div>
+          <div class="progress-info">
+            <h4>技能树完成度</h4>
+            <p>目标：产品经理</p>
+            <a href="skill-tree.html" class="btn-view-tree">
+              查看技能树 <span>&#10132;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Today's Tasks -->
+      <div class="section" data-animate>
+        <div class="section-header">
+          <div>
+            <div class="section-title">今日任务</div>
+            <div style="font-size:13px;color:#8E8E93;margin-top:2px;">4月19日 周日</div>
+          </div>
+          <a href="task-management.html" class="section-more">查看更多任务 &gt;</a>
+        </div>
+
+        <!-- Task 1: Pending, urgent -->
+        <div class="task-item" data-task-id="1">
+          <div class="checkbox" data-task>
+            <div class="checkbox-box">&#10003;</div>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="task-name" style="font-size:14px;font-weight:500;color:#1C1C1E;">完成Axure基础教程</div>
+            <div class="task-tags">
+              <span class="tag tag-success">核心技能</span>
+              <span class="tag tag-danger">优先级高</span>
+            </div>
+            <div class="task-deadline urgent">&#9200; 截止：今天 23:59</div>
+          </div>
+        </div>
+
+        <!-- Task 2: Completed -->
+        <div class="task-item completed" data-task-id="2">
+          <div class="checkbox checked" data-task>
+            <div class="checkbox-box">&#10003;</div>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="task-name" style="font-size:14px;font-weight:500;color:#1C1C1E;text-decoration:line-through;color:#8E8E93;">整理项目经历素材</div>
+            <div class="task-tags">
+              <span class="tag tag-primary">项目准备</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task 3: Pending -->
+        <div class="task-item" data-task-id="3">
+          <div class="checkbox" data-task>
+            <div class="checkbox-box">&#10003;</div>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="task-name" style="font-size:14px;font-weight:500;color:#1C1C1E;">阅读《启示录》第3章</div>
+            <div class="task-tags">
+              <span class="tag tag-info">推荐阅读</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task 4: Pending -->
+        <div class="task-item" data-task-id="4">
+          <div class="checkbox" data-task>
+            <div class="checkbox-box">&#10003;</div>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="task-name" style="font-size:14px;font-weight:500;color:#1C1C1E;">SQL练习：JOIN查询</div>
+            <div class="task-tags">
+              <span class="tag tag-warning">加分技能</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Quick Actions -->
+      <div class="section" data-animate>
+        <div class="section-header">
+          <div class="section-title">快捷操作</div>
+        </div>
+        <div class="quick-actions">
+          <!-- Gap Analysis -->
+          <a href="jd-result-junior.html" class="quick-action-junior">
+            <span class="qa-icon">&#128202;</span>
+            <span class="qa-title">Gap分析</span>
+            <span class="qa-desc">距离目标岗位还差3项核心技能</span>
+            <span class="qa-arrow">&#10132;</span>
+          </a>
+          <!-- Resume Builder -->
+          <a href="resume-builder.html" class="quick-action-junior">
+            <span class="qa-icon">&#128221;</span>
+            <span class="qa-title">简历生成</span>
+            <span class="qa-desc">AI帮你生成简历初稿</span>
+            <span class="qa-arrow">&#10132;</span>
+          </a>
+        </div>
+      </div>
+
+    </div><!-- /container -->
+  </div><!-- /page -->
+
+  <!-- 6. Bottom Tab Bar -->
+  <nav class="tab-bar">
+    <a href="home-junior.html" class="tab-item active junior-active">
+      <span class="tab-icon">&#127968;</span>
+      <span class="tab-label">首页</span>
+    </a>
+    <a href="skill-tree.html" class="tab-item">
+      <span class="tab-icon">&#127795;</span>
+      <span class="tab-label">技能树</span>
+    </a>
+    <a href="task-management.html" class="tab-item">
+      <span class="tab-icon">&#9989;</span>
+      <span class="tab-label">任务</span>
+    </a>
+    <a href="profile.html" class="tab-item">
+      <span class="tab-icon">&#128100;</span>
+      <span class="tab-label">我的</span>
+    </a>
+  </nav>
+
+  <script src="common.js"></script>
+  <script>
+    (function() {
+      // ===== Progress Ring Animation =====
+      const ringFill = document.getElementById('progressRingFill');
+      const progressNumber = document.getElementById('progressNumber');
+      const TARGET_PERCENT = 50;
+      const CIRCUMFERENCE = 2 * Math.PI * 42; // ~263.89
+
+      function animateProgressRing() {
+        const targetOffset = CIRCUMFERENCE * (1 - TARGET_PERCENT / 100);
+        // Start from full offset (0%), animate to target
+        ringFill.style.strokeDashoffset = targetOffset;
+        // Animate number
+        animateNumber(progressNumber, TARGET_PERCENT, 1200, '%');
+      }
+
+      // Trigger ring animation when visible
+      const ringObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            setTimeout(animateProgressRing, 300);
+            ringObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.3 });
+
+      const progressCard = ringFill.closest('.card');
+      if (progressCard) ringObserver.observe(progressCard);
+
+      // ===== Milestone Banner Close =====
+      const milestoneBanner = document.getElementById('milestoneBanner');
+      const milestoneClose = document.getElementById('milestoneClose');
+
+      milestoneClose.addEventListener('click', (e) => {
+        e.stopPropagation();
+        milestoneBanner.classList.add('slide-out');
+        setTimeout(() => {
+          milestoneBanner.style.display = 'none';
+        }, 400);
+      });
+
+      // ===== Task Checkbox Toggle =====
+      let currentProgress = TARGET_PERCENT;
+
+      document.querySelectorAll('.task-item').forEach(taskItem => {
+        const checkbox = taskItem.querySelector('[data-task]');
+        if (!checkbox) return;
+
+        // Remove default initCheckboxes behavior for task items
+        // We handle it manually here
+        checkbox.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isCompleted = taskItem.classList.contains('completed');
+
+          if (isCompleted) {
+            // Un-complete
+            taskItem.classList.remove('completed');
+            checkbox.classList.remove('checked');
+            currentProgress = Math.max(0, currentProgress - 5);
+          } else {
+            // Complete
+            taskItem.classList.add('completed');
+            checkbox.classList.add('checked');
+            currentProgress = Math.min(100, currentProgress + 5);
+
+            // Show toast
+            Toast.success('任务完成！技能树进度 +5%');
+
+            // Trigger confetti
+            Confetti.trigger();
+          }
+
+          // Update progress ring
+          updateProgressRing(currentProgress);
+        });
+      });
+
+      function updateProgressRing(percent) {
+        const targetOffset = CIRCUMFERENCE * (1 - percent / 100);
+        ringFill.style.strokeDashoffset = targetOffset;
+        progressNumber.textContent = percent + '%';
+      }
+
+      // ===== Scroll Animations =====
+      // Already handled by common.js observeAnimations(),
+      // but ensure data-animate elements work properly
+      document.addEventListener('DOMContentLoaded', () => {
+        // Re-observe in case common.js already ran
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('animate-in');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('[data-animate]').forEach(el => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(20px)';
+          observer.observe(el);
+        });
+      });
+
+    })();
+  </script>
+</body>
+</html>

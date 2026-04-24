@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>大学生AI求职助手 - 职业画像测评</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* ===== 测评页面专属样式 ===== */
+
+    .assessment-page {
+      min-height: 100vh;
+      background: #F5F5F7;
+      padding-bottom: 100px;
+    }
+
+    /* 顶部进度条 */
+    .top-progress {
+      position: sticky;
+      top: 57px;
+      z-index: 99;
+      background: #fff;
+      padding: 0;
+    }
+    .top-progress .progress-bar {
+      border-radius: 0;
+      height: 4px;
+    }
+    .top-progress .progress-fill {
+      background: linear-gradient(90deg, #4F6EF7, #7B93FA);
+    }
+
+    /* 题目卡片 */
+    .question-wrapper {
+      padding: 24px 16px 0;
+      max-width: 768px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .question-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+    }
+    .question-card.slide-out-left {
+      transform: translateX(-120%);
+      opacity: 0;
+    }
+    .question-card.slide-out-right {
+      transform: translateX(120%);
+      opacity: 0;
+    }
+    .question-card.slide-in {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    .question-card.slide-in-from-right {
+      transform: translateX(60px);
+      opacity: 0;
+    }
+    .question-card.slide-in-from-left {
+      transform: translateX(-60px);
+      opacity: 0;
+    }
+
+    .question-number {
+      font-size: 13px;
+      font-weight: 600;
+      color: #4F6EF7;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1C1C1E;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    /* 选项列表 */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1.5px solid #E5E5EA;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      background: #fff;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .option-item:hover {
+      border-color: #C7C7CC;
+      background: #FAFAFA;
+    }
+    .option-item:active {
+      transform: scale(0.98);
+    }
+
+    .option-item.selected {
+      border-color: #4F6EF7;
+      background: #4F6EF7;
+      color: #fff;
+      transform: scale(1.02);
+      box-shadow: 0 4px 16px rgba(79,110,247,0.3);
+    }
+    .option-item.selected .option-letter {
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+      border-color: transparent;
+    }
+    .option-item.selected .option-text {
+      color: #fff;
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid #E5E5EA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #8E8E93;
+      flex-shrink: 0;
+      transition: all 0.25s ease;
+    }
+
+    .option-text {
+      font-size: 15px;
+      font-weight: 500;
+      color: #1C1C1E;
+      line-height: 1.4;
+      transition: color 0.25s ease;
+    }
+
+    /* 底部操作栏 */
+    .bottom-actions {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 768px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid #E5E5EA;
+      padding: 16px;
+      display: flex;
+      gap: 12px;
+      z-index: 200;
+    }
+
+    /* ===== 结果页面 ===== */
+    .result-page {
+      display: none;
+      min-height: 100vh;
+      background: #F5F5F7;
+      padding-bottom: 100px;
+    }
+    .result-page.active {
+      display: block;
+    }
+    .quiz-page.hidden {
+      display: none;
+    }
+
+    /* Loading 区域 */
+    .result-loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px 40px;
+      text-align: center;
+    }
+    .result-loading .spinner {
+      width: 48px;
+      height: 48px;
+      border-width: 4px;
+      margin-bottom: 20px;
+    }
+    .result-loading-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1C1C1E;
+      min-height: 24px;
+    }
+    .result-loading-sub {
+      font-size: 13px;
+      color: #8E8E93;
+      margin-top: 8px;
+    }
+
+    /* 结果内容 */
+    .result-content {
+      display: none;
+      padding: 0 16px;
+      max-width: 768px;
+      margin: 0 auto;
+    }
+    .result-content.active {
+      display: block;
+    }
+
+    /* 结果头部 */
+    .result-header {
+      text-align: center;
+      padding: 32px 20px 24px;
+    }
+    .result-header-icon {
+      font-size: 56px;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .result-header h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 8px;
+    }
+    .result-header p {
+      font-size: 14px;
+      color: #8E8E93;
+      line-height: 1.5;
+    }
+
+    /* 职业特质标签 */
+    .trait-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 20px 24px;
+    }
+    .trait-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      border-radius: 24px;
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .trait-tag.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .trait-tag.analytical {
+      background: rgba(79,110,247,0.12);
+      color: #4F6EF7;
+    }
+    .trait-tag.creative {
+      background: rgba(255,149,0,0.12);
+      color: #FF9500;
+    }
+    .trait-tag.communicative {
+      background: rgba(52,199,89,0.12);
+      color: #34C759;
+    }
+    .trait-tag.exploratory {
+      background: rgba(175,82,222,0.12);
+      color: #AF52DE;
+    }
+
+    /* 推荐方向标题 */
+    .recommend-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1C1C1E;
+      padding: 0 4px;
+      margin-bottom: 12px;
+    }
+
+    /* 推荐卡片 */
+    .recommend-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .recommend-card.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .recommend-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .recommend-card:active {
+      transform: scale(0.98);
+    }
+    .recommend-card.show:active {
+      transform: scale(0.98);
+    }
+
+    .recommend-rank {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .recommend-rank.rank-1 {
+      background: linear-gradient(135deg, #4F6EF7, #7B93FA);
+    }
+    .recommend-rank.rank-2 {
+      background: linear-gradient(135deg, #FF9500, #FFAD33);
+    }
+    .recommend-rank.rank-3 {
+      background: linear-gradient(135deg, #34C759, #5BD97A);
+    }
+    .recommend-rank.rank-4 {
+      background: linear-gradient(135deg, #AF52DE, #C77DEB);
+    }
+
+    .recommend-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .recommend-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 2px;
+    }
+    .recommend-desc {
+      font-size: 13px;
+      color: #8E8E93;
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recommend-match {
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .recommend-match-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #4F6EF7;
+    }
+    .recommend-match-label {
+      font-size: 11px;
+      color: #8E8E93;
+      font-weight: 500;
+    }
+
+    /* 结果底部操作 */
+    .result-bottom-actions {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 768px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid #E5E5EA;
+      padding: 16px;
+      display: none;
+      gap: 12px;
+      z-index: 200;
+    }
+    .result-bottom-actions.active {
+      display: flex;
+    }
+
+    /* 动画辅助 */
+    @keyframes tagPop {
+      0% { opacity: 0; transform: scale(0.3); }
+      60% { transform: scale(1.1); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes cardSlideIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 打字机光标 */
+    .typing-cursor::after {
+      content: '|';
+      animation: blink 0.8s infinite;
+      color: #4F6EF7;
+      font-weight: 300;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 测评页面 ===== -->
+  <div class="assessment-page quiz-page" id="quizPage">
+    <!-- 顶部导航 -->
+    <div class="header">
+      <a href="home-sophomore.html" class="header-back">&#8592;</a>
+      <span class="header-title">职业画像测评</span>
+      <span class="header-badge blue" id="progressBadge">第 1/5 题</span>
+    </div>
+
+    <!-- 顶部进度条 -->
+    <div class="top-progress">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 20%"></div>
+      </div>
+    </div>
+
+    <!-- 题目区 -->
+    <div class="question-wrapper">
+      <div class="question-card slide-in" id="questionCard">
+        <div class="question-number" id="questionNumber">Question 1</div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-list" id="optionsList"></div>
+      </div>
+    </div>
+
+    <!-- 底部操作栏 -->
+    <div class="bottom-actions" id="bottomActions">
+      <button class="btn btn-secondary btn-block" id="prevBtn" style="display:none;" onclick="prevQuestion()">
+        &#8592; 上一题
+      </button>
+      <button class="btn btn-primary btn-block" id="nextBtn" disabled onclick="nextQuestion()">
+        下一题 &#8594;
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== 结果页面 ===== -->
+  <div class="result-page" id="resultPage">
+    <!-- 顶部导航 -->
+    <div class="header">
+      <a href="home-sophomore.html" class="header-back">&#8592;</a>
+      <span class="header-title">测评结果</span>
+    </div>
+
+    <!-- Loading 区域 -->
+    <div class="result-loading" id="resultLoading">
+      <div class="spinner"></div>
+      <div class="result-loading-text" id="loadingText"></div>
+      <div class="result-loading-sub">请稍候，AI正在为你生成专属职业画像</div>
+    </div>
+
+    <!-- 结果内容 -->
+    <div class="result-content" id="resultContent">
+      <!-- 结果头部 -->
+      <div class="result-header">
+        <span class="result-header-icon">&#127919;</span>
+        <h2>你的职业画像</h2>
+        <p>基于你的回答，AI为你分析了职业特质和推荐方向</p>
+      </div>
+
+      <!-- 职业特质标签 -->
+      <div class="trait-tags" id="traitTags">
+        <div class="trait-tag analytical" data-delay="0">&#129504; 分析型</div>
+        <div class="trait-tag creative" data-delay="150">&#128161; 创意型</div>
+        <div class="trait-tag communicative" data-delay="300">&#128483; 沟通型</div>
+        <div class="trait-tag exploratory" data-delay="450">&#128269; 探索型</div>
+      </div>
+
+      <!-- 推荐方向 -->
+      <div class="recommend-title">推荐探索方向</div>
+
+      <div class="recommend-card" id="recCard0" onclick="navigateTo('jd-result-sophomore.html')">
+        <div class="recommend-rank rank-1">&#128230;</div>
+        <div class="recommend-info">
+          <div class="recommend-name">产品经理</div>
+          <div class="recommend-desc">你的分析能力和沟通能力突出，非常适合产品经理岗位</div>
+        </div>
+        <div class="recommend-match">
+          <div class="recommend-match-value" id="match0">0%</div>
+          <div class="recommend-match-label">匹配度</div>
+        </div>
+      </div>
+
+      <div class="recommend-card" id="recCard1" onclick="navigateTo('jd-result-sophomore.html')">
+        <div class="recommend-rank rank-2">&#128269;</div>
+        <div class="recommend-info">
+          <div class="recommend-name">用户研究</div>
+          <div class="recommend-desc">你对用户需求有敏锐洞察力</div>
+        </div>
+        <div class="recommend-match">
+          <div class="recommend-match-value" id="match1">0%</div>
+          <div class="recommend-match-label">匹配度</div>
+        </div>
+      </div>
+
+      <div class="recommend-card" id="recCard2" onclick="navigateTo('jd-result-sophomore.html')">
+        <div class="recommend-rank rank-3">&#128202;</div>
+        <div class="recommend-info">
+          <div class="recommend-name">数据分析</div>
+          <div class="recommend-desc">逻辑思维强，善于从数据中发现规律</div>
+        </div>
+        <div class="recommend-match">
+          <div class="recommend-match-value" id="match2">0%</div>
+          <div class="recommend-match-label">匹配度</div>
+        </div>
+      </div>
+
+      <div class="recommend-card" id="recCard3" onclick="navigateTo('jd-result-sophomore.html')">
+        <div class="recommend-rank rank-4">&#128227;</div>
+        <div class="recommend-info">
+          <div class="recommend-name">产品运营</div>
+          <div class="recommend-desc">策划能力和执行力兼备</div>
+        </div>
+        <div class="recommend-match">
+          <div class="recommend-match-value" id="match3">0%</div>
+          <div class="recommend-match-label">匹配度</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 结果底部操作 -->
+    <div class="result-bottom-actions" id="resultBottomActions">
+      <button class="btn btn-secondary btn-block" onclick="saveResult()">
+        &#128190; 保存结果
+      </button>
+      <button class="btn btn-primary btn-block" onclick="navigateTo('jd-result-sophomore.html')">
+        开始探索第一个方向 &#8594;
+      </button>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    // ===== 题目数据 =====
+    const quizData = [
+      {
+        question: '在以下活动中，你更享受哪一个？',
+        options: [
+          '分析数据发现规律',
+          '与人沟通协调资源',
+          '创造内容表达想法',
+          '搭建系统解决技术问题',
+          '策划活动把控全局'
+        ]
+      },
+      {
+        question: '如果要启动一个新项目，你会先做什么？',
+        options: [
+          '找相关的人聊聊需求',
+          '画思维导图理清思路',
+          '查阅资料做背景调研',
+          '直接动手写方案',
+          '先组队再分工'
+        ]
+      },
+      {
+        question: '在团队合作中，你通常扮演什么角色？',
+        options: [
+          '组织者：分配任务把控进度',
+          '创意者：提出新想法和方案',
+          '执行者：高效完成分配的任务',
+          '分析师：用数据支撑决策',
+          '沟通者：协调各方消除分歧'
+        ]
+      },
+      {
+        question: '选择工作时，你最在意什么？',
+        options: [
+          '薪资待遇和发展空间',
+          '工作内容和兴趣匹配',
+          '团队氛围和人际关系',
+          '学习成长和技术挑战',
+          '工作生活平衡'
+        ]
+      },
+      {
+        question: '你的业余时间通常怎么度过？',
+        options: [
+          '看书学习新知识',
+          '和朋友社交聚会',
+          '做side project',
+          '刷短视频/看剧放松',
+          '参加社团活动'
+        ]
+      }
+    ];
+
+    // ===== 推荐结果数据 =====
+    const recommendData = [
+      { match: 92 },
+      { match: 85 },
+      { match: 78 },
+      { match: 72 }
+    ];
+
+    // ===== 状态管理 =====
+    let currentQuestion = 0;
+    const answers = new Array(quizData.length).fill(-1);
+    const letters = ['A', 'B', 'C', 'D', 'E'];
+
+    // ===== DOM 引用 =====
+    const questionCard = document.getElementById('questionCard');
+    const questionNumber = document.getElementById('questionNumber');
+    const questionText = document.getElementById('questionText');
+    const optionsList = document.getElementById('optionsList');
+    const progressFill = document.getElementById('progressFill');
+    const progressBadge = document.getElementById('progressBadge');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const quizPage = document.getElementById('quizPage');
+    const resultPage = document.getElementById('resultPage');
+    const bottomActions = document.getElementById('bottomActions');
+
+    // ===== 渲染题目 =====
+    function renderQuestion(direction) {
+      const data = quizData[currentQuestion];
+
+      // 动画：先滑出
+      const slideOutClass = direction === 'next' ? 'slide-out-left' : 'slide-out-right';
+      const slideInClass = direction === 'next' ? 'slide-in-from-right' : 'slide-in-from-left';
+
+      questionCard.classList.remove('slide-in', 'slide-in-from-right', 'slide-in-from-left', 'slide-out-left', 'slide-out-right');
+      questionCard.classList.add(slideOutClass);
+
+      setTimeout(() => {
+        // 更新内容
+        questionNumber.textContent = `Question ${currentQuestion + 1}`;
+        questionText.textContent = data.question;
+        progressBadge.textContent = `第 ${currentQuestion + 1}/5 题`;
+        progressFill.style.width = `${((currentQuestion + 1) / quizData.length) * 100}%`;
+
+        // 渲染选项
+        optionsList.innerHTML = '';
+        data.options.forEach((opt, i) => {
+          const item = document.createElement('div');
+          item.className = 'option-item' + (answers[currentQuestion] === i ? ' selected' : '');
+          item.innerHTML = `
+            <span class="option-letter">${letters[i]}</span>
+            <span class="option-text">${opt}</span>
+          `;
+          item.addEventListener('click', () => selectOption(i));
+          optionsList.appendChild(item);
+        });
+
+        // 更新按钮状态
+        prevBtn.style.display = currentQuestion === 0 ? 'none' : '';
+        updateNextBtn();
+
+        // 滑入动画
+        questionCard.classList.remove(slideOutClass);
+        questionCard.classList.add(slideInClass);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            questionCard.classList.remove(slideInClass);
+            questionCard.classList.add('slide-in');
+          });
+        });
+      }, 200);
+    }
+
+    // ===== 选择选项 =====
+    function selectOption(index) {
+      answers[currentQuestion] = index;
+
+      // 更新选项样式
+      const items = optionsList.querySelectorAll('.option-item');
+      items.forEach((item, i) => {
+        if (i === index) {
+          item.classList.add('selected');
+        } else {
+          item.classList.remove('selected');
+        }
+      });
+
+      updateNextBtn();
+    }
+
+    // ===== 更新下一题按钮 =====
+    function updateNextBtn() {
+      if (currentQuestion === quizData.length - 1) {
+        nextBtn.textContent = '查看结果';
+        nextBtn.disabled = answers[currentQuestion] === -1;
+      } else {
+        nextBtn.innerHTML = '下一题 &#8594;';
+        nextBtn.disabled = answers[currentQuestion] === -1;
+      }
+    }
+
+    // ===== 下一题 =====
+    function nextQuestion() {
+      if (answers[currentQuestion] === -1) return;
+
+      if (currentQuestion < quizData.length - 1) {
+        currentQuestion++;
+        renderQuestion('next');
+      } else {
+        // 全部答完，显示结果
+        showResult();
+      }
+    }
+
+    // ===== 上一题 =====
+    function prevQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        renderQuestion('prev');
+      }
+    }
+
+    // ===== 显示结果 =====
+    function showResult() {
+      // 隐藏测评页，显示结果页
+      quizPage.classList.add('hidden');
+      bottomActions.style.display = 'none';
+      resultPage.classList.add('active');
+
+      // 打字机效果显示加载文字
+      const loadingText = document.getElementById('loadingText');
+      const fullText = 'AI正在分析你的职业画像...';
+      typewriter(loadingText, fullText, 60);
+
+      // 2秒后显示结果
+      setTimeout(() => {
+        document.getElementById('resultLoading').style.display = 'none';
+        const resultContent = document.getElementById('resultContent');
+        resultContent.classList.add('active');
+
+        // 依次弹出特质标签
+        const traitTags = document.querySelectorAll('.trait-tag');
+        traitTags.forEach((tag, i) => {
+          const delay = parseInt(tag.dataset.delay) || 0;
+          setTimeout(() => {
+            tag.classList.add('show');
+          }, 200 + delay);
+        });
+
+        // 依次滑入推荐卡片
+        const recCards = document.querySelectorAll('.recommend-card');
+        recCards.forEach((card, i) => {
+          setTimeout(() => {
+            card.classList.add('show');
+            // 匹配度数字动画
+            animateNumber(document.getElementById('match' + i), recommendData[i].match, 800, '%');
+          }, 800 + i * 200);
+        });
+
+        // 显示底部按钮
+        setTimeout(() => {
+          document.getElementById('resultBottomActions').classList.add('active');
+        }, 1800);
+
+      }, 2000);
+    }
+
+    // ===== 保存结果 =====
+    function saveResult() {
+      Store.set('assessment_result', {
+        answers: answers,
+        traits: ['分析型', '创意型', '沟通型', '探索型'],
+        recommendations: [
+          { name: '产品经理', match: 92 },
+          { name: '用户研究', match: 85 },
+          { name: '数据分析', match: 78 },
+          { name: '产品运营', match: 72 }
+        ],
+        completedAt: Date.now()
+      });
+      Toast.success('结果已保存');
+    }
+
+    // ===== 初始化 =====
+    renderQuestion('next');
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#FAFAFA">
+  <title>敢步 - AI求职教练</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* ===== 全屏聊天布局 ===== */
+    body {
+      background: #FAFAFA;
+      overflow: hidden;
+    }
+
+    .chat-page {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* ===== 顶部栏 ===== */
+    .chat-topbar {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: var(--container-max);
+      height: 52px;
+      background: rgba(250, 250, 250, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(240, 240, 240, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-md);
+      z-index: var(--z-fixed);
+    }
+
+    .chat-topbar__brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .chat-topbar__logo {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--font-sm);
+      color: white;
+      font-weight: 700;
+    }
+
+    .chat-topbar__name {
+      font-size: var(--font-lg);
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.5px;
+    }
+
+    .chat-topbar__avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform var(--transition-fast);
+    }
+
+    .chat-topbar__avatar:active {
+      transform: scale(0.92);
+    }
+
+    .chat-topbar__avatar svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--text-secondary);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ===== 聊天消息区 ===== */
+    .chat-messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: calc(52px + var(--space-md)) var(--space-md) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      background:
+        radial-gradient(circle at 20% 80%, rgba(255, 107, 107, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 179, 71, 0.03) 0%, transparent 50%),
+        #FAFAFA;
+    }
+
+    .chat-messages-area::-webkit-scrollbar {
+      width: 0;
+    }
+
+    /* ===== 导航链接按钮 ===== */
+    .nav-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: 10px 20px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: var(--text-inverse);
+      border-radius: var(--radius-full);
+      font-size: var(--font-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+      box-shadow: var(--shadow-primary);
+      margin-top: var(--space-sm);
+    }
+
+    .nav-link-btn:active {
+      transform: scale(0.96);
+    }
+
+    .nav-link-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ===== AI消息中的富文本 ===== */
+    .chat-bubble .rich-content {
+      margin-top: var(--space-sm);
+    }
+
+    .chat-bubble .rich-content p {
+      margin-bottom: var(--space-sm);
+    }
+
+    .chat-bubble .rich-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ===== 输入栏 ===== */
+    .chat-input-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: var(--container-max);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border-light);
+      z-index: var(--z-fixed);
+    }
+
+    .chat-input-bar__inner {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      padding-bottom: calc(var(--space-sm) + var(--safe-bottom));
+    }
+
+    .chat-input-bar textarea {
+      flex: 1;
+      min-height: 40px;
+      max-height: 120px;
+      padding: 10px 16px;
+      border-radius: var(--radius-xl);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      font-size: var(--font-md);
+      resize: none;
+      line-height: 1.5;
+      transition: border-color var(--transition-fast);
+    }
+
+    .chat-input-bar textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .chat-input-bar textarea::placeholder {
+      color: var(--text-light);
+    }
+
+    .chat-input-bar .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all var(--transition-fast);
+      box-shadow: var(--shadow-primary);
+    }
+
+    .chat-input-bar .send-btn:active {
+      transform: scale(0.92);
+    }
+
+    .chat-input-bar .send-btn:disabled {
+      opacity: 0.4;
+      box-shadow: none;
+    }
+
+    .chat-input-bar .send-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: white;
+    }
+
+    /* ===== 欢迎卡片 ===== */
+    .welcome-card {
+      background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-sm);
+      border: 1px solid rgba(255, 107, 107, 0.1);
+    }
+
+    .welcome-card__title {
+      font-size: var(--font-xl);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: var(--space-xs);
+    }
+
+    .welcome-card__desc {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* ===== 在线状态 ===== */
+    .online-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--font-xs);
+      color: var(--text-light);
+    }
+
+    .online-status__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    /* ===== 页面进入动画 ===== */
+    .chat-page {
+      animation: pageEnter 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-page">
+    <!-- 顶部栏 -->
+    <div class="chat-topbar">
+      <div class="chat-topbar__brand">
+        <div class="chat-topbar__logo">敢</div>
+        <span class="chat-topbar__name">敢步</span>
+      </div>
+      <a href="profile.html" class="chat-topbar__avatar" title="个人中心">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </a>
+    </div>
+
+    <!-- 聊天消息区 -->
+    <div class="chat-messages-area" id="chatMessages">
+      <!-- 消息将动态插入 -->
+    </div>
+
+    <!-- 底部输入栏 -->
+    <div class="chat-input-bar">
+      <div class="chat-input-bar__inner">
+        <textarea id="chatInput" placeholder="说说你的求职困惑..." rows="1"></textarea>
+        <button class="send-btn" id="sendBtn" disabled>
+          <svg viewBox="0 0 24 24">
+            <path d="M22 2L11 13"/>
+            <path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+  ;(function() {
+    'use strict';
+
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    // ===== 初始化 =====
+    function init() {
+      // 页面进入动画
+      Ganbu.PageTransition.enter();
+
+      // 自动调整输入框高度
+      chatInput.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        sendBtn.disabled = !this.value.trim();
+      });
+
+      // 发送按钮点击
+      sendBtn.addEventListener('click', handleSend);
+
+      // 回车发送（Shift+Enter换行）
+      chatInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          handleSend();
+        }
+      });
+
+      // 延迟显示欢迎消息
+      setTimeout(showGreeting, 600);
+    }
+
+    // ===== 显示欢迎消息 =====
+    function showGreeting() {
+      // 添加欢迎卡片
+      const welcomeCard = document.createElement('div');
+      welcomeCard.className = 'chat-message--ai';
+      welcomeCard.style.animation = 'fadeInUp 0.5s ease';
+      welcomeCard.innerHTML = `
+        <div class="chat-avatar">敢步</div>
+        <div class="chat-bubble">
+          <div class="welcome-card">
+            <div class="welcome-card__title">从害怕开始，到敢于行动！</div>
+            <div class="welcome-card__desc">我是小步，你的AI求职教练。不用填任何信息，我们就像朋友一样聊聊。</div>
+          </div>
+          <div class="online-status" style="margin-top: 8px;">
+            <span class="online-status__dot"></span>
+            <span>小步在线中</span>
+          </div>
+        </div>
+      `;
+      chatMessages.appendChild(welcomeCard);
+      Ganbu.chatHelper.scrollToBottom(chatMessages);
+
+      // 延迟显示主问候语
+      setTimeout(function() {
+        Ganbu.chatHelper.addAIMessage(chatMessages, '嗨！我是小步，你的AI求职教练 \uD83C\uDF88 不用填任何信息，我们就像朋友一样聊聊。你现在最想聊什么？', function() {
+          showInitialQuickReplies();
+        });
+      }, 800);
+    }
+
+    // ===== 显示初始快捷回复 =====
+    function showInitialQuickReplies() {
+      var options = [
+        { text: '\uD83D\uDD0D 测测我的方向', value: '测测我的方向' },
+        { text: '\uD83D\uDCCB 翻译一个JD', value: '翻译一个JD' },
+        { text: '\uD83D\uDCD6 看看真实案例', value: '看看真实案例' },
+        { text: '\uD83D\uDCDD 写简历', value: '写简历' },
+        { text: '\uD83C\uDFAF 模拟面试', value: '模拟面试' },
+        { text: '我有点焦虑...', value: '我有点焦虑' }
+      ];
+
+      Ganbu.chatHelper.addQuickReplies(chatMessages, options, handleQuickReply);
+    }
+
+    // ===== 处理快捷回复 =====
+    function handleQuickReply(selected) {
+      Ganbu.chatHelper.addUserMessage(chatMessages, selected);
+
+      // 特殊导航处理
+      switch(selected) {
+        case '测测我的方向':
+          handleDirectionDiagnosis();
+          return;
+        case '翻译一个JD':
+          handleJDTranslator();
+          return;
+        case '看看真实案例':
+          handleCaseStudy();
+          return;
+        case '写简历':
+          handleResume();
+          return;
+        case '模拟面试':
+          handleInterview();
+          return;
+        default:
+          // 使用 CoachData 生成回复
+          Ganbu.CoachData.simulateReply(chatMessages, selected);
+      }
+    }
+
+    // ===== 特殊功能处理 =====
+
+    // 测测方向
+    function handleDirectionDiagnosis() {
+      Ganbu.chatHelper.showTypingIndicator(chatMessages);
+      setTimeout(function() {
+        Ganbu.chatHelper.hideTypingIndicator(chatMessages);
+        Ganbu.chatHelper.addAIMessage(chatMessages, '好的！我来帮你做一个快速的状态诊断，大概2分钟就能了解你的求职状态和方向。准备好了吗？', function() {
+          // 添加导航按钮
+          var navBtn = document.createElement('div');
+          navBtn.className = 'chat-message--ai';
+          navBtn.style.animation = 'fadeInUp 0.35s ease';
+          navBtn.innerHTML = `
+            <div class="chat-avatar">敢步</div>
+            <div class="chat-bubble">
+              <div class="rich-content">
+                <a href="assessment.html" class="nav-link-btn">
+                  开始诊断
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+              </div>
+            </div>
+          `;
+          chatMessages.appendChild(navBtn);
+          Ganbu.chatHelper.scrollToBottom(chatMessages);
+        });
+      }, 1200);
+    }
+
+    // 翻译JD
+    function handleJDTranslator() {
+      Ganbu.chatHelper.showTypingIndicator(chatMessages);
+      setTimeout(function() {
+        Ganbu.chatHelper.hideTypingIndicator(chatMessages);
+        Ganbu.chatHelper.addAIMessage(chatMessages, 'JD翻译是我最擅长的功能之一！把那些看不懂的招聘要求翻译成大白话，帮你快速判断这个岗位适不适合你。', function() {
+          var navBtn = document.createElement('div');
+          navBtn.className = 'chat-message--ai';
+          navBtn.style.animation = 'fadeInUp 0.35s ease';
+          navBtn.innerHTML = `
+            <div class="chat-avatar">敢步</div>
+            <div class="chat-bubble">
+              <div class="rich-content">
+                <a href="jd-translator.html" class="nav-link-btn">
+                  去JD翻译
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+              </div>
+            </div>
+          `;
+          chatMessages.appendChild(navBtn);
+          Ganbu.chatHelper.scrollToBottom(chatMessages);
+        });
+      }, 1000);
+    }
+
+    // 真实案例
+    function handleCaseStudy() {
+      Ganbu.chatHelper.showTypingIndicator(chatMessages);
+      setTimeout(function() {
+        Ganbu.chatHelper.hideTypingIndicator(chatMessages);
+        Ganbu.chatHelper.addAIMessage(chatMessages, '看看别人是怎么找到工作的，有时候比自己瞎摸索有用多了。我准备了各种专业背景的真实求职故事。', function() {
+          var navBtn = document.createElement('div');
+          navBtn.className = 'chat-message--ai';
+          navBtn.style.animation = 'fadeInUp 0.35s ease';
+          navBtn.innerHTML = `
+            <div class="chat-avatar">敢步</div>
+            <div class="chat-bubble">
+              <div class="rich-content">
+                <a href="case-study.html" class="nav-link-btn">
+                  查看真实案例
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+              </div>
+            </div>
+          `;
+          chatMessages.appendChild(navBtn);
+          Ganbu.chatHelper.scrollToBottom(chatMessages);
+        });
+      }, 1000);
+    }
+
+    // 写简历
+    function handleResume() {
+      Ganbu.chatHelper.showTypingIndicator(chatMessages);
+      setTimeout(function() {
+        Ganbu.chatHelper.hideTypingIndicator(chatMessages);
+        Ganbu.chatHelper.addAIMessage(chatMessages, '写简历不用头疼！我会手把手教你用STAR法则把经历写得又专业又有说服力。', function() {
+          var navBtn = document.createElement('div');
+          navBtn.className = 'chat-message--ai';
+          navBtn.style.animation = 'fadeInUp 0.35s ease';
+          navBtn.innerHTML = `
+            <div class="chat-avatar">敢步</div>
+            <div class="chat-bubble">
+              <div class="rich-content">
+                <a href="resume-interview.html" class="nav-link-btn">
+                  开始写简历
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+              </div>
+            </div>
+          `;
+          chatMessages.appendChild(navBtn);
+          Ganbu.chatHelper.scrollToBottom(chatMessages);
+        });
+      }, 1000);
+    }
+
+    // 模拟面试
+    function handleInterview() {
+      Ganbu.chatHelper.showTypingIndicator(chatMessages);
+      setTimeout(function() {
+        Ganbu.chatHelper.hideTypingIndicator(chatMessages);
+        Ganbu.chatHelper.addAIMessage(chatMessages, '模拟面试来啦！我会扮演HR，问你真实的面试问题，帮你找到回答的感觉。准备好了就来吧！', function() {
+          var navBtn = document.createElement('div');
+          navBtn.className = 'chat-message--ai';
+          navBtn.style.animation = 'fadeInUp 0.35s ease';
+          navBtn.innerHTML = `
+            <div class="chat-avatar">敢步</div>
+            <div class="chat-bubble">
+              <div class="rich-content">
+                <a href="resume-interview.html" class="nav-link-btn">
+                  开始模拟面试
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+              </div>
+            </div>
+          `;
+          chatMessages.appendChild(navBtn);
+          Ganbu.chatHelper.scrollToBottom(chatMessages);
+        });
+      }, 1000);
+    }
+
+    // ===== 处理发送 =====
+    function handleSend() {
+      var text = chatInput.value.trim();
+      if (!text) return;
+
+      // 清空输入框
+      chatInput.value = '';
+      chatInput.style.height = 'auto';
+      sendBtn.disabled = true;
+
+      // 添加用户消息
+      Ganbu.chatHelper.addUserMessage(chatMessages, text);
+
+      // 检查是否匹配快捷回复
+      var quickReplyMap = {
+        '测测我的方向': handleDirectionDiagnosis,
+        '翻译一个JD': handleJDTranslator,
+        '看看真实案例': handleCaseStudy,
+        '写简历': handleResume,
+        '模拟面试': handleInterview
+      };
+
+      if (quickReplyMap[text]) {
+        quickReplyMap[text]();
+      } else {
+        // 使用 CoachData 生成回复
+        Ganbu.CoachData.simulateReply(chatMessages, text);
+      }
+    }
+
+    // ===== 启动 =====
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+  </script>
+</body>
+</html>

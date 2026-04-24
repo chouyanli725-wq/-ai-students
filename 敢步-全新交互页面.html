@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>敢步 - AI 求职陪伴助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF6B6B',
+                        secondary: '#4ECDC4',
+                        accent: '#45B7D1',
+                        neutral: '#292F36',
+                        'neutral-light': '#F7F7F7',
+                        'neutral-dark': '#1A1A1A',
+                        success: '#6BCB77',
+                        warning: '#FFD166',
+                        error: '#EF476F',
+                        'primary-light': '#FFE5E5',
+                        'secondary-light': '#E5FBF8',
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'bounce-gentle': 'bounceGentle 2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' },
+                        },
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'card': '0 10px 30px rgba(255, 107, 107, 0.1)',
+                        'hover': '0 15px 35px rgba(255, 107, 107, 0.2)',
+                    },
+                    borderRadius: {
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                        '3xl': '2rem',
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, #FF6B6B 0%, #FF8E8E 100%);
+            }
+            .bg-gradient-secondary {
+                background: linear-gradient(135deg, #4ECDC4 0%, #45B7D1 100%);
+            }
+            .bg-gradient-accent {
+                background: linear-gradient(135deg, #45B7D1 0%, #4ECDC4 100%);
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-image: linear-gradient(135deg, #FF6B6B 0%, #FF8E8E 100%);
+            }
+            .text-gradient-secondary {
+                background-clip: text;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-image: linear-gradient(135deg, #4ECDC4 0%, #45B7D1 100%);
+            }
+            .backdrop-blur {
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.8);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+            }
+            .shadow-inner-light {
+                box-shadow: inset 0 2px 4px 0 rgba(255, 255, 255, 0.06);
+            }
+        }
+    </style>
+</head>
+<body class="bg-neutral-light font-sans">
+    <!-- 主容器 -->
+    <div class="min-h-screen flex flex-col">
+        <!-- 头部 -->
+        <header class="bg-white shadow-sm">
+            <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-primary rounded-full flex items-center justify-center shadow-md animate-float">
+                        <span class="text-white font-bold text-xl">敢</span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-neutral font-serif">敢步</h1>
+                        <p class="text-sm text-gray-500">AI 求职陪伴助手</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors shadow-md">
+                        <i class="fa fa-user-plus mr-2"></i> 注册
+                    </button>
+                    <button class="px-4 py-2 bg-white border border-primary text-primary rounded-lg text-sm font-medium hover:bg-primary/5 transition-colors shadow-sm">
+                        <i class="fa fa-sign-in mr-2"></i> 登录
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容 -->
+        <main class="flex-1 container mx-auto px-6 py-12">
+            <!-- 英雄区 -->
+            <section class="text-center mb-20">
+                <h2 class="text-[clamp(2rem,5vw,3.5rem)] font-bold text-neutral mb-6 leading-tight">
+                    从害怕开始，到敢于行动
+                </h2>
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-gray-600 mb-10 max-w-3xl mx-auto leading-relaxed">
+                    陪你把求职迷茫，走成清晰的下一步。<br>
+                    零门槛进入，AI 温暖陪伴，从情绪到行动的全链路支持。
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <button id="start-journey" class="px-8 py-4 bg-gradient-primary text-white rounded-xl text-lg font-semibold hover:opacity-90 transition-opacity shadow-lg transform hover:scale-105 duration-300">
+                        <i class="fa fa-heart mr-2"></i> 开始我的求职旅程
+                    </button>
+                    <button class="px-8 py-4 bg-white border border-primary text-primary rounded-xl text-lg font-semibold hover:bg-primary/5 transition-colors shadow-md">
+                        <i class="fa fa-play-circle mr-2"></i> 了解更多
+                    </button>
+                </div>
+            </section>
+
+            <!-- 功能模块区 -->
+            <section class="mb-20">
+                <h3 class="text-2xl font-bold text-neutral text-center mb-12 font-serif">
+                    我们如何陪伴你
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- 模块1：求职状态诊断 -->
+                    <div class="bg-white rounded-2xl shadow-card p-6 hover:shadow-hover transition-all duration-300 transform hover:-translate-y-2">
+                        <div class="w-14 h-14 bg-primary-light rounded-2xl flex items-center justify-center mb-6">
+                            <i class="fa fa-search text-primary text-2xl"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-neutral mb-3 font-serif">求职状态诊断</h4>
+                        <p class="text-gray-600 mb-4 leading-relaxed">
+                            通过轻量聊天式对话，快速识别你的求职卡点和阶段，为你推荐个性化的支持路径。
+                        </p>
+                        <button class="text-primary font-medium hover:underline flex items-center">
+                            开始诊断 <i class="fa fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+
+                    <!-- 模块2：岗位与方向探索 -->
+                    <div class="bg-white rounded-2xl shadow-card p-6 hover:shadow-hover transition-all duration-300 transform hover:-translate-y-2">
+                        <div class="w-14 h-14 bg-secondary-light rounded-2xl flex items-center justify-center mb-6">
+                            <i class="fa fa-compass text-secondary text-2xl"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-neutral mb-3 font-serif">岗位与方向探索</h4>
+                        <p class="text-gray-600 mb-4 leading-relaxed">
+                            基于你的专业背景和兴趣偏好，智能生成匹配的岗位方向，并解释为什么适合你。
+                        </p>
+                        <button class="text-secondary font-medium hover:underline flex items-center">
+                            探索方向 <i class="fa fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+
+                    <!-- 模块3：JD翻译与能力差距分析 -->
+                    <div class="bg-white rounded-2xl shadow-card p-6 hover:shadow-hover transition-all duration-300 transform hover:-translate-y-2">
+                        <div class="w-14 h-14 bg-accent/10 rounded-2xl flex items-center justify-center mb-6">
+                            <i class="fa fa-file-text-o text-accent text-2xl"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-neutral mb-3 font-serif">JD翻译与能力差距分析</h4>
+                        <p class="text-gray-600 mb-4 leading-relaxed">
+                            将晦涩的招聘描述翻译成真实可理解的工作内容，并对照你的背景输出清晰的能力差距分析。
+                        </p>
+                        <button class="text-accent font-medium hover:underline flex items-center">
+                            分析JD <i class="fa fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+
+                    <!-- 模块4：微行动清单 -->
+                    <div class="bg-white rounded-2xl shadow-card p-6 hover:shadow-hover transition-all duration-300 transform hover:-translate-y-2">
+                        <div class="w-14 h-14 bg-success/10 rounded-2xl flex items-center justify-center mb-6">
+                            <i class="fa fa-check-circle text-success text-2xl"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-neutral mb-3 font-serif">微行动清单</h4>
+                        <p class="text-gray-600 mb-4 leading-relaxed">
+                            将宏大的求职目标拆解为每天10分钟即可完成的小行动，生成7/14/30天行动计划。
+                        </p>
+                        <button class="text-success font-medium hover:underline flex items-center">
+                            生成清单 <i class="fa fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+
+                    <!-- 模块5：简历与面试表达训练 -->
+                    <div class="bg-white rounded-2xl shadow-card p-6 hover:shadow-hover transition-all duration-300 transform hover:-translate-y-2">
+                        <div class="w-14 h-14 bg-warning/10 rounded-2xl flex items-center justify-center mb-6">
+                            <i class="fa fa-briefcase text-warning text-2xl"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-neutral mb-3 font-serif">简历与面试表达训练</h4>
+                        <p class="text-gray-600 mb-4 leading-relaxed">
+                            提供从简历生成到面试模拟的全链路表达训练，帮助你将积累转化为求职输出。
+                        </p>
+                        <button class="text-warning font-medium hover:underline flex items-center">
+                            开始训练 <i class="fa fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+
+                    <!-- 模块6：真实案例参考 -->
+                    <div class="bg-white rounded-2xl shadow-card p-6 hover:shadow-hover transition-all duration-300 transform hover:-translate-y-2">
+                        <div class="w-14 h-14 bg-error/10 rounded-2xl flex items-center justify-center mb-6">
+                            <i class="fa fa-users text-error text-2xl"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-neutral mb-3 font-serif">真实案例参考</h4>
+                        <p class="text-gray-600 mb-4 leading-relaxed">
+                            基于相似背景匹配，为你提供真实求职者的成功与失败案例，传递温度感与共鸣感。
+                        </p>
+                        <button class="text-error font-medium hover:underline flex items-center">
+                            查看案例 <i class="fa fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+
+                    <!-- 模块7：职业测评与兴趣探索 -->
+                    <div class="bg-white rounded-2xl shadow-card p-6 hover:shadow-hover transition-all duration-300 transform hover:-translate-y-2 col-span-1 md:col-span-2 lg:col-span-3">
+                        <div class="flex flex-col md:flex-row items-center gap-6">
+                            <div class="w-16 h-16 bg-gradient-accent rounded-2xl flex items-center justify-center shadow-md">
+                                <i class="fa fa-lightbulb-o text-white text-2xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="text-2xl font-bold text-neutral mb-3 font-serif">职业测评与兴趣探索</h4>
+                                <p class="text-gray-600 mb-4 leading-relaxed max-w-3xl">
+                                    融合霍兰德、MBTI、大五人格等心理学理论，通过轻量、有趣的测评方式，帮助你深度探索自我，明确职业兴趣和能力倾向，找到真正适合自己的职业方向。
+                                </p>
+                                <button class="px-6 py-3 bg-gradient-accent text-white rounded-lg font-medium hover:opacity-90 transition-opacity shadow-md">
+                                    <i class="fa fa-star mr-2"></i> 开始测评
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 用户故事区 -->
+            <section class="mb-20">
+                <h3 class="text-2xl font-bold text-neutral text-center mb-12 font-serif">
+                    他们的故事
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- 故事1：迷茫小白 -->
+                    <div class="bg-white rounded-2xl shadow-card p-6 hover:shadow-hover transition-all duration-300">
+                        <div class="flex items-center space-x-4 mb-6">
+                            <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                                <i class="fa fa-user text-primary"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-neutral">林小萌</h5>
+                                <p class="text-sm text-gray-500">汉语言文学专业 · 大二</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-4 leading-relaxed">
+                            "我对未来完全没有方向，不知道毕业后能做什么。敢步的测评帮我发现了自己的优势，推荐的内容运营方向很适合我。现在我已经开始写小红书笔记，积累作品集了。"
+                        </p>
+                        <div class="flex items-center text-primary text-sm">
+                            <span class="bg-primary/10 px-3 py-1 rounded-full">迷茫期 → 探索期</span>
+                        </div>
+                    </div>
+
+                    <!-- 故事2：拖延战士 -->
+                    <div class="bg-white rounded-2xl shadow-card p-6 hover:shadow-hover transition-all duration-300">
+                        <div class="flex items-center space-x-4 mb-6">
+                            <div class="w-12 h-12 bg-secondary/10 rounded-full flex items-center justify-center">
+                                <i class="fa fa-user text-secondary"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-neutral">张浩然</h5>
+                                <p class="text-sm text-gray-500">计算机科学专业 · 大四</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-4 leading-relaxed">
+                            "秋招全部石沉大海，我很绝望。敢步帮我分析了能力差距，制定了每天10分钟的行动清单。现在我已经有了拿得出手的项目经历，正在准备春招。"
+                        </p>
+                        <div class="flex items-center text-secondary text-sm">
+                            <span class="bg-secondary/10 px-3 py-1 rounded-full">准备期 → 冲刺期</span>
+                        </div>
+                    </div>
+
+                    <!-- 故事3：转型焦虑 -->
+                    <div class="bg-white rounded-2xl shadow-card p-6 hover:shadow-hover transition-all duration-300">
+                        <div class="flex items-center space-x-4 mb-6">
+                            <div class="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center">
+                                <i class="fa fa-user text-accent"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-neutral">陈思雨</h5>
+                                <p class="text-sm text-gray-500">新闻传播专业 · 研二</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-4 leading-relaxed">
+                            "想转行做产品经理，但不知道如何开始。敢步的JD翻译功能帮我理解了岗位要求，微行动清单让我每天都有进展。现在我已经拿到了产品助理的实习offer。"
+                        </p>
+                        <div class="flex items-center text-accent text-sm">
+                            <span class="bg-accent/10 px-3 py-1 rounded-full">探索期 → 准备期</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 行动召唤区 -->
+            <section class="bg-gradient-primary rounded-3xl p-12 text-center text-white shadow-lg mb-20">
+                <h3 class="text-2xl font-bold mb-6 font-serif">
+                    现在就开始你的求职旅程
+                </h3>
+                <p class="mb-8 max-w-2xl mx-auto leading-relaxed">
+                    不需要注册，不需要填写任何信息，只需点击下方按钮，开始一段温暖的对话，我们陪你从迷茫走向行动。
+                </p>
+                <button id="start-conversation" class="px-8 py-4 bg-white text-primary rounded-xl text-lg font-semibold hover:bg-gray-100 transition-colors shadow-md transform hover:scale-105 duration-300">
+                    <i class="fa fa-comments mr-2"></i> 开始对话
+                </button>
+            </section>
+        </main>
+
+        <!-- 底部 -->
+        <footer class="bg-neutral text-white py-12">
+            <div class="container mx-auto px-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div>
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+                                <span class="text-primary font-bold text-xl">敢</span>
+                            </div>
+                            <h4 class="text-xl font-bold font-serif">敢步</h4>
+                        </div>
+                        <p class="text-gray-400 mb-4">
+                            从害怕开始，到敢于行动！
+                        </p>
+                        <div class="flex space-x-4">
+                            <a href="#" class="w-10 h-10 bg-neutral-dark rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                                <i class="fa fa-weixin"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-neutral-dark rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                                <i class="fa fa-weibo"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-neutral-dark rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                                <i class="fa fa-qq"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div>
+                        <h5 class="text-lg font-semibold mb-4">功能</h5>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><a href="#" class="hover:text-white transition-colors">求职状态诊断</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors">岗位方向探索</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors">JD翻译分析</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors">微行动清单</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors">职业测评</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h5 class="text-lg font-semibold mb-4">关于我们</h5>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><a href="#" class="hover:text-white transition-colors">产品介绍</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors">团队介绍</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors">加入我们</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors">联系方式</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h5 class="text-lg font-semibold mb-4">资源</h5>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><a href="#" class="hover:text-white transition-colors">求职指南</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors">案例库</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors">常见问题</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors">隐私政策</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-500">
+                    <p>© 2026 敢步 AI 求职陪伴助手. 保留所有权利.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 对话模态框 -->
+    <div id="conversation-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[80vh] overflow-hidden transform transition-all duration-300 scale-95 opacity-0" id="modal-content">
+            <div class="bg-gradient-primary text-white p-4 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                        <i class="fa fa-robot"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold">AI 求职陪伴教练</h3>
+                        <p class="text-sm text-white/80">在线，随时为你解答</p>
+                    </div>
+                </div>
+                <button id="close-modal" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <div class="h-[60vh] overflow-y-auto p-6 space-y-6" id="chat-messages">
+                <!-- AI消息 -->
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-primary rounded-full flex-shrink-0 flex items-center justify-center">
+                        <i class="fa fa-robot text-white text-sm"></i>
+                    </div>
+                    <div class="flex-1 max-w-3xl">
+                        <div class="bg-gray-100 rounded-2xl p-4">
+                            <p class="text-gray-700">嗨，我是你的AI求职陪伴教练！不用填任何信息，我们就像朋友一样聊聊。你现在最大的感受是什么？</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- 快捷回复 -->
+                <div class="flex flex-wrap gap-2">
+                    <button class="px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium hover:bg-primary/20 transition-colors">我不知道自己适合什么</button>
+                    <button class="px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium hover:bg-primary/20 transition-colors">我对未来感到焦虑</button>
+                    <button class="px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium hover:bg-primary/20 transition-colors">我想了解更多职业方向</button>
+                </div>
+            </div>
+            <div class="border-t border-gray-200 p-4">
+                <div class="flex items-center space-x-3">
+                    <button class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors">
+                        <i class="fa fa-paperclip"></i>
+                    </button>
+                    <input type="text" placeholder="输入你的想法..." class="flex-1 border border-gray-300 rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                    <button class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white hover:bg-primary/90 transition-colors">
+                        <i class="fa fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 打开对话模态框
+        document.getElementById('start-journey').addEventListener('click', function() {
+            openModal();
+        });
+
+        document.getElementById('start-conversation').addEventListener('click', function() {
+            openModal();
+        });
+
+        function openModal() {
+            const modal = document.getElementById('conversation-modal');
+            const modalContent = document.getElementById('modal-content');
+            modal.classList.remove('hidden');
+            // 添加动画效果
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        // 关闭对话模态框
+        document.getElementById('close-modal').addEventListener('click', function() {
+            const modal = document.getElementById('conversation-modal');
+            const modalContent = document.getElementById('modal-content');
+            // 添加动画效果
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        });
+
+        // 点击模态框背景关闭
+        document.getElementById('conversation-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                const modalContent = document.getElementById('modal-content');
+                modalContent.classList.remove('scale-100', 'opacity-100');
+                modalContent.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    this.classList.add('hidden');
+                }, 300);
+            }
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // 滚动动画
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fade-in');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        // 观察所有卡片
+        document.querySelectorAll('.shadow-card').forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>

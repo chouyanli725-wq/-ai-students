@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>敢步 - 产品整体架构流程图</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a18;
+    --bg-card: #141428;
+    --bg-card-alt: #1a1a35;
+    --border-blue: #4F6EF7;
+    --border-gold-start: #FFD700;
+    --border-gold-end: #FF8C00;
+    --border-core: #FF6B6B;
+    --accent-orange: #FF9500;
+    --text-primary: #eeeef6;
+    --text-secondary: #9898be;
+    --text-muted: #5a5a80;
+    --glow-blue: rgba(79, 110, 247, 0.35);
+    --glow-gold: rgba(255, 200, 0, 0.3);
+    --glow-core: rgba(255, 107, 107, 0.35);
+    --line-blue: rgba(79, 110, 247, 0.45);
+    --line-orange: rgba(255, 149, 0, 0.4);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 800px 600px at 20% 10%, rgba(79,110,247,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 600px 500px at 80% 80%, rgba(139,92,246,0.05) 0%, transparent 70%);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    overflow-x: auto;
+    line-height: 1.6;
+  }
+
+  /* ========== HEADER ========== */
+  .header {
+    text-align: center;
+    padding: 48px 20px 36px;
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 260px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-blue), transparent);
+  }
+  .product-name {
+    font-size: 52px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #6C8FFF 0%, #A78BFA 40%, #FF6B9D 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 10px;
+    margin-bottom: 12px;
+    text-shadow: none;
+  }
+  .slogan {
+    font-size: 18px;
+    color: var(--text-secondary);
+    font-weight: 300;
+    letter-spacing: 3px;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    letter-spacing: 6px;
+  }
+
+  /* ========== FLOW CONTAINER ========== */
+  .flow-wrap {
+    overflow-x: auto;
+    padding: 30px 20px 60px;
+  }
+  .flow-container {
+    position: relative;
+    width: 1160px;
+    height: 1520px;
+    margin: 0 auto;
+  }
+
+  /* ========== SVG ========== */
+  .svg-layer {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ========== PHASE LABELS (left side) ========== */
+  .phase-tag {
+    position: absolute;
+    left: 0; z-index: 2;
+    writing-mode: vertical-rl;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    color: var(--text-muted);
+    opacity: 0.55;
+    user-select: none;
+  }
+  .phase-tag::before {
+    content: '';
+    position: absolute;
+    top: -8px; left: 50%;
+    transform: translateX(-50%);
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--border-blue);
+    opacity: 0.6;
+  }
+
+  /* ========== NODE BASE ========== */
+  .nd {
+    position: absolute;
+    z-index: 5;
+    border-radius: 14px;
+    text-align: center;
+    cursor: default;
+    opacity: 0;
+    animation: nodeIn 0.55s ease forwards;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .nd:hover { transform: translateY(-3px); }
+
+  @keyframes nodeIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* --- Normal node --- */
+  .nd-normal {
+    background: var(--bg-card);
+    border: 1.5px solid rgba(79,110,247,0.25);
+    box-shadow: 0 2px 16px rgba(0,0,0,0.35), 0 0 12px var(--glow-blue);
+    padding: 16px 22px;
+    min-width: 210px;
+  }
+  .nd-normal:hover {
+    box-shadow: 0 6px 28px rgba(0,0,0,0.45), 0 0 22px var(--glow-blue);
+  }
+
+  /* --- Highlight node (gold border) --- */
+  .nd-hl {
+    background: var(--bg-card);
+    padding: 16px 22px;
+    min-width: 210px;
+    position: absolute;
+    z-index: 5;
+    border-radius: 14px;
+    text-align: center;
+    cursor: default;
+    opacity: 0;
+    animation: nodeIn 0.55s ease forwards;
+    transition: transform 0.25s ease;
+  }
+  .nd-hl:hover { transform: translateY(-3px); }
+  .nd-hl::before {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, var(--border-gold-start), var(--border-gold-end));
+    z-index: -1;
+  }
+  .nd-hl::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 17px;
+    background: linear-gradient(135deg, var(--border-gold-start), var(--border-gold-end));
+    z-index: -2;
+    filter: blur(12px);
+    opacity: 0;
+    animation: hlGlow 3s ease-in-out infinite;
+  }
+  @keyframes hlGlow {
+    0%,100% { opacity: 0; }
+    50%     { opacity: 0.45; }
+  }
+
+  /* --- Core highlight node --- */
+  .nd-core {
+    background: linear-gradient(160deg, #1c1428, #201830);
+    padding: 22px 28px;
+    min-width: 240px;
+    position: absolute;
+    z-index: 6;
+    border-radius: 18px;
+    text-align: center;
+    cursor: default;
+    opacity: 0;
+    animation: nodeIn 0.55s ease forwards, corePulseBorder 2.5s ease-in-out infinite 0.6s;
+    transition: transform 0.25s ease;
+  }
+  .nd-core:hover { transform: translateY(-4px) scale(1.02); }
+  .nd-core::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 19px;
+    background: linear-gradient(135deg, #FF6B6B, #FF8C00, #FFD700, #FF8C00, #FF6B6B);
+    background-size: 300% 300%;
+    z-index: -1;
+    animation: coreBorderShift 4s linear infinite;
+  }
+  .nd-core::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #FF6B6B, #FFD700);
+    z-index: -2;
+    filter: blur(18px);
+    opacity: 0;
+    animation: coreGlow 2.5s ease-in-out infinite;
+  }
+  @keyframes coreBorderShift {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+  @keyframes corePulseBorder {
+    0%,100% { box-shadow: 0 0 0 rgba(255,107,107,0); }
+    50%     { box-shadow: 0 0 30px rgba(255,107,107,0.15); }
+  }
+  @keyframes coreGlow {
+    0%,100% { opacity: 0; }
+    50%     { opacity: 0.5; }
+  }
+
+  /* --- Branch diamond --- */
+  .nd-branch {
+    position: absolute;
+    z-index: 5;
+    text-align: center;
+    cursor: default;
+    opacity: 0;
+    animation: nodeIn 0.55s ease forwards;
+  }
+  .diamond-box {
+    width: 180px; height: 70px;
+    background: linear-gradient(145deg, #221800, #1a1530);
+    border: 2px solid var(--accent-orange);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 16px rgba(255,149,0,0.15);
+    position: relative;
+  }
+  .diamond-box::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #FF9500, #FFD700);
+    z-index: -1;
+    opacity: 0.2;
+    filter: blur(8px);
+    animation: hlGlow 3s ease-in-out infinite;
+  }
+  .diamond-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent-orange);
+    letter-spacing: 1px;
+  }
+  .diamond-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  /* --- Loop bar --- */
+  .nd-loop {
+    position: absolute;
+    z-index: 5;
+    opacity: 0;
+    animation: nodeIn 0.55s ease forwards;
+  }
+  .loop-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-card);
+    border: 1.5px solid rgba(79,110,247,0.25);
+    border-radius: 40px;
+    padding: 14px 24px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.35);
+  }
+  .loop-bar .step {
+    font-size: 13px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .loop-bar .arr {
+    color: rgba(79,110,247,0.5);
+    font-size: 14px;
+  }
+  .loop-bar .ico {
+    font-size: 22px;
+    margin-right: 4px;
+  }
+  .loop-bar .step-last {
+    color: #8B9FFF;
+    font-weight: 600;
+  }
+
+  /* ========== NODE INNER ========== */
+  .nd-ico {
+    font-size: 26px;
+    margin-bottom: 5px;
+    line-height: 1;
+  }
+  .nd-core .nd-ico { font-size: 32px; margin-bottom: 8px; }
+  .nd-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 3px;
+  }
+  .nd-core .nd-title { font-size: 17px; font-weight: 800; }
+  .nd-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+  .nd-core .nd-desc { font-size: 13px; }
+
+  /* ========== BADGES ========== */
+  .badge {
+    display: inline-block;
+    margin-top: 7px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    line-height: 1.6;
+  }
+  .b-mod {
+    background: rgba(79,110,247,0.12);
+    color: #7B93FF;
+    border: 1px solid rgba(79,110,247,0.25);
+  }
+  .b-hl {
+    background: linear-gradient(135deg, rgba(255,215,0,0.12), rgba(255,140,0,0.12));
+    color: #FFD700;
+    border: 1px solid rgba(255,215,0,0.25);
+  }
+  .b-core {
+    background: linear-gradient(135deg, rgba(255,107,107,0.12), rgba(255,140,0,0.12));
+    color: #FF8A8A;
+    border: 1px solid rgba(255,107,107,0.25);
+  }
+
+  /* ========== TOOLTIP ========== */
+  .tip {
+    position: absolute;
+    bottom: calc(100% + 14px);
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    background: #262648;
+    color: var(--text-primary);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.55);
+    border: 1px solid rgba(79,110,247,0.15);
+    z-index: 50;
+  }
+  .tip::after {
+    content: '';
+    position: absolute;
+    top: 100%; left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #262648;
+  }
+  .nd:hover > .tip,
+  .nd-hl:hover > .tip,
+  .nd-core:hover > .tip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ========== FOOTER ========== */
+  .footer {
+    max-width: 1100px;
+    margin: 0 auto 60px;
+    padding: 0 20px;
+  }
+  .footer-heading {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 28px;
+    letter-spacing: 3px;
+    color: var(--text-primary);
+  }
+  .footer-row {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .footer-card {
+    flex: 1;
+    min-width: 260px;
+    max-width: 320px;
+    background: var(--bg-card);
+    border: 1px solid rgba(79,110,247,0.15);
+    border-radius: 14px;
+    padding: 26px 22px;
+    text-align: center;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.3);
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .footer-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 28px rgba(0,0,0,0.4), 0 0 18px var(--glow-blue);
+  }
+  .fc-ico { font-size: 32px; margin-bottom: 10px; }
+  .fc-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .fc-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+
+  /* ========== LEGEND ========== */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+  }
+  .legend-dot.blue { background: var(--border-blue); }
+  .legend-dot.gold {
+    background: linear-gradient(135deg, var(--border-gold-start), var(--border-gold-end));
+  }
+  .legend-dot.core {
+    background: linear-gradient(135deg, #FF6B6B, #FFD700);
+  }
+  .legend-dot.orange { background: var(--accent-orange); }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="header">
+  <div class="product-name">敢 步</div>
+  <div class="slogan">从害怕开始，到敢于行动！</div>
+  <div class="subtitle">产品整体架构流程图</div>
+</header>
+
+<!-- ===== LEGEND ===== -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot blue"></div>功能模块</div>
+  <div class="legend-item"><div class="legend-dot gold"></div>亮点模块</div>
+  <div class="legend-item"><div class="legend-dot core"></div>核心亮点</div>
+  <div class="legend-item"><div class="legend-dot orange"></div>智能分支</div>
+</div>
+
+<!-- ===== FLOW ===== -->
+<div class="flow-wrap">
+<div class="flow-container" id="fc">
+
+  <!-- ===== SVG CONNECTIONS ===== -->
+  <svg class="svg-layer" viewBox="0 0 1160 1520" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <!-- Arrow markers -->
+      <marker id="aB" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0,8 3,0 6" fill="rgba(79,110,247,0.55)"/>
+      </marker>
+      <marker id="aO" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0,8 3,0 6" fill="rgba(255,149,0,0.55)"/>
+      </marker>
+      <marker id="aBL" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto">
+        <polygon points="0 0,7 2.5,0 5" fill="rgba(79,110,247,0.22)"/>
+      </marker>
+    </defs>
+
+    <!-- === MAIN VERTICAL LINE (backbone) === -->
+    <!-- N1 → N2 -->
+    <line x1="580" y1="88" x2="580" y2="128" stroke="rgba(79,110,247,0.45)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#aB)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.5s" repeatCount="indefinite"/>
+    </line>
+    <!-- N2 → N3 -->
+    <line x1="580" y1="228" x2="580" y2="268" stroke="rgba(79,110,247,0.45)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#aB)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.5s" repeatCount="indefinite"/>
+    </line>
+    <!-- N3 → N4 -->
+    <line x1="580" y1="368" x2="580" y2="408" stroke="rgba(79,110,247,0.45)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#aB)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.5s" repeatCount="indefinite"/>
+    </line>
+    <!-- N4 → Diamond -->
+    <line x1="580" y1="508" x2="580" y2="548" stroke="rgba(79,110,247,0.45)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#aB)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.5s" repeatCount="indefinite"/>
+    </line>
+
+    <!-- === BRANCH LINES (Diamond → 4 modules) === -->
+    <!-- Diamond → 6a (far left) -->
+    <path d="M 490 590 C 380 590, 220 620, 195 660" fill="none" stroke="rgba(255,149,0,0.4)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#aO)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-18" dur="1.5s" repeatCount="indefinite"/>
+    </path>
+    <!-- Diamond → 6b (center-left) -->
+    <path d="M 530 615 C 470 650, 430 660, 420 680" fill="none" stroke="rgba(255,149,0,0.4)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#aO)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-18" dur="1.5s" repeatCount="indefinite"/>
+    </path>
+    <!-- Diamond → 6c (center-right) CORE -->
+    <path d="M 630 615 C 690 650, 710 660, 720 680" fill="none" stroke="rgba(255,149,0,0.4)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#aO)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-18" dur="1.5s" repeatCount="indefinite"/>
+    </path>
+    <!-- Diamond → 6d (far right) -->
+    <path d="M 670 590 C 780 590, 920 620, 935 660" fill="none" stroke="rgba(255,149,0,0.4)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#aO)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-18" dur="1.5s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- === HORIZONTAL LINKS between branches === -->
+    <line x1="335" y1="748" x2="395" y2="748" stroke="rgba(79,110,247,0.18)" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#aBL)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-12" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="555" y1="768" x2="665" y2="768" stroke="rgba(79,110,247,0.18)" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#aBL)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-12" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="870" y1="748" x2="930" y2="748" stroke="rgba(79,110,247,0.18)" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#aBL)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-12" dur="2s" repeatCount="indefinite"/>
+    </line>
+
+    <!-- === CONVERGE LINES (branches → N7) === -->
+    <path d="M 195 810 C 195 890, 350 930, 460 950" fill="none" stroke="rgba(79,110,247,0.35)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#aB)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-18" dur="1.5s" repeatCount="indefinite"/>
+    </path>
+    <path d="M 420 830 C 420 890, 470 920, 510 950" fill="none" stroke="rgba(79,110,247,0.35)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#aB)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-18" dur="1.5s" repeatCount="indefinite"/>
+    </path>
+    <path d="M 740 860 C 740 900, 680 930, 640 950" fill="none" stroke="rgba(79,110,247,0.35)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#aB)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-18" dur="1.5s" repeatCount="indefinite"/>
+    </path>
+    <path d="M 935 810 C 935 890, 780 930, 680 950" fill="none" stroke="rgba(79,110,247,0.35)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#aB)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-18" dur="1.5s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- N7 → N8 -->
+    <line x1="580" y1="1050" x2="580" y2="1090" stroke="rgba(79,110,247,0.45)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#aB)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.5s" repeatCount="indefinite"/>
+    </line>
+
+    <!-- === LOOP ARROW (N8 → back to N3, right side) === -->
+    <path d="M 810 1150 C 1100 1150, 1100 320, 780 320" fill="none" stroke="rgba(79,110,247,0.18)" stroke-width="1.5" stroke-dasharray="4 5" marker-end="url(#aBL)">
+      <animate attributeName="stroke-dashoffset" from="0" to="-18" dur="2s" repeatCount="indefinite"/>
+    </path>
+    <!-- Loop label -->
+    <text x="1090" y="740" fill="rgba(79,110,247,0.25)" font-size="11" text-anchor="middle" transform="rotate(-90, 1090, 740)" letter-spacing="3">持续循环优化</text>
+
+    <!-- Phase divider lines -->
+    <line x1="60" y1="250" x2="1100" y2="250" stroke="rgba(79,110,247,0.06)" stroke-width="1" stroke-dasharray="2 6"/>
+    <line x1="60" y1="540" x2="1100" y2="540" stroke="rgba(79,110,247,0.06)" stroke-width="1" stroke-dasharray="2 6"/>
+    <line x1="60" y1="890" x2="1100" y2="890" stroke="rgba(79,110,247,0.06)" stroke-width="1" stroke-dasharray="2 6"/>
+    <line x1="60" y1="1070" x2="1100" y2="1070" stroke="rgba(79,110,247,0.06)" stroke-width="1" stroke-dasharray="2 6"/>
+  </svg>
+
+  <!-- ===== PHASE LABELS ===== -->
+  <div class="phase-tag" style="top: 130px; left: 28px;">入口阶段</div>
+  <div class="phase-tag" style="top: 400px; left: 28px;">诊断阶段</div>
+  <div class="phase-tag" style="top: 660px; left: 28px;">行动阶段</div>
+  <div class="phase-tag" style="top: 960px; left: 28px;">陪伴阶段</div>
+
+  <!-- ===== N1: 用户进入 ===== -->
+  <div class="nd nd-normal" style="left: 460px; top: 28px; width: 240px; animation-delay: 0.08s;">
+    <div class="tip">打开敢步，无需注册、无需填表，零摩擦进入</div>
+    <div class="nd-ico">🚪</div>
+    <div class="nd-title">用户进入</div>
+    <div class="nd-desc">打开敢步，无需注册</div>
+  </div>
+
+  <!-- ===== N2: 零门槛欢迎页 ★ ===== -->
+  <div class="nd-hl" style="left: 430px; top: 128px; width: 300px; animation-delay: 0.16s;">
+    <div class="tip">不需要注册/填表，直接聊天进入，降低心理门槛</div>
+    <div class="nd-ico">💬</div>
+    <div class="nd-title">零门槛欢迎页</div>
+    <div class="nd-desc">「今天想聊点什么？」</div>
+    <span class="badge b-hl">🌟 零门槛进入</span>
+  </div>
+
+  <!-- ===== N3: 陪伴式对话 ★ ===== -->
+  <div class="nd-hl" style="left: 430px; top: 268px; width: 300px; animation-delay: 0.24s;">
+    <div class="tip">AI教练用温暖、共情的对话接住用户的焦虑和不安</div>
+    <div class="nd-ico">🤝</div>
+    <div class="nd-title">陪伴式对话</div>
+    <div class="nd-desc">AI教练温暖引导</div>
+    <span class="badge b-hl">🌟 情绪接住</span>
+  </div>
+
+  <!-- ===== N4: 求职状态诊断 ===== -->
+  <div class="nd nd-normal" style="left: 430px; top: 408px; width: 300px; animation-delay: 0.32s;">
+    <div class="tip">通过5轮结构化对话，AI精准识别用户当前求职卡点</div>
+    <div class="nd-ico">🔍</div>
+    <div class="nd-title">求职状态诊断</div>
+    <div class="nd-desc">5轮对话识别卡点</div>
+    <span class="badge b-mod">模块 1</span>
+  </div>
+
+  <!-- ===== BRANCH DIAMOND ===== -->
+  <div class="nd-branch" style="left: 490px; top: 555px; animation-delay: 0.40s;">
+    <div class="diamond-box">
+      <span class="diamond-label">AI 判断你的阶段</span>
+    </div>
+    <div class="diamond-sub">迷茫期 / 探索期 / 准备期 / 冲刺期</div>
+  </div>
+
+  <!-- ===== N6a: 岗位与方向探索 ★ ===== -->
+  <div class="nd-hl" style="left: 80px; top: 660px; width: 250px; animation-delay: 0.50s;">
+    <div class="tip">不只推荐岗位，还解释「为什么适合你」，帮助建立方向感</div>
+    <div class="nd-ico">🧭</div>
+    <div class="nd-title">岗位与方向探索</div>
+    <div class="nd-desc">3-6个匹配方向+理由</div>
+    <div>
+      <span class="badge b-mod">模块 2</span>
+      <span class="badge b-hl" style="margin-left: 3px;">🌟 解释为什么</span>
+    </div>
+  </div>
+
+  <!-- ===== N6b: JD翻译与差距分析 ★ ===== -->
+  <div class="nd-hl" style="left: 380px; top: 680px; width: 250px; animation-delay: 0.58s;">
+    <div class="tip">把看不懂的JD翻译成人话，分析你与目标岗位的差距</div>
+    <div class="nd-ico">📋</div>
+    <div class="nd-title">JD翻译与差距分析</div>
+    <div class="nd-desc">JD翻译成人话</div>
+    <div>
+      <span class="badge b-mod">模块 3</span>
+      <span class="badge b-hl" style="margin-left: 3px;">🌟 JD翻译</span>
+    </div>
+  </div>
+
+  <!-- ===== N6c: 微行动清单 ★★ CORE ===== -->
+  <div class="nd-core" style="left: 670px; top: 670px; width: 270px; animation-delay: 0.66s;">
+    <div class="tip">核心亮点：把焦虑拆成每天10分钟就能做的一件小事</div>
+    <div class="nd-ico">✅</div>
+    <div class="nd-title">微行动清单</div>
+    <div class="nd-desc">每天10分钟小任务</div>
+    <div>
+      <span class="badge b-mod">模块 4</span>
+      <span class="badge b-core" style="margin-left: 3px;">🌟🌟 核心亮点</span>
+    </div>
+  </div>
+
+  <!-- ===== N6d: 简历与面试训练 ===== -->
+  <div class="nd nd-normal" style="left: 870px; top: 660px; width: 250px; animation-delay: 0.74s;">
+    <div class="tip">简历优化 + STAR故事构建 + AI模拟面试，全方位准备</div>
+    <div class="nd-ico">🎯</div>
+    <div class="nd-title">简历与面试训练</div>
+    <div class="nd-desc">简历+STAR+模拟面试</div>
+    <span class="badge b-mod">模块 5</span>
+  </div>
+
+  <!-- ===== N7: 真实案例参考 ★ ===== -->
+  <div class="nd-hl" style="left: 390px; top: 950px; width: 380px; animation-delay: 0.84s;">
+    <div class="tip">展示相似背景的人如何走过这条路，让用户感到「不只是我」</div>
+    <div class="nd-ico">📖</div>
+    <div class="nd-title">真实案例参考</div>
+    <div class="nd-desc">相似背景的人怎么走过来的</div>
+    <div>
+      <span class="badge b-mod">模块 6</span>
+      <span class="badge b-hl" style="margin-left: 3px;">🌟 共鸣感</span>
+    </div>
+  </div>
+
+  <!-- ===== N8: 持续陪伴 Loop ===== -->
+  <div class="nd-loop" style="left: 310px; top: 1090px; width: 540px; animation-delay: 0.94s;">
+    <div class="loop-bar">
+      <span class="ico">🔄</span>
+      <span class="step">每日打卡</span>
+      <span class="arr">→</span>
+      <span class="step">阶段复盘</span>
+      <span class="arr">→</span>
+      <span class="step">循环优化</span>
+      <span class="arr">→</span>
+      <span class="step step-last">持续陪伴</span>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer-heading">核心差异化</div>
+  <div class="footer-row">
+    <div class="footer-card">
+      <div class="fc-ico">💛</div>
+      <div class="fc-title">接住情绪</div>
+      <div class="fc-desc">不止是工具，更是陪伴者。<br>AI教练用温暖对话接住你的焦虑，<br>让你感到被理解、被支持。</div>
+    </div>
+    <div class="footer-card">
+      <div class="fc-ico">🦶</div>
+      <div class="fc-title">最小行动</div>
+      <div class="fc-desc">把焦虑拆成今天就能做的<br>一件小事。每天10分钟，<br>用微行动打破拖延循环。</div>
+    </div>
+    <div class="footer-card">
+      <div class="fc-ico">📖</div>
+      <div class="fc-title">真实案例</div>
+      <div class="fc-desc">不只是你，别人也走过这条路。<br>相似背景的真实案例，<br>给你信心和方向。</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Stagger animation on load
+  document.addEventListener('DOMContentLoaded', () => {
+    const items = document.querySelectorAll('.nd, .nd-hl, .nd-core, .nd-branch, .nd-loop');
+    items.forEach((el, i) => {
+      el.style.animationDelay = (0.08 + i * 0.1) + 's';
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>职业画像测评</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #F5F5F7;
+  color: #1C1C1E;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.container { max-width: 768px; margin: 0 auto; padding: 0 16px; }
+
+/* Header */
+.header {
+  background: #fff;
+  padding: 12px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #F2F2F7;
+}
+.header-content {
+  max-width: 768px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.back-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: #F5F5F7;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: all 0.2s ease;
+}
+.back-btn:hover { background: #E5E5EA; }
+.header-title { font-size: 17px; font-weight: 600; flex: 1; }
+.progress-text { font-size: 14px; color: #8E8E93; }
+
+/* Progress Bar */
+.top-progress {
+  height: 3px;
+  background: #F2F2F7;
+  position: sticky;
+  top: 61px;
+  z-index: 99;
+}
+.top-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4F6EF7, #3B54D6);
+  border-radius: 0 2px 2px 0;
+  transition: width 0.4s ease;
+}
+
+/* Question Card */
+.question-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px 24px;
+  margin: 20px 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+}
+
+.question-number {
+  font-size: 13px;
+  color: #4F6EF7;
+  font-weight: 600;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.question-title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin-bottom: 28px;
+}
+
+/* Options */
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.option-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 2px solid #F2F2F7;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: #fff;
+}
+.option-item:hover {
+  border-color: #4F6EF7;
+  background: #FAFBFF;
+}
+.option-item.selected {
+  border-color: #4F6EF7;
+  background: #EEF1FE;
+}
+
+.option-marker {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 2px solid #E5E5EA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8E8E93;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+.option-item.selected .option-marker {
+  background: #4F6EF7;
+  border-color: #4F6EF7;
+  color: #fff;
+}
+
+.option-text {
+  font-size: 15px;
+  font-weight: 500;
+  flex: 1;
+}
+
+/* Bottom Button */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #F2F2F7;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.bottom-bar-inner {
+  max-width: 768px;
+  margin: 0 auto;
+  display: flex;
+  gap: 12px;
+}
+.btn {
+  flex: 1;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+.btn-secondary {
+  background: #F5F5F7;
+  color: #1C1C1E;
+}
+.btn-secondary:hover { background: #E5E5EA; }
+.btn-primary {
+  background: #4F6EF7;
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) { background: #3B54D6; }
+.btn-primary:disabled {
+  background: #C7C7CC;
+  cursor: not-allowed;
+}
+
+/* Result Page */
+.result-page {
+  display: none;
+  padding: 20px 0 100px;
+}
+.result-page.active { display: block; }
+
+.result-hero {
+  background: linear-gradient(135deg, #4F6EF7 0%, #3B54D6 100%);
+  color: #fff;
+  border-radius: 16px;
+  padding: 32px 24px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.result-hero .loading-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.7; }
+}
+.result-hero h2 { font-size: 22px; margin-bottom: 8px; }
+.result-hero p { font-size: 14px; opacity: 0.9; }
+
+/* Trait Tags */
+.trait-section {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+.trait-section h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.trait-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.trait-tag {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.trait-tag.blue { background: #EEF1FE; color: #4F6EF7; }
+.trait-tag.green { background: #E8F9EE; color: #34C759; }
+.trait-tag.orange { background: #FFF4E5; color: #FF9500; }
+.trait-tag.purple { background: #F3E8FF; color: #9333EA; }
+
+/* Direction Cards */
+.direction-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
+}
+.direction-card:hover { border-color: #4F6EF7; }
+.direction-card .dir-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.direction-card .dir-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.direction-card .dir-name { font-size: 16px; font-weight: 600; flex: 1; }
+.direction-card .dir-match {
+  font-size: 14px;
+  color: #34C759;
+  font-weight: 600;
+}
+.direction-card .dir-reason {
+  font-size: 13px;
+  color: #636366;
+  line-height: 1.6;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 200;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeInUp 0.5s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- Question Page -->
+<div id="questionPage">
+  <div class="header">
+    <div class="header-content">
+      <button class="back-btn" onclick="goBack()">&#8592;</button>
+      <div class="header-title">职业画像测评</div>
+      <div class="progress-text">第 <span id="currentQ">1</span>/5 题</div>
+    </div>
+  </div>
+  <div class="top-progress">
+    <div class="top-progress-fill" id="progressFill" style="width: 20%"></div>
+  </div>
+
+  <div class="container">
+    <div class="question-card" id="questionCard">
+      <div class="question-number">Question <span id="qNum">01</span></div>
+      <div class="question-title" id="qTitle">在以下活动中，你更享受哪一个？</div>
+      <div class="options-list" id="optionsList">
+        <!-- Options injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()" style="display: none;">上一题</button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>下一题</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Page -->
+<div class="result-page" id="resultPage">
+  <div class="container">
+    <div class="result-hero" id="loadingHero">
+      <div class="loading-icon">&#129302;</div>
+      <h2>AI正在分析你的职业画像...</h2>
+      <p>基于你的回答，为你匹配最适合的探索方向</p>
+    </div>
+
+    <div id="resultContent" style="display: none;">
+      <div class="trait-section animate-in">
+        <h3>&#127775; 你的职业特质</h3>
+        <div class="trait-tags">
+          <span class="trait-tag blue">分析型</span>
+          <span class="trait-tag green">创意型</span>
+          <span class="trait-tag orange">沟通型</span>
+          <span class="trait-tag purple">探索型</span>
+        </div>
+      </div>
+
+      <div class="section-title" style="font-size: 18px; font-weight: 600; margin: 24px 0 12px;">
+        &#128161; 推荐探索方向
+      </div>
+
+      <div class="direction-card animate-in" onclick="showToast('开始探索：产品经理')">
+        <div class="dir-header">
+          <div class="dir-icon" style="background: #EEF1FE;">&#128187;</div>
+          <div class="dir-name">产品经理</div>
+          <div class="dir-match">匹配度 92%</div>
+        </div>
+        <div class="dir-reason">你喜欢分析问题、协调资源，并且有创意表达能力，这些特质与产品经理岗位高度契合。</div>
+      </div>
+
+      <div class="direction-card animate-in" onclick="showToast('开始探索：用户研究')">
+        <div class="dir-header">
+          <div class="dir-icon" style="background: #E8F9EE;">&#128269;</div>
+          <div class="dir-name">用户研究</div>
+          <div class="dir-match">匹配度 85%</div>
+        </div>
+        <div class="dir-reason">你善于观察和理解他人需求，具备较强的同理心和分析能力，适合从事用户研究工作。</div>
+      </div>
+
+      <div class="direction-card animate-in" onclick="showToast('开始探索：数据分析')">
+        <div class="dir-header">
+          <div class="dir-icon" style="background: #FFF4E5;">&#128202;</div>
+          <div class="dir-name">数据分析</div>
+          <div class="dir-match">匹配度 78%</div>
+        </div>
+        <div class="dir-reason">你对数据敏感，喜欢从数据中发现规律，逻辑思维强，数据分析是不错的选择。</div>
+      </div>
+
+      <div class="direction-card animate-in" onclick="showToast('开始探索：产品运营')">
+        <div class="dir-header">
+          <div class="dir-icon" style="background: #F3E8FF;">&#128226;</div>
+          <div class="dir-name">产品运营</div>
+          <div class="dir-match">匹配度 72%</div>
+        </div>
+        <div class="dir-reason">你具备良好的沟通能力和执行力，喜欢策划活动，产品运营可以充分发挥你的优势。</div>
+      </div>
+
+      <div style="height: 100px;"></div>
+    </div>
+  </div>
+
+  <div class="bottom-bar" id="resultBottom" style="display: none;">
+    <div class="bottom-bar-inner">
+      <button class="btn btn-secondary" onclick="showToast('结果已保存')">保存结果</button>
+      <button class="btn btn-primary" onclick="showToast('开始第一个探索！')">开始探索第一个方向</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const questions = [
+  {
+    title: "在以下活动中，你更享受哪一个？",
+    options: [
+      { text: "分析数据，发现规律", marker: "A" },
+      { text: "与人沟通，协调资源", marker: "B" },
+      { text: "创造内容，表达想法", marker: "C" },
+      { text: "搭建系统，解决技术问题", marker: "D" },
+      { text: "策划活动，把控全局", marker: "E" }
+    ]
+  },
+  {
+    title: "面对一个新的项目，你更倾向于如何开始？",
+    options: [
+      { text: "先收集信息，做充分调研", marker: "A" },
+      { text: "先找人讨论，收集不同观点", marker: "B" },
+      { text: "先 brainstorm，发散创意", marker: "C" },
+      { text: "先搭建框架，理清逻辑", marker: "D" },
+      { text: "先制定计划，明确时间节点", marker: "E" }
+    ]
+  },
+  {
+    title: "在团队合作中，你通常扮演什么角色？",
+    options: [
+      { text: "数据分析师，提供决策依据", marker: "A" },
+      { text: "协调者，促进团队沟通", marker: "B" },
+      { text: "创意提供者，提出新想法", marker: "C" },
+      { text: "执行者，把想法落地", marker: "D" },
+      { text: "领导者，把控方向和进度", marker: "E" }
+    ]
+  },
+  {
+    title: "你更在意工作中的什么？",
+    options: [
+      { text: "逻辑清晰，有章可循", marker: "A" },
+      { text: "人际关系和谐", marker: "B" },
+      { text: "有创造和表达的空间", marker: "C" },
+      { text: "技术挑战和成就感", marker: "D" },
+      { text: "能看到明确的结果和影响", marker: "E" }
+    ]
+  },
+  {
+    title: "业余时间，你更喜欢做什么？",
+    options: [
+      { text: "研究某个话题，深入了解", marker: "A" },
+      { text: "参加社交活动，认识新朋友", marker: "B" },
+      { text: "写作、绘画或其他创作", marker: "C" },
+      { text: "学习新技术或工具", marker: "D" },
+      { text: "组织或参与团队活动", marker: "E" }
+    ]
+  }
+];
+
+let currentQuestion = 0;
+let answers = [];
+
+function renderQuestion() {
+  const q = questions[currentQuestion];
+  document.getElementById('currentQ').textContent = currentQuestion + 1;
+  document.getElementById('qNum').textContent = String(currentQuestion + 1).padStart(2, '0');
+  document.getElementById('qTitle').textContent = q.title;
+  document.getElementById('progressFill').style.width = ((currentQuestion + 1) / questions.length * 100) + '%';
+
+  const optionsList = document.getElementById('optionsList');
+  optionsList.innerHTML = '';
+  q.options.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'option-item' + (answers[currentQuestion] === idx ? ' selected' : '');
+    div.innerHTML = `
+      <div class="option-marker">${opt.marker}</div>
+      <div class="option-text">${opt.text}</div>
+    `;
+    div.onclick = () => selectOption(idx);
+    optionsList.appendChild(div);
+  });
+
+  document.getElementById('prevBtn').style.display = currentQuestion > 0 ? 'block' : 'none';
+  const nextBtn = document.getElementById('nextBtn');
+  if (currentQuestion === questions.length - 1) {
+    nextBtn.textContent = answers[currentQuestion] !== undefined ? '查看结果' : '下一题';
+  } else {
+    nextBtn.textContent = '下一题';
+  }
+  nextBtn.disabled = answers[currentQuestion] === undefined;
+}
+
+function selectOption(idx) {
+  answers[currentQuestion] = idx;
+  renderQuestion();
+}
+
+function nextQuestion() {
+  if (currentQuestion < questions.length - 1) {
+    currentQuestion++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function prevQuestion() {
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('questionPage').style.display = 'none';
+  document.getElementById('resultPage').classList.add('active');
+
+  // Simulate AI analysis delay
+  setTimeout(() => {
+    document.getElementById('loadingHero').style.display = 'none';
+    document.getElementById('resultContent').style.display = 'block';
+    document.getElementById('resultBottom').style.display = 'block';
+  }, 2500);
+}
+
+function goBack() {
+  showToast('返回首页');
+  setTimeout(() => {
+    window.location.href = 'home-sophomore.html';
+  }, 300);
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+renderQuestion();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人中心 - 大学生AI求职助手</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="home.css">
+  <style>
+    /* ===== Profile Page Styles ===== */
+    .pf-page {
+      padding-bottom: 80px;
+    }
+
+    /* Profile Header Card */
+    .pf-header-card {
+      background: linear-gradient(135deg, #4F6EF7 0%, #3B54D6 60%, #2A45B8 100%);
+      margin: 16px;
+      border-radius: 20px;
+      padding: 28px 24px 24px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .pf-header-card::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 140px;
+      height: 140px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+    }
+    .pf-header-card::after {
+      content: '';
+      position: absolute;
+      bottom: -30px;
+      left: -20px;
+      width: 100px;
+      height: 100px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 50%;
+    }
+    .pf-header-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .pf-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      border: 3px solid rgba(255,255,255,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .pf-avatar:hover {
+      transform: scale(1.12);
+    }
+    .pf-avatar:active {
+      transform: scale(0.95);
+    }
+    .pf-user-info {
+      flex: 1;
+    }
+    .pf-name {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .pf-school {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-bottom: 8px;
+    }
+    .pf-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.3);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pf-edit-btn:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    .pf-edit-btn:active {
+      transform: scale(0.95);
+    }
+    .pf-stage-badge {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 16px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: rgba(52,199,89,0.2);
+      color: #5BD97A;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .pf-stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #5BD97A;
+      animation: pulse 2s infinite;
+    }
+
+    /* Stats Card */
+    .pf-stats-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      margin: 0 16px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      display: flex;
+      justify-content: space-around;
+    }
+    .pf-stat-item {
+      text-align: center;
+      flex: 1;
+      position: relative;
+    }
+    .pf-stat-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1px;
+      height: 30px;
+      background: #F2F2F7;
+    }
+    .pf-stat-number {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1C1C1E;
+      line-height: 1;
+    }
+    .pf-stat-number.blue { color: #4F6EF7; }
+    .pf-stat-number.orange { color: #FF9500; }
+    .pf-stat-number.purple { color: #AF52DE; }
+    .pf-stat-label {
+      font-size: 12px;
+      color: #8E8E93;
+      margin-top: 6px;
+    }
+
+    /* Menu Section */
+    .pf-section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #8E8E93;
+      padding: 0 20px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .pf-menu-card {
+      background: #fff;
+      border-radius: 16px;
+      margin: 0 16px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    .pf-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+      position: relative;
+    }
+    .pf-menu-item:hover {
+      background: #F9F9FB;
+    }
+    .pf-menu-item:active {
+      background: #F2F2F7;
+    }
+    .pf-menu-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 54px;
+      right: 20px;
+      height: 1px;
+      background: #F2F2F7;
+    }
+    .pf-menu-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .pf-menu-icon.blue { background: #EEF1FE; }
+    .pf-menu-icon.green { background: rgba(52,199,89,0.12); }
+    .pf-menu-icon.orange { background: rgba(255,149,0,0.12); }
+    .pf-menu-icon.purple { background: rgba(175,82,222,0.12); }
+    .pf-menu-icon.red { background: rgba(255,59,48,0.12); }
+    .pf-menu-icon.gray { background: #F2F2F7; }
+    .pf-menu-text {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 500;
+      color: #1C1C1E;
+    }
+    .pf-menu-arrow {
+      font-size: 14px;
+      color: #C7C7CC;
+      transition: transform 0.2s;
+    }
+    .pf-menu-item:hover .pf-menu-arrow {
+      transform: translateX(2px);
+    }
+    .pf-menu-badge {
+      position: relative;
+    }
+    .pf-red-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      background: #FF3B30;
+      border-radius: 50%;
+      border: 2px solid #fff;
+    }
+
+    /* Logout Button */
+    .pf-logout-section {
+      margin: 8px 16px 24px;
+    }
+    .pf-logout-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      background: #fff;
+      color: #FF3B30;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .pf-logout-btn:hover {
+      background: #FFF5F5;
+    }
+    .pf-logout-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Confirm Modal */
+    .pf-confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 500;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pf-confirm-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .pf-confirm-dialog {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px 24px 20px;
+      width: 280px;
+      text-align: center;
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .pf-confirm-overlay.active .pf-confirm-dialog {
+      transform: scale(1);
+    }
+    .pf-confirm-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+    }
+    .pf-confirm-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 8px;
+    }
+    .pf-confirm-message {
+      font-size: 14px;
+      color: #8E8E93;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+    .pf-confirm-buttons {
+      display: flex;
+      gap: 12px;
+    }
+    .pf-confirm-cancel {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      background: #F2F2F7;
+      color: #1C1C1E;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pf-confirm-cancel:hover {
+      background: #E5E5EA;
+    }
+    .pf-confirm-ok {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      background: #FF3B30;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pf-confirm-ok:hover {
+      background: #E6352B;
+    }
+  </style>
+</head>
+<body>
+  <div class="pf-page">
+    <!-- Profile Header Card -->
+    <div class="pf-header-card" data-animate>
+      <div class="pf-header-top">
+        <div class="pf-avatar">👤</div>
+        <div class="pf-user-info">
+          <div class="pf-name">张三</div>
+          <div class="pf-school">XX大学 · 计算机科学 · 大三</div>
+          <div class="pf-edit-btn" id="editBtn">✏️ 编辑</div>
+        </div>
+      </div>
+      <div class="pf-stage-badge">
+        <span class="pf-stage-dot"></span>
+        当前阶段：建设期
+      </div>
+    </div>
+
+    <!-- Stats Card -->
+    <div class="pf-stats-card" data-animate>
+      <div class="pf-stat-item">
+        <div class="pf-stat-number blue" id="pfStatSkills">0</div>
+        <div class="pf-stat-label">已掌握技能</div>
+      </div>
+      <div class="pf-stat-item">
+        <div class="pf-stat-number orange" id="pfStatTasks">0</div>
+        <div class="pf-stat-label">总任务数</div>
+      </div>
+      <div class="pf-stat-item">
+        <div class="pf-stat-number purple" id="pfStatJobs">0</div>
+        <div class="pf-stat-label">探索岗位</div>
+      </div>
+    </div>
+
+    <!-- Job Tools Menu -->
+    <div class="pf-section-title" data-animate>求职工具</div>
+    <div class="pf-menu-card" data-animate>
+      <a href="jd-translator.html" class="pf-menu-item">
+        <div class="pf-menu-icon blue">📋</div>
+        <span class="pf-menu-text">JD翻译官</span>
+        <span class="pf-menu-arrow">›</span>
+      </a>
+      <a href="skill-tree.html" class="pf-menu-item">
+        <div class="pf-menu-icon green">🌳</div>
+        <span class="pf-menu-text">技能树</span>
+        <span class="pf-menu-arrow">›</span>
+      </a>
+      <a href="resume-builder.html" class="pf-menu-item">
+        <div class="pf-menu-icon orange">📝</div>
+        <span class="pf-menu-text">简历生成</span>
+        <span class="pf-menu-arrow">›</span>
+      </a>
+      <a href="mock-interview.html" class="pf-menu-item">
+        <div class="pf-menu-icon purple">🎤</div>
+        <span class="pf-menu-text">模拟面试</span>
+        <span class="pf-menu-arrow">›</span>
+      </a>
+    </div>
+
+    <!-- Settings Menu -->
+    <div class="pf-section-title" data-animate>设置</div>
+    <div class="pf-menu-card" data-animate>
+      <div class="pf-menu-item" id="menuSwitchStage">
+        <div class="pf-menu-icon blue">🔄</div>
+        <span class="pf-menu-text">切换阶段</span>
+        <span class="pf-menu-arrow">›</span>
+      </div>
+      <div class="pf-menu-item" id="menuNotification">
+        <div class="pf-menu-icon orange pf-menu-badge">🔔<span class="pf-red-dot"></span></div>
+        <span class="pf-menu-text">消息通知</span>
+        <span class="pf-menu-arrow">›</span>
+      </div>
+      <div class="pf-menu-item" id="menuFavorites">
+        <div class="pf-menu-icon purple">⭐</div>
+        <span class="pf-menu-text">收藏夹</span>
+        <span class="pf-menu-arrow">›</span>
+      </div>
+      <div class="pf-menu-item" id="menuAbout">
+        <div class="pf-menu-icon gray">ℹ️</div>
+        <span class="pf-menu-text">关于</span>
+        <span class="pf-menu-arrow">›</span>
+      </div>
+    </div>
+
+    <!-- Logout -->
+    <div class="pf-logout-section" data-animate>
+      <div class="pf-logout-btn" id="logoutBtn">退出登录</div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="pf-confirm-overlay" id="confirmOverlay">
+    <div class="pf-confirm-dialog">
+      <div class="pf-confirm-icon">👋</div>
+      <div class="pf-confirm-title">确认退出登录？</div>
+      <div class="pf-confirm-message">退出后需要重新登录才能使用AI求职助手</div>
+      <div class="pf-confirm-buttons">
+        <button class="pf-confirm-cancel" id="confirmCancel">取消</button>
+        <button class="pf-confirm-ok" id="confirmOk">退出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <div class="tab-bar">
+    <a href="home-junior.html" class="tab-item">
+      <span class="tab-icon">🏠</span>
+      <span class="tab-label">首页</span>
+    </a>
+    <a href="skill-tree.html" class="tab-item">
+      <span class="tab-icon">🌳</span>
+      <span class="tab-label">技能树</span>
+    </a>
+    <a href="task-management.html" class="tab-item">
+      <span class="tab-icon">✅</span>
+      <span class="tab-label">任务</span>
+    </a>
+    <a href="profile.html" class="tab-item active">
+      <span class="tab-icon">👤</span>
+      <span class="tab-label">我的</span>
+    </a>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    // ===== Edit Button =====
+    document.getElementById('editBtn').addEventListener('click', () => {
+      Toast.info('编辑功能即将上线');
+    });
+
+    // ===== Settings Menu Items =====
+    document.getElementById('menuSwitchStage').addEventListener('click', () => {
+      Toast.info('阶段切换功能即将上线');
+    });
+    document.getElementById('menuNotification').addEventListener('click', () => {
+      Toast.info('暂无新消息');
+    });
+    document.getElementById('menuFavorites').addEventListener('click', () => {
+      Toast.info('收藏夹即将上线');
+    });
+    document.getElementById('menuAbout').addEventListener('click', () => {
+      Toast.info('AI求职助手 v2.0');
+    });
+
+    // ===== Logout =====
+    const confirmOverlay = document.getElementById('confirmOverlay');
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      confirmOverlay.classList.add('active');
+    });
+
+    document.getElementById('confirmCancel').addEventListener('click', () => {
+      confirmOverlay.classList.remove('active');
+    });
+
+    document.getElementById('confirmOk').addEventListener('click', () => {
+      confirmOverlay.classList.remove('active');
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 300);
+    });
+
+    confirmOverlay.addEventListener('click', (e) => {
+      if (e.target === confirmOverlay) {
+        confirmOverlay.classList.remove('active');
+      }
+    });
+
+    // ===== Animate Stats Numbers =====
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        animateNumber(document.getElementById('pfStatSkills'), 5, 1000);
+        animateNumber(document.getElementById('pfStatTasks'), 12, 1000);
+        animateNumber(document.getElementById('pfStatJobs'), 3, 1000);
+      }, 400);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>技能树</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #F5F5F7;
+  color: #1C1C1E;
+  line-height: 1.6;
+  padding-bottom: 80px;
+}
+.container { max-width: 768px; margin: 0 auto; padding: 0 16px; }
+
+.header {
+  background: #fff;
+  padding: 12px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #F2F2F7;
+}
+.header-content {
+  max-width: 768px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.back-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: #F5F5F7;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.back-btn:hover { background: #E5E5EA; }
+.header-title { font-size: 17px; font-weight: 600; flex: 1; }
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+/* Progress Header */
+.progress-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.ring-container {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+}
+.ring-svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: #F2F2F7; stroke-width: 8; }
+.ring-fill {
+  fill: none;
+  stroke: #34C759;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 251.2;
+  stroke-dashoffset: 125.6;
+  transition: stroke-dashoffset 1s ease-out;
+}
+.ring-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.ring-percent { font-size: 24px; font-weight: 700; color: #34C759; }
+.ring-label { font-size: 11px; color: #8E8E93; }
+
+.progress-info { flex: 1; }
+.progress-info h3 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.progress-info p { font-size: 14px; color: #636366; margin-bottom: 10px; }
+.target-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #EEF1FE;
+  color: #4F6EF7;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Skill Category */
+.skill-category { margin-bottom: 20px; }
+.category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.category-title {
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.category-count { font-size: 13px; color: #8E8E93; }
+
+/* Skill Grid */
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.skill-node {
+  background: #FAFAFA;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
+  position: relative;
+}
+.skill-node:hover { border-color: #4F6EF7; transform: translateY(-2px); }
+.skill-node.completed { background: #E8F9EE; border-color: #34C759; }
+.skill-node.in-progress { background: #FFF4E5; border-color: #FF9500; }
+.skill-node.locked { opacity: 0.5; }
+
+.node-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+  font-size: 20px;
+}
+.node-icon.default { background: #EEF1FE; }
+.node-icon.done { background: #34C759; color: #fff; }
+.node-icon.progress { background: #FF9500; color: #fff; }
+.node-icon.locked-bg { background: #F2F2F7; color: #C7C7CC; }
+
+.node-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.node-desc { font-size: 11px; color: #8E8E93; }
+.node-check {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 20px; height: 20px;
+  background: #34C759;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 12px;
+}
+
+/* Tab Bar */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #F2F2F7;
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 16px;
+  cursor: pointer;
+  color: #8E8E93;
+  transition: color 0.2s ease;
+}
+.tab-item.active { color: #4F6EF7; }
+.tab-item .tab-icon { font-size: 22px; }
+.tab-item .tab-label { font-size: 11px; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 200;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 300;
+}
+.modal-overlay.active { display: flex; }
+.modal-content {
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  padding: 24px;
+  width: 100%;
+  max-width: 768px;
+  max-height: 80vh;
+  overflow-y: auto;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.modal-title { font-size: 18px; font-weight: 600; }
+.modal-close {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: #F5F5F7;
+  cursor: pointer;
+  font-size: 16px;
+}
+.modal-body { font-size: 14px; line-height: 1.6; }
+.modal-body h4 { font-size: 15px; font-weight: 600; margin: 16px 0 8px; }
+.modal-body p { color: #636366; margin-bottom: 8px; }
+.modal-body ul { padding-left: 20px; color: #636366; }
+.modal-body li { margin-bottom: 4px; }
+.modal-action {
+  margin-top: 20px;
+  display: flex;
+  gap: 12px;
+}
+.modal-btn {
+  flex: 1;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+.modal-btn-primary { background: #34C759; color: #fff; }
+.modal-btn-secondary { background: #F5F5F7; color: #1C1C1E; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-content">
+    <button class="back-btn" onclick="history.back()">&#8592;</button>
+    <div class="header-title">技能树</div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Progress Card -->
+  <div class="card" style="margin-top: 16px;">
+    <div class="progress-header">
+      <div class="ring-container">
+        <svg class="ring-svg" width="100" height="100" viewBox="0 0 100 100">
+          <circle class="ring-bg" cx="50" cy="50" r="40"/>
+          <circle class="ring-fill" id="ringFill" cx="50" cy="50" r="40"/>
+        </svg>
+        <div class="ring-text">
+          <div class="ring-percent" id="ringPercent">50%</div>
+          <div class="ring-label">完成度</div>
+        </div>
+      </div>
+      <div class="progress-info">
+        <h3>产品经理技能树</h3>
+        <p>已掌握 5/10 项技能</p>
+        <div class="target-badge">&#127942; 目标：产品经理</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Skills -->
+  <div class="card">
+    <div class="skill-category">
+      <div class="category-header">
+        <div class="category-title">&#128308; 核心技能</div>
+        <div class="category-count">3/5 已完成</div>
+      </div>
+      <div class="skill-grid">
+        <div class="skill-node completed" onclick="openSkillModal('需求分析', 'completed')">
+          <div class="node-check">&#10003;</div>
+          <div class="node-icon done">&#128221;</div>
+          <div class="node-name">需求分析</div>
+          <div class="node-desc">已掌握</div>
+        </div>
+        <div class="skill-node completed" onclick="openSkillModal('原型设计', 'completed')">
+          <div class="node-check">&#10003;</div>
+          <div class="node-icon done">&#127912;</div>
+          <div class="node-name">原型设计</div>
+          <div class="node-desc">已掌握</div>
+        </div>
+        <div class="skill-node completed" onclick="openSkillModal('用户调研', 'completed')">
+          <div class="node-check">&#10003;</div>
+          <div class="node-icon done">&#128269;</div>
+          <div class="node-name">用户调研</div>
+          <div class="node-desc">已掌握</div>
+        </div>
+        <div class="skill-node in-progress" onclick="openSkillModal('数据分析', 'in-progress')">
+          <div class="node-icon progress">&#128200;</div>
+          <div class="node-name">数据分析</div>
+          <div class="node-desc">学习中</div>
+        </div>
+        <div class="skill-node locked" onclick="openSkillModal('项目管理', 'locked')">
+          <div class="node-icon locked-bg">&#128203;</div>
+          <div class="node-name">项目管理</div>
+          <div class="node-desc">待解锁</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bonus Skills -->
+  <div class="card">
+    <div class="skill-category">
+      <div class="category-header">
+        <div class="category-title">&#128994; 加分技能</div>
+        <div class="category-count">2/5 已完成</div>
+      </div>
+      <div class="skill-grid">
+        <div class="skill-node completed" onclick="openSkillModal('Axure', 'completed')">
+          <div class="node-check">&#10003;</div>
+          <div class="node-icon done">&#128187;</div>
+          <div class="node-name">Axure</div>
+          <div class="node-desc">已掌握</div>
+        </div>
+        <div class="skill-node completed" onclick="openSkillModal('Figma', 'completed')">
+          <div class="node-check">&#10003;</div>
+          <div class="node-icon done">&#127912;</div>
+          <div class="node-name">Figma</div>
+          <div class="node-desc">已掌握</div>
+        </div>
+        <div class="skill-node locked" onclick="openSkillModal('SQL', 'locked')">
+          <div class="node-icon locked-bg">&#128451;</div>
+          <div class="node-name">SQL</div>
+          <div class="node-desc">待解锁</div>
+        </div>
+        <div class="skill-node locked" onclick="openSkillModal('Python', 'locked')">
+          <div class="node-icon locked-bg">&#128013;</div>
+          <div class="node-name">Python</div>
+          <div class="node-desc">待解锁</div>
+        </div>
+        <div class="skill-node locked" onclick="openSkillModal('A/B测试', 'locked')">
+          <div class="node-icon locked-bg">&#9879;</div>
+          <div class="node-name">A/B测试</div>
+          <div class="node-desc">待解锁</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Tab Bar -->
+<div class="tab-bar">
+  <div class="tab-item" onclick="window.location.href='home-junior.html'">
+    <div class="tab-icon">&#127968;</div>
+    <div class="tab-label">首页</div>
+  </div>
+  <div class="tab-item active">
+    <div class="tab-icon">&#127919;</div>
+    <div class="tab-label">技能树</div>
+  </div>
+  <div class="tab-item" onclick="window.location.href='task-management.html'">
+    <div class="tab-icon">&#128203;</div>
+    <div class="tab-label">任务</div>
+  </div>
+  <div class="tab-item" onclick="window.location.href='profile.html'">
+    <div class="tab-icon">&#128100;</div>
+    <div class="tab-label">我的</div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="skillModal" onclick="closeModal(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">技能详情</div>
+      <button class="modal-close" onclick="closeModal()">&#10005;</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <!-- Dynamic content -->
+    </div>
+    <div class="modal-action" id="modalAction">
+      <!-- Dynamic buttons -->
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const skillData = {
+  '需求分析': {
+    status: 'completed',
+    desc: '掌握需求收集、需求分析、需求优先级排序等核心方法。',
+    resources: ['《用户体验要素》', '人人都是产品经理社区'],
+    time: '预计已投入 2周',
+    next: '继续巩固，应用于实战项目'
+  },
+  '原型设计': {
+    status: 'completed',
+    desc: '熟练使用Axure和Figma进行高保真原型设计。',
+    resources: ['Axure官方教程', 'Figma社区案例'],
+    time: '预计已投入 3周',
+    next: '尝试设计完整的产品流程'
+  },
+  '数据分析': {
+    status: 'in-progress',
+    desc: '正在学习Excel高级功能和基础数据可视化。SQL待补充。',
+    resources: ['Coursera数据分析课程', '《深入浅出数据分析》'],
+    time: '预计还需 2周',
+    next: '完成SQL基础学习'
+  },
+  '项目管理': {
+    status: 'locked',
+    desc: '掌握敏捷开发流程、需求管理、进度跟踪等能力。',
+    resources: ['《精益创业》', 'Scrum指南'],
+    time: '预计需要 2周',
+    next: '先完成数据分析学习'
+  },
+  'SQL': {
+    status: 'locked',
+    desc: '掌握SQL查询、数据提取、基础数据分析能力。',
+    resources: ['SQLBolt在线教程', 'LeetCode数据库题'],
+    time: '预计需要 1周',
+    next: '解锁条件：完成数据分析'
+  }
+};
+
+function openSkillModal(name, status) {
+  const data = skillData[name] || { desc: '技能描述', resources: [], time: '', next: '' };
+  document.getElementById('modalTitle').textContent = name;
+  document.getElementById('modalBody').innerHTML = `
+    <p>${data.desc}</p>
+    <h4>&#128218; 推荐学习资源</h4>
+    <ul>${data.resources.map(r => `<li>${r}</li>`).join('')}</ul>
+    <h4>&#9200; 学习时间</h4>
+    <p>${data.time}</p>
+    <h4>&#127939; 下一步</h4>
+    <p>${data.next}</p>
+  `;
+
+  let actionHtml = '';
+  if (status === 'completed') {
+    actionHtml = `<button class="modal-btn modal-btn-secondary" onclick="closeModal()">已完成</button>`;
+  } else if (status === 'in-progress') {
+    actionHtml = `
+      <button class="modal-btn modal-btn-secondary" onclick="closeModal()">继续学习</button>
+      <button class="modal-btn modal-btn-primary" onclick="markComplete('${name}')">标记完成</button>
+    `;
+  } else {
+    actionHtml = `<button class="modal-btn modal-btn-secondary" onclick="closeModal()">先完成前置技能</button>`;
+  }
+  document.getElementById('modalAction').innerHTML = actionHtml;
+
+  document.getElementById('skillModal').classList.add('active');
+}
+
+function closeModal(e) {
+  if (!e || e.target.id === 'skillModal') {
+    document.getElementById('skillModal').classList.remove('active');
+  }
+}
+
+function markComplete(name) {
+  showToast(`「${name}」已标记为完成！`);
+  closeModal();
+  updateProgress();
+}
+
+let currentProgress = 50;
+function updateProgress() {
+  currentProgress = Math.min(currentProgress + 10, 100);
+  const ringFill = document.getElementById('ringFill');
+  const ringPercent = document.getElementById('ringPercent');
+  const circumference = 251.2;
+  const offset = circumference - (currentProgress / 100) * circumference;
+  ringFill.style.strokeDashoffset = offset;
+  ringPercent.textContent = currentProgress + '%';
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+</script>
+
+</body>
+</html>

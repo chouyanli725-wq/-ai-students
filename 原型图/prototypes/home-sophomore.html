@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大学生AI求职助手 - 首页（探索期）</title>
+<style>
+/* ===== Reset & Base ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #F5F5F7;
+  color: #1C1C1E;
+  line-height: 1.6;
+  padding-bottom: 80px;
+}
+
+/* ===== Layout ===== */
+.container { max-width: 768px; margin: 0 auto; padding: 0 16px; }
+
+/* ===== Header ===== */
+.header {
+  background: #fff;
+  padding: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #F2F2F7;
+}
+.header-content {
+  max-width: 768px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.welcome-text { font-size: 18px; font-weight: 600; }
+.stage-tag {
+  background: #FFF4E5;
+  color: #FF9500;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ===== Cards ===== */
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  transition: all 0.2s ease;
+}
+.card-hover:hover {
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  transform: translateY(-1px);
+}
+
+/* ===== Hero Card ===== */
+.hero-card {
+  background: linear-gradient(135deg, #4F6EF7 0%, #3B54D6 100%);
+  color: #fff;
+  text-align: center;
+  padding: 32px 24px;
+}
+.hero-card .hero-icon {
+  width: 64px; height: 64px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 16px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+.hero-card h2 { font-size: 22px; margin-bottom: 8px; }
+.hero-card p { font-size: 14px; opacity: 0.9; margin-bottom: 20px; }
+.btn-primary {
+  background: #fff;
+  color: #4F6EF7;
+  border: none;
+  padding: 12px 32px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-primary:hover { transform: scale(1.02); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+.btn-primary:active { transform: scale(0.98); }
+
+/* ===== Section Title ===== */
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 24px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.section-subtitle {
+  font-size: 13px;
+  color: #8E8E93;
+  margin-bottom: 12px;
+}
+
+/* ===== Horizontal Scroll ===== */
+.scroll-container {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+.scroll-container::-webkit-scrollbar { display: none; }
+
+/* ===== Explore Card ===== */
+.explore-card {
+  min-width: 160px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
+}
+.explore-card:hover { border-color: #4F6EF7; transform: scale(0.98); }
+.explore-card .job-icon {
+  width: 40px; height: 40px;
+  background: #EEF1FE;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+.explore-card .job-name { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.explore-card .job-progress { font-size: 12px; color: #8E8E93; margin-bottom: 8px; }
+.progress-bar {
+  height: 6px;
+  background: #F2F2F7;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: #FF9500;
+  border-radius: 3px;
+  transition: width 0.5s ease-out;
+}
+
+/* ===== Practice Card ===== */
+.practice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  background: #fff;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.practice-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.practice-card .practice-icon {
+  width: 48px; height: 48px;
+  background: #EEF1FE;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 20px;
+}
+.practice-card .practice-content { flex: 1; }
+.practice-card .practice-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.practice-card .practice-desc { font-size: 13px; color: #8E8E93; margin-bottom: 8px; }
+.tag-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.tag-orange { background: #FFF4E5; color: #FF9500; }
+.tag-blue { background: #EEF1FE; color: #4F6EF7; }
+.tag-green { background: #E8F9EE; color: #34C759; }
+
+/* ===== Empty State ===== */
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: #8E8E93;
+}
+.empty-state .empty-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+.empty-state p { font-size: 14px; }
+
+/* ===== Bottom Tab Bar ===== */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #F2F2F7;
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 16px;
+  cursor: pointer;
+  color: #8E8E93;
+  transition: color 0.2s ease;
+}
+.tab-item.active { color: #4F6EF7; }
+.tab-item .tab-icon { font-size: 22px; }
+.tab-item .tab-label { font-size: 11px; }
+
+/* ===== Animations ===== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in {
+  animation: fadeInUp 0.5s ease forwards;
+}
+.delay-1 { animation-delay: 0.1s; opacity: 0; }
+.delay-2 { animation-delay: 0.2s; opacity: 0; }
+.delay-3 { animation-delay: 0.3s; opacity: 0; }
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 200;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-content">
+    <div class="welcome-text">Hi 同学，今天想探索什么？</div>
+    <div class="stage-tag">探索期</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Hero Card: Assessment -->
+  <div class="hero-card card animate-in" style="margin-top: 16px; cursor: pointer;" onclick="goToAssessment()">
+    <div class="hero-icon">&#127775;</div>
+    <h2>3分钟，找到适合你的方向</h2>
+    <p>基于兴趣+能力+价值观，AI推荐3-5个探索方向</p>
+    <button class="btn-primary" onclick="event.stopPropagation(); goToAssessment()">开始测评</button>
+  </div>
+
+  <!-- Explore Progress -->
+  <div class="section-title animate-in delay-1">
+    <span>探索进度</span>
+    <span style="font-size: 13px; color: #8E8E93; font-weight: 400;">查看全部</span>
+  </div>
+
+  <div class="scroll-container animate-in delay-1">
+    <div class="explore-card" onclick="goToJobSim('产品经理')">
+      <div class="job-icon">&#128187;</div>
+      <div class="job-name">产品经理</div>
+      <div class="job-progress">2/5 个维度已了解</div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: 40%;"></div>
+      </div>
+    </div>
+    <div class="explore-card" onclick="goToJobSim('运营')">
+      <div class="job-icon" style="background: #FFF4E5;">&#128226;</div>
+      <div class="job-name">运营</div>
+      <div class="job-progress">未开始</div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: 0%; background: #C7C7CC;"></div>
+      </div>
+    </div>
+    <div class="explore-card" onclick="goToJobSim('市场')">
+      <div class="job-icon" style="background: #E8F9EE;">&#128200;</div>
+      <div class="job-name">市场</div>
+      <div class="job-progress">未开始</div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: 0%; background: #C7C7CC;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Light Practice -->
+  <div class="section-title animate-in delay-2">轻实践推荐</div>
+  <div class="section-subtitle animate-in delay-2">2-3天可完成，低成本试错</div>
+
+  <div class="animate-in delay-2">
+    <div class="practice-card" onclick="showToast('已添加到任务')">
+      <div class="practice-icon">&#128221;</div>
+      <div class="practice-content">
+        <div class="practice-title">做一份竞品分析报告</div>
+        <div class="practice-desc">了解产品经理日常工作，练习分析能力</div>
+        <div class="tag-group">
+          <span class="tag tag-orange">2天</span>
+          <span class="tag tag-blue">零门槛</span>
+        </div>
+      </div>
+    </div>
+    <div class="practice-card" onclick="showToast('已添加到任务')">
+      <div class="practice-icon" style="background: #E8F9EE;">&#128483;</div>
+      <div class="practice-content">
+        <div class="practice-title">采访一位从业者</div>
+        <div class="practice-desc">通过对话了解岗位真实情况</div>
+        <div class="tag-group">
+          <span class="tag tag-orange">1天</span>
+          <span class="tag tag-green">锻炼沟通</span>
+        </div>
+      </div>
+    </div>
+    <div class="practice-card" onclick="showToast('已添加到任务')">
+      <div class="practice-icon" style="background: #FFF4E5;">&#127912;</div>
+      <div class="practice-content">
+        <div class="practice-title">画一个简单的原型</div>
+        <div class="practice-desc">体验产品设计过程，培养产品思维</div>
+        <div class="tag-group">
+          <span class="tag tag-orange">3天</span>
+          <span class="tag tag-blue">产品入门</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shadow Plan -->
+  <div class="section-title animate-in delay-3">学长学姐案例</div>
+  <div class="animate-in delay-3">
+    <div class="practice-card" onclick="showToast('查看详情')">
+      <div class="practice-icon" style="background: #FFF4E5;">&#127891;</div>
+      <div class="practice-content">
+        <div class="practice-title">李学长 · 产品经理 @字节跳动</div>
+        <div class="practice-desc">"从0基础到拿到offer，我花了6个月..."</div>
+        <div class="tag-group">
+          <span class="tag tag-green">同校</span>
+          <span class="tag tag-blue">可咨询</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Bottom Tab Bar -->
+<div class="tab-bar">
+  <div class="tab-item active">
+    <div class="tab-icon">&#127968;</div>
+    <div class="tab-label">首页</div>
+  </div>
+  <div class="tab-item" onclick="window.location.href='jd-translator.html'">
+    <div class="tab-icon">&#128269;</div>
+    <div class="tab-label">探索</div>
+  </div>
+  <div class="tab-item" onclick="window.location.href='task-management.html'">
+    <div class="tab-icon">&#128203;</div>
+    <div class="tab-label">任务</div>
+  </div>
+  <div class="tab-item" onclick="window.location.href='profile.html'">
+    <div class="tab-icon">&#128100;</div>
+    <div class="tab-label">我的</div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function goToAssessment() {
+  showToast('进入职业画像测评...');
+  setTimeout(() => {
+    window.location.href = 'assessment.html';
+  }, 500);
+}
+
+function goToJobSim(jobName) {
+  showToast('进入岗位体验：' + jobName);
+}
+
+// Tab switch
+document.querySelectorAll('.tab-item').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>

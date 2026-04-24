@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人中心</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #F5F5F7;
+  color: #1C1C1E;
+  line-height: 1.6;
+  padding-bottom: 80px;
+}
+.container { max-width: 768px; margin: 0 auto; padding: 0 16px; }
+
+/* Profile Header */
+.profile-header {
+  background: linear-gradient(135deg, #4F6EF7 0%, #3B54D6 100%);
+  color: #fff;
+  padding: 32px 24px;
+  border-radius: 0 0 24px 24px;
+  margin-bottom: 16px;
+}
+.profile-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.profile-avatar {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  border: 3px solid rgba(255,255,255,0.3);
+}
+.profile-info { flex: 1; }
+.profile-name { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.profile-meta { font-size: 14px; opacity: 0.9; }
+.profile-edit {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.profile-edit:hover { background: rgba(255,255,255,0.2); }
+
+/* Stage Badge */
+.stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.15);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 16px;
+}
+
+/* Stats Row */
+.stats-row {
+  display: flex;
+  gap: 12px;
+  margin: -20px 16px 16px;
+}
+.stat-card {
+  flex: 1;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #4F6EF7;
+  margin-bottom: 4px;
+}
+.stat-label { font-size: 12px; color: #8E8E93; }
+
+/* Menu Section */
+.menu-section { margin-bottom: 16px; }
+.menu-title {
+  font-size: 13px;
+  color: #8E8E93;
+  font-weight: 500;
+  margin: 20px 16px 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.menu-card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  border-bottom: 1px solid #F2F2F7;
+}
+.menu-item:last-child { border-bottom: none; }
+.menu-item:hover { background: #FAFAFA; }
+.menu-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.menu-icon.blue { background: #EEF1FE; }
+.menu-icon.green { background: #E8F9EE; }
+.menu-icon.orange { background: #FFF4E5; }
+.menu-icon.red { background: #FFEBEA; }
+.menu-icon.purple { background: #F3E8FF; }
+.menu-text { flex: 1; }
+.menu-name { font-size: 15px; font-weight: 500; }
+.menu-desc { font-size: 12px; color: #8E8E93; margin-top: 2px; }
+.menu-arrow { font-size: 14px; color: #C7C7CC; }
+
+/* Tab Bar */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #F2F2F7;
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 16px;
+  cursor: pointer;
+  color: #8E8E93;
+  transition: color 0.2s ease;
+}
+.tab-item.active { color: #4F6EF7; }
+.tab-item .tab-icon { font-size: 22px; }
+.tab-item .tab-label { font-size: 11px; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 200;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Profile Header -->
+<div class="profile-header">
+  <div class="profile-user">
+    <div class="profile-avatar">&#128100;</div>
+    <div class="profile-info">
+      <div class="profile-name">求职小助手</div>
+      <div class="profile-meta">XX大学 · 计算机科学与技术 · 大三</div>
+    </div>
+    <button class="profile-edit" onclick="showToast('编辑资料')">编辑</button>
+  </div>
+  <div class="stage-badge">&#127919; 当前阶段：建设期 · 目标：产品经理</div>
+</div>
+
+<div class="container">
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value">5</div>
+      <div class="stat-label">已掌握技能</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">12</div>
+      <div class="stat-label">总任务数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">3</div>
+      <div class="stat-label">探索岗位</div>
+    </div>
+  </div>
+
+  <!-- Main Menu -->
+  <div class="menu-section">
+    <div class="menu-title">求职工具</div>
+    <div class="menu-card">
+      <div class="menu-item" onclick="window.location.href='jd-translator.html'">
+        <div class="menu-icon blue">&#128203;</div>
+        <div class="menu-text">
+          <div class="menu-name">JD翻译官</div>
+          <div class="menu-desc">解析岗位JD，生成个性化分析</div>
+        </div>
+        <div class="menu-arrow">&#8250;</div>
+      </div>
+      <div class="menu-item" onclick="window.location.href='skill-tree.html'">
+        <div class="menu-icon green">&#127919;</div>
+        <div class="menu-text">
+          <div class="menu-name">技能树</div>
+          <div class="menu-desc">查看能力建设和进度</div>
+        </div>
+        <div class="menu-arrow">&#8250;</div>
+      </div>
+      <div class="menu-item" onclick="window.location.href='resume-builder.html'">
+        <div class="menu-icon purple">&#128196;</div>
+        <div class="menu-text">
+          <div class="menu-name">简历生成</div>
+          <div class="menu-desc">AI辅助生成简历初稿</div>
+        </div>
+        <div class="menu-arrow">&#8250;</div>
+      </div>
+      <div class="menu-item" onclick="window.location.href='mock-interview.html'">
+        <div class="menu-icon orange">&#127908;</div>
+        <div class="menu-text">
+          <div class="menu-name">模拟面试</div>
+          <div class="menu-desc">AI模拟真实面试场景</div>
+        </div>
+        <div class="menu-arrow">&#8250;</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="menu-section">
+    <div class="menu-title">设置</div>
+    <div class="menu-card">
+      <div class="menu-item" onclick="showToast('切换阶段')">
+        <div class="menu-icon blue">&#127891;</div>
+        <div class="menu-text">
+          <div class="menu-name">切换阶段</div>
+          <div class="menu-desc">大二/大三/大四自由切换</div>
+        </div>
+        <div class="menu-arrow">&#8250;</div>
+      </div>
+      <div class="menu-item" onclick="showToast('消息通知设置')">
+        <div class="menu-icon green">&#128276;</div>
+        <div class="menu-text">
+          <div class="menu-name">消息通知</div>
+          <div class="menu-desc">任务提醒、面试提醒</div>
+        </div>
+        <div class="menu-arrow">&#8250;</div>
+      </div>
+      <div class="menu-item" onclick="showToast('关于我们')">
+        <div class="menu-icon orange">&#128161;</div>
+        <div class="menu-text">
+          <div class="menu-name">关于</div>
+          <div class="menu-desc">版本 1.0 · 使用帮助</div>
+        </div>
+        <div class="menu-arrow">&#8250;</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logout -->
+  <div class="menu-section">
+    <div class="menu-card">
+      <div class="menu-item" onclick="window.location.href='index.html'">
+        <div class="menu-icon red">&#128682;</div>
+        <div class="menu-text">
+          <div class="menu-name" style="color: #FF3B30;">退出登录</div>
+        </div>
+        <div class="menu-arrow">&#8250;</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Tab Bar -->
+<div class="tab-bar">
+  <div class="tab-item" onclick="window.location.href='home-junior.html'">
+    <div class="tab-icon">&#127968;</div>
+    <div class="tab-label">首页</div>
+  </div>
+  <div class="tab-item" onclick="window.location.href='skill-tree.html'">
+    <div class="tab-icon">&#127919;</div>
+    <div class="tab-label">技能树</div>
+  </div>
+  <div class="tab-item" onclick="window.location.href='task-management.html'">
+    <div class="tab-icon">&#128203;</div>
+    <div class="tab-label">任务</div>
+  </div>
+  <div class="tab-item active">
+    <div class="tab-icon">&#128100;</div>
+    <div class="tab-label">我的</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+</script>
+
+</body>
+</html>

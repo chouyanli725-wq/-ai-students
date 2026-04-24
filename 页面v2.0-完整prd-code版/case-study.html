@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>真实案例 - 敢步</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* Filter Chips */
+    .filter-bar {
+      display: flex;
+      gap: var(--space-sm);
+      padding: var(--space-md) 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      font-size: var(--font-sm);
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .filter-chip:active { transform: scale(0.96); }
+    .filter-chip--active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Case Card */
+    .case-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+      margin-bottom: var(--space-md);
+      cursor: pointer;
+      transition: all var(--transition-normal);
+    }
+    .case-card:active {
+      transform: scale(0.98);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .case-card__header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .case-card__avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--font-lg);
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .case-card__info { flex: 1; min-width: 0; }
+
+    .case-card__name {
+      font-size: var(--font-md);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .case-card__tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .case-card__result {
+      font-size: var(--font-sm);
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      flex-shrink: 0;
+    }
+    .case-card__result--success {
+      background: var(--success-light);
+      color: var(--success);
+    }
+    .case-card__result--progress {
+      background: var(--info-light);
+      color: var(--info);
+    }
+
+    .case-card__summary {
+      font-size: var(--font-md);
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: var(--space-md);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .case-card__footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .case-card__read-time {
+      font-size: var(--font-sm);
+      color: var(--text-light);
+    }
+
+    .case-card__match {
+      font-size: var(--font-xs);
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      animation: pulse 2s infinite;
+    }
+
+    /* Detail Modal Styles */
+    .case-detail {
+      padding: 0;
+    }
+
+    .case-detail__hero {
+      padding: var(--space-lg);
+      background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .case-detail__hero-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .case-detail__hero-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--font-xl);
+      font-weight: 700;
+      color: white;
+    }
+
+    .case-detail__hero-name {
+      font-size: var(--font-xl);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .case-detail__hero-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .case-detail__hero-result {
+      font-size: var(--font-md);
+      font-weight: 600;
+      margin-top: var(--space-sm);
+    }
+
+    .case-detail__section {
+      margin-bottom: var(--space-lg);
+    }
+
+    .case-detail__section-title {
+      font-size: var(--font-lg);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .case-detail__story {
+      font-size: var(--font-md);
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    .case-detail__story p {
+      margin-bottom: var(--space-md);
+    }
+
+    /* Warning Card */
+    .warning-card {
+      background: var(--secondary-light);
+      border: 1.5px solid var(--secondary);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .warning-card__title {
+      font-size: var(--font-md);
+      font-weight: 600;
+      color: var(--secondary-dark);
+      margin-bottom: var(--space-sm);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .warning-card__content {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Summary Card */
+    .summary-card {
+      background: var(--accent-light);
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .summary-card__title {
+      font-size: var(--font-md);
+      font-weight: 600;
+      color: var(--accent-dark);
+      margin-bottom: var(--space-sm);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .summary-card__list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .summary-card__list li {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      line-height: 1.6;
+      padding: 4px 0;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .summary-card__list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 12px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Action Steps */
+    .action-steps {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .action-step {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: 12px 16px;
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      font-size: var(--font-sm);
+      color: var(--text);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .action-step:active {
+      background: var(--primary-light);
+      transform: scale(0.98);
+    }
+
+    .action-step__num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      font-size: var(--font-xs);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Reaction Buttons */
+    .reaction-bar {
+      display: flex;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--border);
+    }
+
+    .reaction-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .reaction-btn:active {
+      transform: scale(0.95);
+    }
+
+    .reaction-btn--active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .reaction-btn__count {
+      font-size: var(--font-xs);
+      color: var(--text-light);
+    }
+
+    /* Empty State */
+    .filter-empty {
+      text-align: center;
+      padding: var(--space-2xl) var(--space-lg);
+      color: var(--text-light);
+      font-size: var(--font-md);
+    }
+
+    .filter-empty__icon {
+      font-size: 48px;
+      margin-bottom: var(--space-md);
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <a href="index.html" class="header__back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </a>
+      <div class="header__title">真实案例</div>
+      <div class="header__action"></div>
+    </header>
+
+    <!-- Page Content -->
+    <div class="page">
+      <!-- Filter Chips -->
+      <div class="filter-bar no-scrollbar" id="filterBar">
+        <div class="filter-chip filter-chip--active" data-filter="all">全部</div>
+        <div class="filter-chip" data-filter="跨专业">跨专业</div>
+        <div class="filter-chip" data-filter="二本逆袭">二本逆袭</div>
+        <div class="filter-chip" data-filter="秋招上岸">秋招上岸</div>
+        <div class="filter-chip" data-filter="转行成功">转行成功</div>
+      </div>
+
+      <!-- Case List -->
+      <div id="caseList"></div>
+
+      <!-- Empty State -->
+      <div class="filter-empty" id="filterEmpty" style="display:none;">
+        <div class="filter-empty__icon">🔍</div>
+        <div>暂无匹配的案例</div>
+        <div style="font-size:var(--font-sm);margin-top:var(--space-sm);">试试其他筛选条件</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+  (function() {
+    'use strict';
+
+    /* ==================== Case Data ==================== */
+    const cases = [
+      {
+        id: 1,
+        name: '小林',
+        initials: '林',
+        avatarColor: 'linear-gradient(135deg, #FF6B6B, #FF8E8E)',
+        schoolTag: '二本',
+        majorTag: '汉语言文学',
+        result: 'success',
+        resultText: '拿到美团offer',
+        readTime: '5分钟',
+        match: true,
+        filters: ['二本逆袭', '跨专业', '秋招上岸'],
+        summary: '大三上学期和你一样迷茫，尝试了3个方向后最终锁定内容运营，从零开始积累作品集，用3个月时间逆袭拿到美团offer。',
+        story: {
+          timeline: [
+            { time: '大三上 · 9月', title: '迷茫期', desc: '和很多同学一样，不知道毕业后能做什么。汉语言文学专业，除了当老师好像没有别的选择。每天刷招聘网站，越刷越焦虑。' },
+            { time: '大三上 · 11月', title: '第一次尝试', desc: '看到"新媒体运营"岗位要求不高，投了几份简历全部石沉大海。后来反思发现，自己没有任何相关经历。' },
+            { time: '大三下 · 3月', title: '开始积累', desc: '决定从零开始。注册了小红书和公众号，每周写2-3篇内容。同时报名了线上运营课程，系统学习数据分析。' },
+            { time: '大三下 · 6月', title: '第一份实习', desc: '凭借自己的自媒体账号数据，拿到了一家创业公司的运营实习。虽然公司小，但学到了很多实操经验。' },
+            { time: '大四上 · 9月', title: '秋招冲刺', desc: '带着实习经历和作品集参加秋招。面试前用敢步做了模拟面试练习，准备了5个STAR故事。' },
+            { time: '大四上 · 11月', title: '拿到offer', desc: '经过3轮面试，成功拿到美团内容运营的offer！回头看，最重要的就是"先开始做"，不要等准备好了再行动。' }
+          ],
+          warning: '最大的弯路是前期花了太多时间纠结"选什么方向"，而不是先去尝试。建议：先选一个方向做1个月，不行再换，比原地纠结高效得多。',
+          summary: [
+            '方向不是选出来的，是试出来的',
+            '自媒体账号是最好的作品集',
+            '实习经历比学历更重要',
+            '面试前一定要模拟练习'
+          ],
+          actions: [
+            '开始运营一个自媒体账号',
+            '整理自己的经历做成作品集',
+            '报名一个线上运营课程',
+            '用敢步做一次模拟面试'
+          ]
+        }
+      },
+      {
+        id: 2,
+        name: '张浩然',
+        initials: '浩',
+        avatarColor: 'linear-gradient(135deg, #4ECDC4, #44B09E)',
+        schoolTag: '985',
+        majorTag: '计算机',
+        result: 'success',
+        resultText: '拿到字节跳动offer',
+        readTime: '6分钟',
+        match: false,
+        filters: ['秋招上岸'],
+        summary: '虽然985计算机科班出身，但算法基础薄弱，秋招初期连笔试都过不了。通过系统刷题和项目实战，最终拿到字节后端开发offer。',
+        story: {
+          timeline: [
+            { time: '大三下 · 3月', title: '第一次打击', desc: '投了字节和腾讯的暑期实习，笔试都没过。才发现大学前两年光顾着上课，算法和数据结构基础太差。' },
+            { time: '大三下 · 4月', title: '开始刷题', desc: '制定了严格的刷题计划：每天至少2道LeetCode，从Easy开始，逐步过渡到Medium。坚持了3个月，刷了200+道题。' },
+            { time: '大三下 · 7月', title: '项目实战', desc: '参加了一个开源项目，负责后端API开发。这段经历让简历从"只有课程项目"变成了"有真实项目经验"。' },
+            { time: '大四上 · 8月', title: '提前批面试', desc: '参加字节提前批，一面手撕算法题顺利通过，二面项目深挖也扛住了。三面HR面聊得不错。' },
+            { time: '大四上 · 9月', title: '收到offer', desc: '正式收到字节跳动后端开发的offer！回想起来，关键转折点就是"被笔试打击后没有放弃，而是制定了系统计划"。' }
+          ],
+          warning: '最大的弯路是前期只看视频不自己动手写代码。看懂了不等于会写，一定要自己独立完成每道题，哪怕一开始要花很久。',
+          summary: [
+            '算法能力是可以通过训练提升的',
+            '每天坚持比偶尔突击更有效',
+            '真实项目经验比课程项目含金量高很多',
+            '面试前至少模拟3-5次技术面试'
+          ],
+          actions: [
+            '制定每日刷题计划',
+            '找一个开源项目参与贡献',
+            '整理技术面试八股文',
+            '和同学组队模拟技术面试'
+          ]
+        }
+      },
+      {
+        id: 3,
+        name: '陈思雨',
+        initials: '思',
+        avatarColor: 'linear-gradient(135deg, #A29BFE, #6C5CE7)',
+        schoolTag: '211',
+        majorTag: '新闻传播研究生',
+        result: 'success',
+        resultText: '拿到腾讯产品经理offer',
+        readTime: '7分钟',
+        match: false,
+        filters: ['跨专业', '秋招上岸'],
+        summary: '新闻传播研究生跨界做产品经理，从"文科生做不了产品"的自我怀疑，到系统学习产品思维，最终拿下腾讯PM offer。',
+        story: {
+          timeline: [
+            { time: '研一 · 9月', title: '自我怀疑', desc: '看到产品经理岗位要求"理工科优先"，一度觉得自己没有机会。但内心真的很喜欢研究产品，决定试一试。' },
+            { time: '研一 · 11月', title: '开始学习', desc: '报名了产品经理线上课程，学习了需求分析、原型设计、数据分析等核心技能。同时开始写产品分析文章发在知乎上。' },
+            { time: '研二 · 3月', title: '第一份实习', desc: '通过知乎文章被一家B轮公司注意到，拿到了产品实习机会。实习期间主导了一个功能从0到1的全过程。' },
+            { time: '研二 · 9月', title: '秋招准备', desc: '提前2个月开始准备秋招。整理了10个产品分析案例，准备了8个STAR故事，每天练习白板画原型。' },
+            { time: '研二 · 11月', title: '拿到offer', desc: '腾讯产品经理offer到手！面试官说最打动他的是"对用户需求的深度洞察力"——这正是文科生的优势。' }
+          ],
+          warning: '最大的弯路是前期过于追求"产品工具"的学习（Axure、Sketch等），而忽略了产品思维的培养。工具只是手段，思维方式才是核心竞争力。',
+          summary: [
+            '文科生的同理心和洞察力是做产品的优势',
+            '产品思维比工具技能更重要',
+            '写产品分析文章是最好的学习方式',
+            '实习经历是跨行转产品的关键跳板'
+          ],
+          actions: [
+            '开始写产品分析文章',
+            '学习一个原型工具（推荐Figma）',
+            '找一份产品实习',
+            '每天分析一个APP的功能设计'
+          ]
+        }
+      },
+      {
+        id: 4,
+        name: '王小明',
+        initials: '明',
+        avatarColor: 'linear-gradient(135deg, #FDCB6E, #E17055)',
+        schoolTag: '普通本科',
+        majorTag: '市场营销',
+        result: 'progress',
+        resultText: '进行中',
+        readTime: '4分钟',
+        match: true,
+        filters: ['转行成功'],
+        summary: '市场营销专业不想做销售，大三开始尝试做自媒体。目前全网粉丝5万+，正在探索变现模式，目标是成为全职自媒体博主。',
+        story: {
+          timeline: [
+            { time: '大二下 · 6月', title: '萌生想法', desc: '刷短视频时发现很多博主分享大学生活，觉得自己也可以试试。于是注册了抖音和B站账号。' },
+            { time: '大三上 · 9月', title: '坚持创作', desc: '开始每周更新2-3条视频。前3个月几乎没人看，一度想放弃。但第4个月有一条视频突然爆了，涨了1万粉。' },
+            { time: '大三下 · 3月', title: '找到定位', desc: '经过不断尝试，找到了自己的内容定位：大学生求职经验分享。因为真实、接地气，粉丝增长很快。' },
+            { time: '大三下 · 6月', title: '开始变现', desc: '粉丝突破5万后，开始接到品牌合作。虽然收入还不高，但看到了全职做自媒体的可能性。' },
+            { time: '当前', title: '持续探索', desc: '正在学习视频剪辑和运营知识，同时准备毕业论文。目标是毕业后全职做自媒体，同时开设求职辅导课程。' }
+          ],
+          warning: '最大的弯路是前期什么都想做，美食、旅行、学习vlog都拍过，导致账号定位不清晰，粉丝增长很慢。建议：先聚焦一个垂直领域，做出成绩后再扩展。',
+          summary: [
+            '自媒体最重要的是坚持和定位',
+            '不要等到完美再发布，先完成再完美',
+            '垂直领域比泛领域更容易涨粉',
+            '变现需要耐心，先积累再考虑赚钱'
+          ],
+          actions: [
+            '确定自己的内容定位',
+            '制定每周更新计划',
+            '学习基本的视频剪辑技能',
+            '研究同领域头部博主的运营策略'
+          ]
+        }
+      },
+      {
+        id: 5,
+        name: '李婷',
+        initials: '婷',
+        avatarColor: 'linear-gradient(135deg, #74B9FF, #0984E3)',
+        schoolTag: '二本',
+        majorTag: '英语',
+        result: 'success',
+        resultText: '跨行数据分析师',
+        readTime: '6分钟',
+        match: true,
+        filters: ['跨专业', '二本逆袭', '转行成功'],
+        summary: '英语专业毕业后不想当翻译和老师，自学Python和SQL转行数据分析。从零基础到拿到数据分析offer，用了8个月时间。',
+        story: {
+          timeline: [
+            { time: '大四上 · 9月', title: '职业迷茫', desc: '英语专业大四，身边同学都在考教资和专八，但自己真的不想当老师。偶然看到数据分析岗位，觉得很有意思。' },
+            { time: '大四下 · 1月', title: '开始自学', desc: '从Python基础开始学起，每天花4-6小时。同时学习SQL和Excel高级功能。用Kaggle上的数据集做练习项目。' },
+            { time: '毕业后 · 4月', title: '第一个项目', desc: '做了一个电商用户行为分析项目，用Python做了数据清洗、可视化和简单的预测模型。虽然很基础，但这是第一个完整项目。' },
+            { time: '毕业后 · 7月', title: '投递简历', desc: '投了50+份简历，只有5个面试机会。但每次面试后都会复盘总结，不断优化自己的项目展示和面试话术。' },
+            { time: '毕业后 · 9月', title: '拿到offer', desc: '终于拿到一家互联网公司的数据分析offer！虽然不是大厂，但是一个很好的起点。薪资比英语相关岗位高了40%。' }
+          ],
+          warning: '最大的弯路是前期只看教程不做项目。看了3个月视频教程，结果面试时被问"你做过什么项目"完全答不上来。建议：学完基础后立刻开始做项目。',
+          summary: [
+            '跨行转码需要至少6个月的准备时间',
+            '项目经验比证书更有说服力',
+            '面试时要能讲清楚每个技术选型的原因',
+            '不要怕被拒绝，每次面试都是学习机会'
+          ],
+          actions: [
+            '开始学习Python和SQL基础',
+            '在Kaggle上找一个感兴趣的数据集',
+            '做一个完整的数据分析项目',
+            '用敢步准备数据分析岗位的面试'
+          ]
+        }
+      }
+    ];
+
+    /* ==================== Render Functions ==================== */
+    const caseList = document.getElementById('caseList');
+    const filterEmpty = document.getElementById('filterEmpty');
+    let currentFilter = 'all';
+
+    function renderCaseCard(c, index) {
+      const card = document.createElement('div');
+      card.className = 'case-card scroll-animate';
+      card.style.animationDelay = (index * 0.1) + 's';
+      card.dataset.id = c.id;
+      card.innerHTML = `
+        <div class="case-card__header">
+          <div class="case-card__avatar" style="background:${c.avatarColor}">${c.initials}</div>
+          <div class="case-card__info">
+            <div class="case-card__name">${c.name}</div>
+            <div class="case-card__tags">
+              <span class="tag tag--outline">${c.schoolTag}</span>
+              <span class="tag tag--outline">${c.majorTag}</span>
+            </div>
+          </div>
+          <span class="case-card__result ${c.result === 'success' ? 'case-card__result--success' : 'case-card__result--progress'}">
+            ${c.result === 'success' ? '✅ ' : '🔄 '}${c.resultText}
+          </span>
+        </div>
+        <div class="case-card__summary">${c.summary}</div>
+        <div class="case-card__footer">
+          <span class="case-card__read-time">📖 ${c.readTime}</span>
+          ${c.match ? '<span class="case-card__match">和你相似</span>' : ''}
+        </div>
+      `;
+      card.addEventListener('click', () => openCaseDetail(c));
+      return card;
+    }
+
+    function renderCases(filter) {
+      caseList.innerHTML = '';
+      const filtered = filter === 'all'
+        ? cases
+        : cases.filter(c => c.filters.includes(filter));
+
+      if (filtered.length === 0) {
+        filterEmpty.style.display = 'block';
+        return;
+      }
+
+      filterEmpty.style.display = 'none';
+      filtered.forEach((c, i) => {
+        caseList.appendChild(renderCaseCard(c, i));
+      });
+
+      // Trigger scroll animations
+      Ganbu.observeAnimations();
+    }
+
+    /* ==================== Filter Logic ==================== */
+    const filterBar = document.getElementById('filterBar');
+    filterBar.addEventListener('click', (e) => {
+      const chip = e.target.closest('.filter-chip');
+      if (!chip) return;
+
+      filterBar.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('filter-chip--active'));
+      chip.classList.add('filter-chip--active');
+      currentFilter = chip.dataset.filter;
+      renderCases(currentFilter);
+    });
+
+    /* ==================== Case Detail Modal ==================== */
+    function openCaseDetail(c) {
+      const timelineHTML = c.story.timeline.map((item, i) => `
+        <div class="timeline__item">
+          <div class="timeline__dot ${i === c.story.timeline.length - 1 ? 'timeline__dot--active' : 'timeline__dot--done'}"></div>
+          <div class="timeline__content">
+            <div class="timeline__title">${item.title}</div>
+            <div class="timeline__desc">${item.desc}</div>
+            <div class="timeline__time">${item.time}</div>
+          </div>
+        </div>
+      `).join('');
+
+      const summaryHTML = c.story.summary.map(s => `<li>${s}</li>`).join('');
+      const actionsHTML = c.story.actions.map((a, i) => `
+        <div class="action-step" data-action="${a}">
+          <span class="action-step__num">${i + 1}</span>
+          <span>${a}</span>
+        </div>
+      `).join('');
+
+      const content = `
+        <div class="case-detail">
+          <!-- Hero -->
+          <div class="case-detail__hero">
+            <div class="case-detail__hero-header">
+              <div class="case-detail__hero-avatar" style="background:${c.avatarColor}">${c.initials}</div>
+              <div>
+                <div class="case-detail__hero-name">${c.name}</div>
+                <div class="case-detail__hero-tags">
+                  <span class="tag tag--outline">${c.schoolTag}</span>
+                  <span class="tag tag--outline">${c.majorTag}</span>
+                </div>
+              </div>
+            </div>
+            <div class="case-detail__hero-result" style="color:${c.result === 'success' ? 'var(--success)' : 'var(--info)'}">
+              ${c.result === 'success' ? '✅' : '🔄'} ${c.resultText}
+            </div>
+          </div>
+
+          <!-- Story Timeline -->
+          <div class="case-detail__section">
+            <div class="case-detail__section-title">📖 求职故事</div>
+            <div class="timeline">
+              ${timelineHTML}
+            </div>
+          </div>
+
+          <!-- Warning -->
+          <div class="case-detail__section">
+            <div class="warning-card">
+              <div class="warning-card__title">⚠️ 弯路提醒</div>
+              <div class="warning-card__content">${c.story.warning}</div>
+            </div>
+          </div>
+
+          <!-- Summary -->
+          <div class="case-detail__section">
+            <div class="summary-card">
+              <div class="summary-card__title">💡 经验总结</div>
+              <ul class="summary-card__list">
+                ${summaryHTML}
+              </ul>
+            </div>
+          </div>
+
+          <!-- Action Steps -->
+          <div class="case-detail__section">
+            <div class="case-detail__section-title">🎯 你可以参考的下一步</div>
+            <div class="action-steps">
+              ${actionsHTML}
+            </div>
+          </div>
+
+          <!-- Reactions -->
+          <div class="reaction-bar">
+            <button class="reaction-btn" data-reaction="empathy">
+              <span>💗</span>
+              <span>有共鸣</span>
+              <span class="reaction-btn__count">128</span>
+            </button>
+            <button class="reaction-btn" data-reaction="inspired">
+              <span>💡</span>
+              <span>受启发</span>
+              <span class="reaction-btn__count">256</span>
+            </button>
+            <button class="reaction-btn" data-reaction="anxious">
+              <span>😟</span>
+              <span>有点焦虑</span>
+              <span class="reaction-btn__count">64</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      Ganbu.Modal.show({
+        type: 'bottom-sheet',
+        title: c.name + '的故事',
+        content: content,
+        buttons: [
+          {
+            text: '同步到行动清单',
+            type: 'primary',
+            onClick: () => {
+              Ganbu.Modal.close();
+              Ganbu.Toast.success('已同步到行动清单');
+            }
+          }
+        ]
+      });
+
+      // Bind reaction buttons after modal is rendered
+      setTimeout(() => {
+        document.querySelectorAll('.reaction-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const isActive = btn.classList.contains('reaction-btn--active');
+            btn.classList.toggle('reaction-btn--active');
+            const countEl = btn.querySelector('.reaction-btn__count');
+            let count = parseInt(countEl.textContent);
+            countEl.textContent = isActive ? count - 1 : count + 1;
+            if (!isActive) {
+              Ganbu.Utils.vibrate(10);
+            }
+          });
+        });
+
+        document.querySelectorAll('.action-step').forEach(step => {
+          step.addEventListener('click', () => {
+            Ganbu.Toast.success('已添加到行动清单：' + step.dataset.action);
+          });
+        });
+      }, 100);
+    }
+
+    /* ==================== Init ==================== */
+    renderCases('all');
+    Ganbu.PageTransition.init();
+
+  })();
+  </script>
+</body>
+</html>

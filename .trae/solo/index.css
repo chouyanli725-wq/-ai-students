@@ -1,0 +1,197 @@
+/* ===== 大学生AI求职助手 - 入口页专用样式 ===== */
+body {
+  background: linear-gradient(135deg, #4F6EF7 0%, #3B54D6 50%, #2D4BC4 100%);
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+.container {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 0 24px;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 40px 0;
+}
+.hero-icon {
+  font-size: 72px;
+  margin-bottom: 20px;
+  animation: bounce 2s ease infinite;
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.15));
+}
+.hero h1 {
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 12px;
+  letter-spacing: -0.5px;
+}
+.hero p {
+  font-size: 16px;
+  opacity: 0.9;
+  line-height: 1.8;
+}
+
+/* Stats Row */
+.stats-row {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin: 24px 0 32px;
+  padding: 16px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+}
+.stat-item { text-align: center; }
+.stat-number {
+  font-size: 24px;
+  font-weight: 800;
+  display: block;
+}
+.stat-label {
+  font-size: 12px;
+  opacity: 0.7;
+  margin-top: 2px;
+}
+
+/* Grade Selection */
+.grade-section { margin-top: 8px; }
+.grade-title {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+.grade-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.grade-card {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255,255,255,0.15);
+  border-radius: 18px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.grade-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.grade-card:hover::before { opacity: 1; }
+.grade-card:hover {
+  background: rgba(255,255,255,0.18);
+  transform: translateY(-3px);
+  border-color: rgba(255,255,255,0.35);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+}
+.grade-card:active { transform: scale(0.97); }
+.grade-icon {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+.grade-icon.orange { background: rgba(255,149,0,0.25); }
+.grade-icon.green { background: rgba(52,199,89,0.25); }
+.grade-icon.blue { background: rgba(79,110,247,0.25); }
+.grade-info { flex: 1; }
+.grade-name {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+.grade-desc {
+  font-size: 13px;
+  opacity: 0.75;
+}
+.grade-arrow {
+  font-size: 20px;
+  opacity: 0.5;
+  transition: transform 0.3s;
+}
+.grade-card:hover .grade-arrow { transform: translateX(4px); opacity: 0.8; }
+
+/* Features */
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 32px;
+}
+.feature-item {
+  text-align: center;
+  padding: 16px 8px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+}
+.feature-icon { font-size: 28px; margin-bottom: 6px; }
+.feature-text { font-size: 12px; opacity: 0.8; font-weight: 500; }
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 24px;
+  font-size: 12px;
+  opacity: 0.5;
+}
+
+/* Particle Background */
+.particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.particle {
+  position: absolute;
+  width: 6px; height: 6px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  animation: float linear infinite;
+}
+@keyframes float {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+}
+
+/* Ripple effect */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  transform: scale(0);
+  animation: rippleEffect 0.6s ease-out;
+  pointer-events: none;
+}
+@keyframes rippleEffect {
+  to { transform: scale(4); opacity: 0; }
+}

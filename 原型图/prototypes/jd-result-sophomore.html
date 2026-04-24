@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JD翻译官 - 探索版</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #F5F5F7;
+  color: #1C1C1E;
+  line-height: 1.6;
+  padding-bottom: 100px;
+}
+.container { max-width: 768px; margin: 0 auto; padding: 0 16px; }
+
+.header {
+  background: #fff;
+  padding: 12px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #F2F2F7;
+}
+.header-content {
+  max-width: 768px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.back-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: #F5F5F7;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.back-btn:hover { background: #E5E5EA; }
+.header-title { font-size: 17px; font-weight: 600; flex: 1; }
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+/* Job Info */
+.job-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.job-logo {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, #4F6EF7, #3B54D6);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #fff;
+}
+.job-meta { flex: 1; }
+.job-name { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.job-company { font-size: 14px; color: #636366; margin-bottom: 6px; }
+.job-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag {
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.tag-blue { background: #EEF1FE; color: #4F6EF7; }
+.tag-orange { background: #FFF4E5; color: #FF9500; }
+.tag-green { background: #E8F9EE; color: #34C759; }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid #F2F2F7;
+  margin: 0 -20px 20px;
+  padding: 0 20px;
+}
+.tab {
+  flex: 1;
+  padding: 12px 4px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: #8E8E93;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.tab.active {
+  color: #4F6EF7;
+  border-bottom-color: #4F6EF7;
+}
+
+/* Timeline */
+.timeline {
+  position: relative;
+  padding-left: 28px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: #E5E5EA;
+}
+.timeline-item {
+  position: relative;
+  margin-bottom: 20px;
+}
+.timeline-item:last-child { margin-bottom: 0; }
+.timeline-dot {
+  position: absolute;
+  left: -28px;
+  top: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #4F6EF7;
+  border: 3px solid #EEF1FE;
+}
+.timeline-time {
+  font-size: 13px;
+  color: #4F6EF7;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.timeline-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.timeline-desc {
+  font-size: 13px;
+  color: #636366;
+  line-height: 1.6;
+}
+
+/* Trait Section */
+.trait-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.trait-item {
+  background: #FAFAFA;
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+.trait-icon { font-size: 24px; margin-bottom: 6px; }
+.trait-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.trait-desc { font-size: 11px; color: #8E8E93; }
+
+/* Highlight Box */
+.highlight-box {
+  background: linear-gradient(135deg, #FFF4E5 0%, #FFE8CC 100%);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.highlight-box .hl-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #FF9500;
+  margin-bottom: 8px;
+}
+.highlight-box .hl-text {
+  font-size: 13px;
+  color: #1C1C1E;
+  line-height: 1.6;
+}
+
+/* Bottom Bar */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #F2F2F7;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.bottom-bar-inner {
+  max-width: 768px;
+  margin: 0 auto;
+  display: flex;
+  gap: 12px;
+}
+.btn {
+  flex: 1;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+.btn-secondary {
+  background: #F5F5F7;
+  color: #1C1C1E;
+}
+.btn-secondary:hover { background: #E5E5EA; }
+.btn-primary {
+  background: #4F6EF7;
+  color: #fff;
+}
+.btn-primary:hover { background: #3B54D6; }
+
+/* Tab Content */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Section Title */
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Recommend Card */
+.recommend-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: #FAFAFA;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.recommend-card:hover { background: #F0F0F5; }
+.rec-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.rec-info { flex: 1; }
+.rec-name { font-size: 15px; font-weight: 600; }
+.rec-reason { font-size: 12px; color: #8E8E93; margin-top: 2px; }
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeInUp 0.5s ease forwards; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-content">
+    <button class="back-btn" onclick="history.back()">&#8592;</button>
+    <div class="header-title">JD翻译官</div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Job Info -->
+  <div class="card" style="margin-top: 16px;">
+    <div class="job-header">
+      <div class="job-logo">&#127756;</div>
+      <div class="job-meta">
+        <div class="job-name">产品经理</div>
+        <div class="job-company">字节跳动 · 北京</div>
+        <div class="job-tags">
+          <span class="tag tag-blue">互联网</span>
+          <span class="tag tag-orange">全职</span>
+          <span class="tag tag-green">校招</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="card" style="padding-bottom: 16px;">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(0)">真实工作内容</div>
+      <div class="tab" onclick="switchTab(1)">适合什么样的人</div>
+      <div class="tab" onclick="switchTab(2)">相关岗位</div>
+    </div>
+
+    <!-- Tab 1: Daily Work -->
+    <div class="tab-content active" id="tab0">
+      <div class="section-title">&#128467; 产品经理的一天</div>
+      <div class="timeline animate-in">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-time">09:00 - 10:00</div>
+          <div class="timeline-title">晨会同步进度</div>
+          <div class="timeline-desc">和开发、设计团队对齐昨天完成的工作，明确今天的目标和 blocker。</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-time">10:00 - 12:00</div>
+          <div class="timeline-title">分析用户反馈数据</div>
+          <div class="timeline-desc">看数据后台，分析用户行为漏斗，找出体验问题点，思考优化方案。</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-time">14:00 - 16:00</div>
+          <div class="timeline-title">与设计师讨论方案</div>
+          <div class="timeline-desc">针对新功能的需求，和设计师沟通交互方案，反复打磨细节。</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-time">16:00 - 18:00</div>
+          <div class="timeline-title">撰写需求文档</div>
+          <div class="timeline-desc">把和设计师确认的方案写成PRD，明确功能逻辑、边界情况、数据埋点。</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-time">18:00 - 19:00</div>
+          <div class="timeline-title">协调资源推进项目</div>
+          <div class="timeline-desc">和开发确认排期，协调测试资源，确保项目按计划推进。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Fit -->
+    <div class="tab-content" id="tab1">
+      <div class="section-title">&#127941; 适合什么样的你</div>
+      <div class="trait-grid animate-in">
+        <div class="trait-item">
+          <div class="trait-icon">&#129504;</div>
+          <div class="trait-name">逻辑思维强</div>
+          <div class="trait-desc">喜欢拆解问题</div>
+        </div>
+        <div class="trait-item">
+          <div class="trait-icon">&#128173;</div>
+          <div class="trait-name">同理心好</div>
+          <div class="trait-desc">能站在用户角度</div>
+        </div>
+        <div class="trait-item">
+          <div class="trait-icon">&#128226;</div>
+          <div class="trait-name">沟通协调</div>
+          <div class="trait-desc">善于推动事情</div>
+        </div>
+        <div class="trait-item">
+          <div class="trait-icon">&#128200;</div>
+          <div class="trait-name">数据敏感</div>
+          <div class="trait-desc">用数据做决策</div>
+        </div>
+      </div>
+
+      <div class="highlight-box" style="margin-top: 16px;">
+        <div class="hl-title">&#127775; 高光时刻</div>
+        <div class="hl-text">你设计的功能上线后，用户量翻倍，收到用户好评——这是产品经理最有成就感的瞬间。</div>
+      </div>
+      <div class="highlight-box" style="background: linear-gradient(135deg, #FFEBEA 0%, #FFD5D3 100%);">
+        <div class="hl-title" style="color: #FF3B30;">&#128293; 至暗时刻</div>
+        <div class="hl-text">辛苦设计的需求被开发挑战可行性，需要反复论证和修改——这是常态，要有心理准备。</div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Related Jobs -->
+    <div class="tab-content" id="tab2">
+      <div class="section-title">&#128161; 相关岗位推荐</div>
+      <div class="recommend-card animate-in" onclick="showToast('查看岗位详情')">
+        <div class="rec-icon" style="background: #EEF1FE;">&#128269;</div>
+        <div class="rec-info">
+          <div class="rec-name">用户研究</div>
+          <div class="rec-reason">同样关注用户需求，但更侧重研究方法</div>
+        </div>
+        <div style="color: #8E8E93;">&#8250;</div>
+      </div>
+      <div class="recommend-card animate-in" onclick="showToast('查看岗位详情')">
+        <div class="rec-icon" style="background: #E8F9EE;">&#128187;</div>
+        <div class="rec-info">
+          <div class="rec-name">产品运营</div>
+          <div class="rec-reason">更侧重推广和增长，门槛相对更低</div>
+        </div>
+        <div style="color: #8E8E93;">&#8250;</div>
+      </div>
+      <div class="recommend-card animate-in" onclick="showToast('查看岗位详情')">
+        <div class="rec-icon" style="background: #FFF4E5;">&#128202;</div>
+        <div class="rec-info">
+          <div class="rec-name">数据产品经理</div>
+          <div class="rec-reason">如果你更喜欢和数据打交道</div>
+        </div>
+        <div style="color: #8E8E93;">&#8250;</div>
+      </div>
+      <div class="recommend-card animate-in" onclick="showToast('查看岗位详情')">
+        <div class="rec-icon" style="background: #F3E8FF;">&#127912;</div>
+        <div class="rec-info">
+          <div class="rec-name">交互设计师</div>
+          <div class="rec-reason">更专注于用户体验和界面设计</div>
+        </div>
+        <div style="color: #8E8E93;">&#8250;</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <div class="bottom-bar-inner">
+    <button class="btn btn-secondary" onclick="history.back()">换个岗位试试</button>
+    <button class="btn btn-primary" onclick="showToast('已加入探索清单！')">加入探索清单</button>
+  </div>
+</div>
+
+<script>
+function switchTab(idx) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.tab-content').forEach((c, i) => {
+    c.classList.toggle('active', i === idx);
+  });
+}
+
+function showToast(msg) {
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;z-index:200;animation:fadeInUp 0.3s ease;';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2000);
+}
+</script>
+
+</body>
+</html>

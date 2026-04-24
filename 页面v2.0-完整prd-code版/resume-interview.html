@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>简历与面试 - 敢步</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* Tab Panels */
+    .tab-panel {
+      display: none;
+      animation: fadeInUp 0.35s ease;
+    }
+    .tab-panel--active {
+      display: block;
+    }
+
+    /* ==================== Tab 1: Resume Generator ==================== */
+    .resume-form-section {
+      margin-bottom: var(--space-lg);
+    }
+
+    .resume-form-section__title {
+      font-size: var(--font-lg);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .resume-form-section__title .section-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+    }
+
+    .form-row--3 {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    /* Experience Entry */
+    .exp-entry {
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+      position: relative;
+      border: 1px solid var(--border);
+    }
+
+    .exp-entry__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-sm);
+    }
+
+    .exp-entry__label {
+      font-size: var(--font-sm);
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .exp-entry__remove {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--danger-light);
+      color: var(--danger);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .add-entry-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      padding: 12px;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-light);
+      font-size: var(--font-sm);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      margin-bottom: var(--space-lg);
+    }
+
+    .add-entry-btn:active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    /* Tag Input */
+    .tag-input-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      min-height: 44px;
+      align-items: center;
+      transition: all var(--transition-fast);
+      cursor: text;
+    }
+
+    .tag-input-container:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+    }
+
+    .tag-input-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: var(--font-sm);
+      font-weight: 500;
+    }
+
+    .tag-input-item__remove {
+      cursor: pointer;
+      font-size: 14px;
+      opacity: 0.6;
+      margin-left: 2px;
+    }
+
+    .tag-input-item__remove:hover { opacity: 1; }
+
+    .tag-input-field {
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: var(--font-md);
+      min-width: 80px;
+      flex: 1;
+      color: var(--text);
+    }
+
+    .tag-input-field::placeholder {
+      color: var(--text-light);
+    }
+
+    /* Resume Preview */
+    .resume-preview {
+      display: none;
+      animation: fadeInUp 0.4s ease;
+    }
+
+    .resume-preview--visible {
+      display: block;
+    }
+
+    .resume-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-light);
+    }
+
+    .resume-card__header {
+      text-align: center;
+      padding-bottom: var(--space-md);
+      border-bottom: 2px solid var(--primary);
+      margin-bottom: var(--space-md);
+    }
+
+    .resume-card__name {
+      font-size: var(--font-2xl);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: var(--space-xs);
+    }
+
+    .resume-card__contact {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-md);
+    }
+
+    .resume-card__section {
+      margin-bottom: var(--space-lg);
+    }
+
+    .resume-card__section-title {
+      font-size: var(--font-md);
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: var(--space-sm);
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .resume-card__item {
+      margin-bottom: var(--space-md);
+    }
+
+    .resume-card__item-title {
+      font-size: var(--font-md);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .resume-card__item-sub {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .resume-card__item-desc {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .resume-card__highlight {
+      background: var(--primary-light);
+      padding: 2px 4px;
+      border-radius: 3px;
+      color: var(--primary-dark);
+      font-weight: 500;
+    }
+
+    .ai-suggestion {
+      background: var(--accent-light);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .ai-suggestion__title {
+      font-size: var(--font-sm);
+      font-weight: 600;
+      color: var(--accent-dark);
+      margin-bottom: var(--space-sm);
+    }
+
+    .ai-suggestion__text {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ==================== Tab 2: STAR Method ==================== */
+    .star-field {
+      margin-bottom: var(--space-lg);
+    }
+
+    .star-field__label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .star-field__letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--font-sm);
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .star-field__letter--s { background: #FF6B6B; }
+    .star-field__letter--t { background: #FFB347; }
+    .star-field__letter--a { background: #4ECDC4; }
+    .star-field__letter--r { background: #00B894; }
+
+    .star-field__name {
+      font-size: var(--font-md);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .star-field__hint {
+      font-size: var(--font-xs);
+      color: var(--text-light);
+    }
+
+    .star-compare {
+      display: none;
+      animation: fadeInUp 0.4s ease;
+    }
+
+    .star-compare--visible {
+      display: block;
+    }
+
+    .compare-block {
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .compare-block--before {
+      background: #F5F5F5;
+      border: 1px solid var(--border);
+    }
+
+    .compare-block--after {
+      background: var(--success-light);
+      border: 1px solid var(--success);
+    }
+
+    .compare-block__label {
+      font-size: var(--font-sm);
+      font-weight: 600;
+      margin-bottom: var(--space-sm);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .compare-block--before .compare-block__label { color: var(--text-light); }
+    .compare-block--after .compare-block__label { color: var(--success); }
+
+    .compare-block__text {
+      font-size: var(--font-md);
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* ==================== Tab 3: Mock Interview ==================== */
+    .interview-type-selector {
+      display: flex;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .interview-type-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      text-align: center;
+      font-size: var(--font-sm);
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .interview-type-btn:active { transform: scale(0.96); }
+
+    .interview-type-btn--active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .interview-type-btn__icon {
+      font-size: 20px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Interview Chat Area */
+    .interview-chat {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - var(--header-height) - 130px);
+      min-height: 400px;
+    }
+
+    .interview-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-md) 0;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .interview-messages::-webkit-scrollbar { width: 0; }
+
+    .interview-input-area {
+      padding: var(--space-sm) 0;
+      padding-bottom: calc(var(--space-sm) + var(--safe-bottom));
+    }
+
+    /* Feedback Report */
+    .feedback-report {
+      display: none;
+      animation: fadeInUp 0.5s ease;
+    }
+
+    .feedback-report--visible {
+      display: block;
+    }
+
+    .feedback-score {
+      text-align: center;
+      padding: var(--space-lg);
+      background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-lg);
+    }
+
+    .feedback-score__number {
+      font-size: 56px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+      margin-bottom: var(--space-xs);
+    }
+
+    .feedback-score__label {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+    }
+
+    .feedback-score__max {
+      font-size: var(--font-lg);
+      color: var(--text-light);
+      font-weight: 400;
+    }
+
+    .dimension-scores {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .dimension-card {
+      background: var(--card);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .dimension-card__label {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .dimension-card__score {
+      font-size: var(--font-xl);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: var(--space-sm);
+    }
+
+    .dimension-card__bar {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .dimension-card__fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .feedback-summary {
+      background: var(--card);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      margin-bottom: var(--space-md);
+    }
+
+    .feedback-summary__title {
+      font-size: var(--font-md);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: var(--space-sm);
+    }
+
+    .feedback-summary__text {
+      font-size: var(--font-md);
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .improvement-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .improvement-list li {
+      padding: var(--space-sm) 0;
+      padding-left: 24px;
+      position: relative;
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .improvement-list li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .interview-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-md);
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+    }
+
+    .interview-progress {
+      display: flex;
+      gap: 4px;
+    }
+
+    .interview-progress__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background var(--transition-fast);
+    }
+
+    .interview-progress__dot--done { background: var(--success); }
+    .interview-progress__dot--current { background: var(--primary); animation: pulse 1.5s infinite; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <a href="index.html" class="header__back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </a>
+      <div class="header__title">简历与面试</div>
+      <div class="header__action"></div>
+    </header>
+
+    <!-- Page Content -->
+    <div class="page">
+      <!-- Tab Bar -->
+      <div class="tabs" id="mainTabs">
+        <div class="tabs__item tabs__item--active" data-tab="0">简历生成</div>
+        <div class="tabs__item" data-tab="1">项目改写</div>
+        <div class="tabs__item" data-tab="2">模拟面试</div>
+        <div class="tabs__indicator"></div>
+      </div>
+
+      <!-- ==================== Tab 1: Resume Generator ==================== -->
+      <div class="tab-panel tab-panel--active" id="tabPanel0" style="margin-top: var(--space-lg);">
+        <!-- Basic Info -->
+        <div class="resume-form-section scroll-animate">
+          <div class="resume-form-section__title">
+            <span class="section-icon">📋</span>
+            基本信息
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label form-label--required">姓名</label>
+              <input type="text" class="form-input" id="resName" placeholder="请输入姓名">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label form-label--required">学校</label>
+              <input type="text" class="form-input" id="resSchool" placeholder="请输入学校名称">
+            </div>
+          </div>
+          <div class="form-row" style="margin-top: var(--space-md);">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label form-label--required">专业</label>
+              <input type="text" class="form-input" id="resMajor" placeholder="请输入专业">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">年级</label>
+              <select class="form-input" id="resGrade">
+                <option value="">请选择</option>
+                <option value="大一">大一</option>
+                <option value="大二">大二</option>
+                <option value="大三">大三</option>
+                <option value="大四">大四</option>
+                <option value="研一">研一</option>
+                <option value="研二">研二</option>
+                <option value="研三">研三</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top: var(--space-md);">
+            <label class="form-label">邮箱</label>
+            <input type="email" class="form-input" id="resEmail" placeholder="请输入邮箱">
+          </div>
+        </div>
+
+        <!-- Experience -->
+        <div class="resume-form-section scroll-animate">
+          <div class="resume-form-section__title">
+            <span class="section-icon">💼</span>
+            实习/项目经历
+          </div>
+          <div id="expEntries">
+            <div class="exp-entry">
+              <div class="exp-entry__header">
+                <span class="exp-entry__label">经历 1</span>
+                <span class="exp-entry__remove" onclick="removeExp(this)">×</span>
+              </div>
+              <input type="text" class="form-input" placeholder="项目/实习名称" style="margin-bottom: var(--space-sm);">
+              <textarea class="form-textarea" placeholder="描述你做了什么、取得了什么成果..." style="min-height:80px;"></textarea>
+            </div>
+          </div>
+          <div class="add-entry-btn" id="addExpBtn">
+            <span>+ 添加经历</span>
+          </div>
+        </div>
+
+        <!-- Skills -->
+        <div class="resume-form-section scroll-animate">
+          <div class="resume-form-section__title">
+            <span class="section-icon">⚡</span>
+            技能特长
+          </div>
+          <div class="tag-input-container" id="skillTagInput">
+            <input type="text" class="tag-input-field" placeholder="输入技能后按回车添加" id="skillInput">
+          </div>
+        </div>
+
+        <!-- Self Evaluation -->
+        <div class="resume-form-section scroll-animate">
+          <div class="resume-form-section__title">
+            <span class="section-icon">✨</span>
+            自我评价
+          </div>
+          <textarea class="form-textarea" id="resEvaluation" placeholder="简要描述你的优势、特点和职业目标..." style="min-height:100px;"></textarea>
+        </div>
+
+        <!-- Generate Button -->
+        <button class="btn btn--primary btn--block btn--lg" id="generateResumeBtn" style="margin-bottom: var(--space-lg);">
+          🤖 AI 生成简历
+        </button>
+
+        <!-- Resume Preview -->
+        <div class="resume-preview" id="resumePreview">
+          <div class="resume-card">
+            <div class="resume-card__header">
+              <div class="resume-card__name" id="previewName">张三</div>
+              <div class="resume-card__contact">
+                <span id="previewSchool">XX大学</span>
+                <span id="previewMajor">计算机科学与技术</span>
+                <span id="previewEmail">zhangsan@email.com</span>
+              </div>
+            </div>
+
+            <div class="resume-card__section">
+              <div class="resume-card__section-title">实习/项目经历</div>
+              <div class="resume-card__item">
+                <div class="resume-card__item-title">XX公司 - 产品运营实习生</div>
+                <div class="resume-card__item-sub">2024.06 - 2024.09</div>
+                <div class="resume-card__item-desc">
+                  负责<span class="resume-card__highlight">用户增长策略制定</span>，通过数据分析优化运营方案，实现月活用户<span class="resume-card__highlight">增长35%</span>。独立策划并执行3场线上活动，累计参与用户超<span class="resume-card__highlight">2万人次</span>。
+                </div>
+              </div>
+            </div>
+
+            <div class="resume-card__section">
+              <div class="resume-card__section-title">技能特长</div>
+              <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);">
+                <span class="tag tag--primary">数据分析</span>
+                <span class="tag tag--primary">Python</span>
+                <span class="tag tag--primary">SQL</span>
+                <span class="tag tag--primary">用户研究</span>
+                <span class="tag tag--primary">Axure</span>
+              </div>
+            </div>
+
+            <div class="resume-card__section">
+              <div class="resume-card__section-title">自我评价</div>
+              <div class="resume-card__item-desc">
+                对数据敏感，善于从数据中发现问题并提出解决方案。具备较强的跨部门沟通能力，能够推动项目落地。热爱互联网行业，持续关注行业动态和新技术。
+              </div>
+            </div>
+
+            <div class="ai-suggestion">
+              <div class="ai-suggestion__title">🤖 AI 优化建议</div>
+              <div class="ai-suggestion__text">
+                1. 建议在项目经历中增加<strong>量化数据</strong>，如"提升了XX%"、"完成了XX项"<br>
+                2. 自我评价可以更具体，建议<strong>结合目标岗位</strong>来写<br>
+                3. 建议补充与目标岗位相关的<strong>关键词</strong>，提高简历通过率
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn--outline btn--block" style="margin-top: var(--space-md);" onclick="Ganbu.Toast.success('简历已导出为PDF')">
+            📄 导出简历
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== Tab 2: STAR Method ==================== -->
+      <div class="tab-panel" id="tabPanel1" style="margin-top: var(--space-lg);">
+        <!-- Project Selector -->
+        <div class="form-group scroll-animate">
+          <label class="form-label">选择一个项目/经历</label>
+          <select class="form-input" id="starProject">
+            <option value="">请选择要改写的经历</option>
+            <option value="intern">产品运营实习 - XX公司</option>
+            <option value="project">校园活动策划 - 社团负责人</option>
+            <option value="competition">数据竞赛 - 全国大学生数据分析大赛</option>
+          </select>
+        </div>
+
+        <!-- STAR Fields -->
+        <div id="starFields" style="display:none;">
+          <div class="star-field scroll-animate">
+            <div class="star-field__label">
+              <span class="star-field__letter star-field__letter--s">S</span>
+              <div>
+                <div class="star-field__name">Situation（情境）</div>
+                <div class="star-field__hint">当时是什么情况？</div>
+              </div>
+            </div>
+            <textarea class="form-textarea" id="starS" placeholder="描述当时的背景和环境..." style="min-height:80px;"></textarea>
+          </div>
+
+          <div class="star-field scroll-animate">
+            <div class="star-field__label">
+              <span class="star-field__letter star-field__letter--t">T</span>
+              <div>
+                <div class="star-field__name">Task（任务）</div>
+                <div class="star-field__hint">你需要完成什么？</div>
+              </div>
+            </div>
+            <textarea class="form-textarea" id="starT" placeholder="描述你的目标和任务..." style="min-height:80px;"></textarea>
+          </div>
+
+          <div class="star-field scroll-animate">
+            <div class="star-field__label">
+              <span class="star-field__letter star-field__letter--a">A</span>
+              <div>
+                <div class="star-field__name">Action（行动）</div>
+                <div class="star-field__hint">你具体做了什么？</div>
+              </div>
+            </div>
+            <textarea class="form-textarea" id="starA" placeholder="描述你的具体行动步骤..." style="min-height:100px;"></textarea>
+          </div>
+
+          <div class="star-field scroll-animate">
+            <div class="star-field__label">
+              <span class="star-field__letter star-field__letter--r">R</span>
+              <div>
+                <div class="star-field__name">Result（结果）</div>
+                <div class="star-field__hint">最终达成了什么效果？</div>
+              </div>
+            </div>
+            <textarea class="form-textarea" id="starR" placeholder="描述最终的结果和数据..." style="min-height:80px;"></textarea>
+          </div>
+
+          <button class="btn btn--primary btn--block" id="starOptimizeBtn" style="margin-bottom: var(--space-lg);">
+            ✨ AI 优化改写
+          </button>
+        </div>
+
+        <!-- Before/After Comparison -->
+        <div class="star-compare" id="starCompare">
+          <div class="compare-block compare-block--before">
+            <div class="compare-block__label">📝 改写前（原文）</div>
+            <div class="compare-block__text" id="starBefore">
+              在实习期间参与了公司的运营工作，负责了一些活动的策划和执行，也做了一些数据分析，帮助团队提升了用户增长。
+            </div>
+          </div>
+
+          <div class="compare-block compare-block--after">
+            <div class="compare-block__label">✅ 改写后（STAR优化）</div>
+            <div class="compare-block__text" id="starAfter">
+              <strong>【情境】</strong>实习期间公司面临用户增长瓶颈，月活用户连续3个月停滞在5万左右。<br><br>
+              <strong>【任务】</strong>作为运营实习生，被分配负责用户增长模块，目标是在3个月内将月活提升20%。<br><br>
+              <strong>【行动】</strong>1）通过数据分析发现新用户7日留存率仅15%，定位到核心问题；2）设计并上线"新手引导优化"方案，重构前3天的用户引导流程；3）策划"邀请有礼"裂变活动，利用社交传播扩大获客渠道。<br><br>
+              <strong>【结果】</strong>3个月内月活用户从5万增长至6.8万，<strong>提升36%</strong>，超额完成目标。新用户7日留存率提升至28%。
+            </div>
+          </div>
+
+          <button class="btn btn--primary btn--block" style="margin-top: var(--space-md);" onclick="Ganbu.Toast.success('已同步到简历')">
+            📋 同步到简历
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== Tab 3: Mock Interview ==================== -->
+      <div class="tab-panel" id="tabPanel2" style="margin-top: var(--space-lg);">
+        <!-- Interview Type -->
+        <div class="interview-type-selector" id="interviewTypes">
+          <div class="interview-type-btn interview-type-btn--active" data-type="behavior">
+            <span class="interview-type-btn__icon">🧠</span>
+            行为面试
+          </div>
+          <div class="interview-type-btn" data-type="tech">
+            <span class="interview-type-btn__icon">💻</span>
+            技术面试
+          </div>
+          <div class="interview-type-btn" data-type="hr">
+            <span class="interview-type-btn__icon">🤝</span>
+            HR面试
+          </div>
+        </div>
+
+        <!-- Interview Status -->
+        <div class="interview-status-bar" id="interviewStatus">
+          <span id="interviewStatusText">准备开始面试</span>
+          <div class="interview-progress" id="interviewProgress"></div>
+        </div>
+
+        <!-- Interview Chat -->
+        <div class="interview-chat" id="interviewChat">
+          <div class="interview-messages" id="interviewMessages"></div>
+          <div class="interview-input-area" id="interviewInputArea">
+            <div class="chat-input-bar">
+              <textarea id="interviewInput" placeholder="输入你的回答..." rows="1"></textarea>
+              <button class="send-btn" id="interviewSendBtn">
+                <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feedback Report -->
+        <div class="feedback-report" id="feedbackReport">
+          <div class="feedback-score">
+            <div class="feedback-score__number">
+              <span id="scoreValue">0</span><span class="feedback-score__max">/100</span>
+            </div>
+            <div class="feedback-score__label">综合评分</div>
+          </div>
+
+          <div class="dimension-scores">
+            <div class="dimension-card">
+              <div class="dimension-card__label">逻辑清晰度</div>
+              <div class="dimension-card__score" id="dimLogic">0</div>
+              <div class="dimension-card__bar">
+                <div class="dimension-card__fill" id="dimLogicBar" style="width:0%;background:linear-gradient(90deg,#FF6B6B,#FF8E8E);"></div>
+              </div>
+            </div>
+            <div class="dimension-card">
+              <div class="dimension-card__label">表达流畅度</div>
+              <div class="dimension-card__score" id="dimFluency">0</div>
+              <div class="dimension-card__bar">
+                <div class="dimension-card__fill" id="dimFluencyBar" style="width:0%;background:linear-gradient(90deg,#FFB347,#FFD93D);"></div>
+              </div>
+            </div>
+            <div class="dimension-card">
+              <div class="dimension-card__label">内容相关度</div>
+              <div class="dimension-card__score" id="dimRelevance">0</div>
+              <div class="dimension-card__bar">
+                <div class="dimension-card__fill" id="dimRelevanceBar" style="width:0%;background:linear-gradient(90deg,#4ECDC4,#55EFC4);"></div>
+              </div>
+            </div>
+            <div class="dimension-card">
+              <div class="dimension-card__label">自信程度</div>
+              <div class="dimension-card__score" id="dimConfidence">0</div>
+              <div class="dimension-card__bar">
+                <div class="dimension-card__fill" id="dimConfidenceBar" style="width:0%;background:linear-gradient(90deg,#A29BFE,#6C5CE7);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="feedback-summary">
+            <div class="feedback-summary__title">🤖 AI 评价总结</div>
+            <div class="feedback-summary__text" id="feedbackSummaryText">
+              整体表现不错！你在回答中展现了良好的逻辑思维和表达能力。自我介绍部分结构清晰，但在描述具体经历时可以更多地使用数据来支撑。建议在回答"为什么选择我们公司"时，提前做好公司调研，展示你对公司的了解和热情。
+            </div>
+          </div>
+
+          <div class="feedback-summary">
+            <div class="feedback-summary__title">📈 改进建议</div>
+            <ul class="improvement-list" id="improvementList">
+              <li>多使用STAR法则来组织回答，让内容更有条理</li>
+              <li>在回答中加入更多量化数据，增强说服力</li>
+              <li>提前研究目标公司和岗位，准备针对性的回答</li>
+              <li>练习控制回答时长，每个问题控制在1-2分钟</li>
+            </ul>
+          </div>
+
+          <div style="display:flex;gap:var(--space-sm);margin-top:var(--space-lg);">
+            <button class="btn btn--outline" style="flex:1;" onclick="restartInterview()">重新面试</button>
+            <button class="btn btn--primary" style="flex:1;" onclick="Ganbu.Toast.success('面试报告已保存')">保存报告</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+  (function() {
+    'use strict';
+
+    /* ==================== Tab Switching ==================== */
+    const tabs = document.querySelectorAll('.tabs__item');
+    const panels = document.querySelectorAll('.tab-panel');
+
+    Ganbu.initTabs('#mainTabs', {
+      defaultIndex: 0,
+      onChange: (index) => {
+        panels.forEach((p, i) => {
+          p.classList.toggle('tab-panel--active', i === index);
+        });
+        // Re-observe animations for the active panel
+        Ganbu.observeAnimations();
+      }
+    });
+
+    /* ==================== Tab 1: Resume Generator ==================== */
+    let expCount = 1;
+
+    document.getElementById('addExpBtn').addEventListener('click', () => {
+      expCount++;
+      const entry = document.createElement('div');
+      entry.className = 'exp-entry';
+      entry.style.animation = 'fadeInUp 0.3s ease';
+      entry.innerHTML = `
+        <div class="exp-entry__header">
+          <span class="exp-entry__label">经历 ${expCount}</span>
+          <span class="exp-entry__remove" onclick="removeExp(this)">×</span>
+        </div>
+        <input type="text" class="form-input" placeholder="项目/实习名称" style="margin-bottom: var(--space-sm);">
+        <textarea class="form-textarea" placeholder="描述你做了什么、取得了什么成果..." style="min-height:80px;"></textarea>
+      `;
+      document.getElementById('expEntries').appendChild(entry);
+    });
+
+    window.removeExp = function(el) {
+      const entry = el.closest('.exp-entry');
+      entry.style.animation = 'fadeOut 0.2s ease forwards';
+      setTimeout(() => entry.remove(), 200);
+    };
+
+    // Tag Input
+    const skillInput = document.getElementById('skillInput');
+    const tagContainer = document.getElementById('skillTagInput');
+
+    tagContainer.addEventListener('click', () => skillInput.focus());
+
+    skillInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && skillInput.value.trim()) {
+        e.preventDefault();
+        const tag = document.createElement('span');
+        tag.className = 'tag-input-item';
+        tag.innerHTML = `${skillInput.value.trim()}<span class="tag-input-item__remove" onclick="this.parentElement.remove()">×</span>`;
+        tagContainer.insertBefore(tag, skillInput);
+        skillInput.value = '';
+      }
+    });
+
+    // Generate Resume
+    document.getElementById('generateResumeBtn').addEventListener('click', () => {
+      const name = document.getElementById('resName').value.trim();
+      const school = document.getElementById('resSchool').value.trim();
+      const major = document.getElementById('resMajor').value.trim();
+      const email = document.getElementById('resEmail').value.trim();
+
+      if (!name || !school || !major) {
+        Ganbu.Toast.warning('请填写姓名、学校和专业');
+        return;
+      }
+
+      Ganbu.Loading.show('AI 正在生成简历...');
+
+      setTimeout(() => {
+        Ganbu.Loading.hide();
+        document.getElementById('previewName').textContent = name;
+        document.getElementById('previewSchool').textContent = school;
+        document.getElementById('previewMajor').textContent = major;
+        document.getElementById('previewEmail').textContent = email || '未填写';
+
+        const preview = document.getElementById('resumePreview');
+        preview.classList.add('resume-preview--visible');
+        preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        Ganbu.Confetti.fire({ count: 30, origin: { x: 0.5, y: 0.3 } });
+      }, 2000);
+    });
+
+    /* ==================== Tab 2: STAR Method ==================== */
+    document.getElementById('starProject').addEventListener('change', (e) => {
+      const fields = document.getElementById('starFields');
+      const compare = document.getElementById('starCompare');
+      if (e.target.value) {
+        fields.style.display = 'block';
+        compare.classList.remove('star-compare--visible');
+        Ganbu.observeAnimations();
+      } else {
+        fields.style.display = 'none';
+      }
+    });
+
+    document.getElementById('starOptimizeBtn').addEventListener('click', () => {
+      const s = document.getElementById('starS').value.trim();
+      const t = document.getElementById('starT').value.trim();
+      const a = document.getElementById('starA').value.trim();
+      const r = document.getElementById('starR').value.trim();
+
+      if (!s || !t || !a || !r) {
+        Ganbu.Toast.warning('请填写完整的STAR内容');
+        return;
+      }
+
+      Ganbu.Loading.show('AI 正在优化改写...');
+
+      setTimeout(() => {
+        Ganbu.Loading.hide();
+
+        // Update before text with user input
+        document.getElementById('starBefore').textContent = `${s}\n${t}\n${a}\n${r}`;
+
+        const compare = document.getElementById('starCompare');
+        compare.classList.add('star-compare--visible');
+        compare.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        Ganbu.Toast.success('改写完成！');
+      }, 1800);
+    });
+
+    /* ==================== Tab 3: Mock Interview ==================== */
+    const interviewQuestions = {
+      behavior: [
+        '请先做一个简短的自我介绍吧',
+        '能说说你遇到过的最大挑战吗？你是怎么解决的？',
+        '为什么选择我们公司/这个岗位？',
+        '你觉得自己最大的优点和缺点是什么？',
+        '你对未来3年有什么规划？'
+      ],
+      tech: [
+        '请先做一个简短的自我介绍吧',
+        '请介绍一下你最熟悉的一个技术项目',
+        '你在项目中遇到过的最难的技术问题是什么？如何解决的？',
+        '你对XX技术栈有什么了解？为什么选择它？',
+        '如果让你设计一个XX系统，你会怎么考虑？'
+      ],
+      hr: [
+        '请先做一个简短的自我介绍吧',
+        '你期望的薪资范围是多少？',
+        '你能接受加班吗？如何看待工作与生活的平衡？',
+        '你还有什么想问我们的吗？',
+        '如果同时拿到多个offer，你会怎么选择？'
+      ]
+    };
+
+    let currentType = 'behavior';
+    let currentQuestionIndex = 0;
+    let interviewStarted = false;
+    let userAnswers = [];
+
+    const messagesContainer = document.getElementById('interviewMessages');
+    const interviewInput = document.getElementById('interviewInput');
+    const interviewSendBtn = document.getElementById('interviewSendBtn');
+    const interviewChat = document.getElementById('interviewChat');
+    const interviewInputArea = document.getElementById('interviewInputArea');
+    const feedbackReport = document.getElementById('feedbackReport');
+    const interviewStatus = document.getElementById('interviewStatus');
+    const interviewStatusText = document.getElementById('interviewStatusText');
+    const interviewProgress = document.getElementById('interviewProgress');
+
+    // Type selector
+    document.getElementById('interviewTypes').addEventListener('click', (e) => {
+      const btn = e.target.closest('.interview-type-btn');
+      if (!btn) return;
+
+      document.querySelectorAll('.interview-type-btn').forEach(b => b.classList.remove('interview-type-btn--active'));
+      btn.classList.add('interview-type-btn--active');
+      currentType = btn.dataset.type;
+
+      if (interviewStarted) {
+        Ganbu.Modal.show({
+          type: 'center',
+          title: '切换面试类型',
+          content: '切换类型将重新开始面试，当前进度不会保存。',
+          buttons: [
+            { text: '取消', type: 'outline', onClick: () => Ganbu.Modal.close() },
+            { text: '确定切换', type: 'primary', onClick: () => { Ganbu.Modal.close(); restartInterview(); } }
+          ]
+        });
+      }
+    });
+
+    function updateProgress() {
+      const questions = interviewQuestions[currentType];
+      let dots = '';
+      questions.forEach((_, i) => {
+        if (i < currentQuestionIndex) {
+          dots += '<div class="interview-progress__dot interview-progress__dot--done"></div>';
+        } else if (i === currentQuestionIndex) {
+          dots += '<div class="interview-progress__dot interview-progress__dot--current"></div>';
+        } else {
+          dots += '<div class="interview-progress__dot"></div>';
+        }
+      });
+      interviewProgress.innerHTML = dots;
+      interviewStatusText.textContent = `问题 ${currentQuestionIndex + 1} / ${questions.length}`;
+    }
+
+    function startInterview() {
+      interviewStarted = true;
+      currentQuestionIndex = 0;
+      userAnswers = [];
+      messagesContainer.innerHTML = '';
+      feedbackReport.classList.remove('feedback-report--visible');
+      feedbackReport.style.display = 'none';
+      interviewChat.style.display = 'flex';
+      interviewStatus.style.display = 'flex';
+      interviewInputArea.style.display = 'block';
+
+      updateProgress();
+
+      // Welcome message
+      const typeNames = { behavior: '行为面试', tech: '技术面试', hr: 'HR面试' };
+      Ganbu.chatHelper.addAIMessage(messagesContainer, `你好！我是敢步AI面试官，接下来将进行${typeNames[currentType]}模拟面试。请放松，就当是一次练习。准备好了我们就开始吧！`, () => {
+        setTimeout(() => {
+          askQuestion();
+        }, 500);
+      });
+    }
+
+    function askQuestion() {
+      const questions = interviewQuestions[currentType];
+      if (currentQuestionIndex >= questions.length) {
+        finishInterview();
+        return;
+      }
+
+      updateProgress();
+      const question = questions[currentQuestionIndex];
+      Ganbu.chatHelper.showTypingIndicator(messagesContainer);
+
+      setTimeout(() => {
+        Ganbu.chatHelper.hideTypingIndicator(messagesContainer);
+        Ganbu.chatHelper.addAIMessage(messagesContainer, question);
+      }, 1000);
+    }
+
+    function handleUserAnswer() {
+      const text = interviewInput.value.trim();
+      if (!text) return;
+
+      interviewInput.value = '';
+      interviewInput.style.height = '40px';
+      Ganbu.chatHelper.addUserMessage(messagesContainer, text);
+      userAnswers.push(text);
+
+      // Show typing then next question
+      Ganbu.chatHelper.showTypingIndicator(messagesContainer);
+      currentQuestionIndex++;
+
+      setTimeout(() => {
+        Ganbu.chatHelper.hideTypingIndicator(messagesContainer);
+
+        if (currentQuestionIndex < interviewQuestions[currentType].length) {
+          // Brief feedback then next question
+          const feedbacks = [
+            '嗯，回答得不错。我们来看下一个问题。',
+            '好的，了解了。继续下一题。',
+            '收到，你的回答很有参考价值。下一题。',
+            '好的，谢谢你的分享。我们继续。'
+          ];
+          const fb = feedbacks[Math.floor(Math.random() * feedbacks.length)];
+          Ganbu.chatHelper.addAIMessage(messagesContainer, fb, () => {
+            setTimeout(askQuestion, 500);
+          });
+        } else {
+          // All done
+          Ganbu.chatHelper.addAIMessage(messagesContainer, '面试结束了！你表现得很棒。让我为你生成一份面试反馈报告...', () => {
+            setTimeout(showFeedbackReport, 800);
+          });
+        }
+      }, 1200);
+    }
+
+    function showFeedbackReport() {
+      interviewChat.style.display = 'none';
+      feedbackReport.style.display = 'block';
+      feedbackReport.classList.add('feedback-report--visible');
+      interviewStatus.style.display = 'none';
+
+      // Animate scores
+      const totalScore = 72 + Math.floor(Math.random() * 16); // 72-87
+      const logic = 70 + Math.floor(Math.random() * 20);
+      const fluency = 65 + Math.floor(Math.random() * 25);
+      const relevance = 75 + Math.floor(Math.random() * 20);
+      const confidence = 60 + Math.floor(Math.random() * 30);
+
+      setTimeout(() => {
+        Ganbu.animateNumber(document.getElementById('scoreValue'), totalScore, { duration: 1200 });
+        Ganbu.animateNumber(document.getElementById('dimLogic'), logic, { duration: 1000, suffix: '/100' });
+        Ganbu.animateNumber(document.getElementById('dimFluency'), fluency, { duration: 1000, suffix: '/100' });
+        Ganbu.animateNumber(document.getElementById('dimRelevance'), relevance, { duration: 1000, suffix: '/100' });
+        Ganbu.animateNumber(document.getElementById('dimConfidence'), confidence, { duration: 1000, suffix: '/100' });
+
+        setTimeout(() => {
+          document.getElementById('dimLogicBar').style.width = logic + '%';
+          document.getElementById('dimFluencyBar').style.width = fluency + '%';
+          document.getElementById('dimRelevanceBar').style.width = relevance + '%';
+          document.getElementById('dimConfidenceBar').style.width = confidence + '%';
+        }, 200);
+      }, 300);
+
+      Ganbu.Confetti.fire({ count: 40, origin: { x: 0.5, y: 0.2 } });
+    }
+
+    window.restartInterview = function() {
+      feedbackReport.classList.remove('feedback-report--visible');
+      feedbackReport.style.display = 'none';
+      startInterview();
+    };
+
+    // Send button
+    interviewSendBtn.addEventListener('click', handleUserAnswer);
+    interviewInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleUserAnswer();
+      }
+    });
+
+    // Auto-resize textarea
+    interviewInput.addEventListener('input', () => {
+      interviewInput.style.height = '40px';
+      interviewInput.style.height = Math.min(interviewInput.scrollHeight, 120) + 'px';
+    });
+
+    // Auto-start interview when tab is active
+    function initInterview() {
+      // Start interview automatically
+      setTimeout(startInterview, 500);
+    }
+
+    // Track when tab 2 becomes active
+    const tabObserver = new MutationObserver(() => {
+      const tab2 = document.getElementById('tabPanel2');
+      if (tab2 && tab2.classList.contains('tab-panel--active') && !interviewStarted) {
+        initInterview();
+      }
+    });
+
+    tabs.forEach(tab => {
+      tabObserver.observe(tab, { attributes: true, attributeFilter: ['class'] });
+    });
+
+    /* ==================== Init ==================== */
+    Ganbu.PageTransition.init();
+    Ganbu.observeAnimations();
+
+  })();
+  </script>
+</body>
+</html>

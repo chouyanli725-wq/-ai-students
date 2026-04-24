@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>大学生AI求职助手 - 大二探索期</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="home.css">
+  <style>
+    /* ===== 大二探索期首页专属样式 ===== */
+
+    /* 探索期主题色覆盖 */
+    .tab-item.active { color: #FF9500; }
+
+    /* Hero 呼吸光效 */
+    @keyframes heroBreath {
+      0%, 100% { box-shadow: 0 4px 20px rgba(255,149,0,0.3); }
+      50% { box-shadow: 0 4px 32px rgba(255,149,0,0.55); }
+    }
+    .hero-card.breathing {
+      animation: heroBreath 3s ease-in-out infinite;
+    }
+
+    /* 探索进度卡片增强 */
+    .explore-card .explore-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 8px;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .explore-status.active {
+      background: rgba(255,149,0,0.12);
+      color: #FF9500;
+    }
+    .explore-status.idle {
+      background: #F2F2F7;
+      color: #8E8E93;
+    }
+    .explore-card .progress-bar {
+      margin-top: 10px;
+      height: 6px;
+    }
+    .explore-card .progress-fill {
+      background: linear-gradient(90deg, #FF9500, #FFAD33);
+    }
+
+    /* 轻实践卡片图标背景色 */
+    .practice-icon.orange { background: rgba(255,149,0,0.12); }
+    .practice-icon.blue { background: #EEF1FE; }
+    .practice-icon.green { background: rgba(52,199,89,0.12); }
+
+    /* 案例头像 */
+    .case-avatar.zhang { background: linear-gradient(135deg, #4F6EF7, #7B93FA); }
+    .case-avatar.li { background: linear-gradient(135deg, #FF9500, #FFAD33); }
+
+    /* Bottom Sheet 实践详情 */
+    .practice-detail-section { margin-bottom: 16px; }
+    .practice-detail-section h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1C1C1E;
+      margin-bottom: 6px;
+    }
+    .practice-detail-section p {
+      font-size: 13px;
+      color: #636366;
+      line-height: 1.6;
+    }
+    .practice-detail-steps {
+      list-style: none;
+      padding: 0;
+    }
+    .practice-detail-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: 13px;
+      color: #3A3A3C;
+    }
+    .practice-detail-steps .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255,149,0,0.12);
+      color: #FF9500;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-join-task {
+      background: linear-gradient(135deg, #FF9500 0%, #E68600 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(255,149,0,0.3);
+    }
+    .btn-join-task:hover {
+      box-shadow: 0 6px 16px rgba(255,149,0,0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast 容器由 common.js 自动创建 -->
+
+  <div class="page">
+    <div class="container">
+
+      <!-- ===== 1. 欢迎头部 ===== -->
+      <div class="welcome-header" data-animate>
+        <div class="welcome-row">
+          <div class="welcome-text">
+            <h2>Hi 同学，今天想探索什么？</h2>
+            <p>
+              <span class="header-badge orange">探索期</span>
+            </p>
+          </div>
+          <a href="profile.html" class="welcome-avatar" title="个人中心">
+            👤
+          </a>
+        </div>
+      </div>
+
+      <!-- ===== 2. Hero 卡片 ===== -->
+      <div class="hero-card orange breathing" data-animate onclick="navigateTo('assessment.html')">
+        <div class="hero-card-icon">🔍</div>
+        <h3>3分钟，找到适合你的方向</h3>
+        <p>基于兴趣+能力+价值观，AI推荐3-5个探索方向</p>
+        <button class="btn" onclick="event.stopPropagation(); navigateTo('assessment.html')">开始测评</button>
+      </div>
+
+      <!-- ===== 3. 探索进度区 ===== -->
+      <div class="section" data-animate>
+        <div class="section-header">
+          <h3 class="section-title">探索进度</h3>
+          <a href="javascript:void(0)" class="section-more" onclick="Toast.info('全部探索方向即将开放')">查看全部 &gt;</a>
+        </div>
+        <div class="scroll-x">
+          <!-- 产品经理 -->
+          <div class="explore-card" onclick="Toast.info('正在进入岗位体验...')">
+            <div class="explore-card-icon">📦</div>
+            <div class="explore-card-name">产品经理</div>
+            <div class="explore-card-progress">进度 2/5</div>
+            <span class="explore-status active">● 探索中</span>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 40%"></div>
+            </div>
+          </div>
+          <!-- 运营 -->
+          <div class="explore-card" onclick="Toast.info('正在进入岗位体验...')">
+            <div class="explore-card-icon">📣</div>
+            <div class="explore-card-name">运营</div>
+            <div class="explore-card-progress">进度 0/5</div>
+            <span class="explore-status idle">○ 未开始</span>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+          <!-- 市场营销 -->
+          <div class="explore-card" onclick="Toast.info('正在进入岗位体验...')">
+            <div class="explore-card-icon">🎯</div>
+            <div class="explore-card-name">市场营销</div>
+            <div class="explore-card-progress">进度 0/5</div>
+            <span class="explore-status idle">○ 未开始</span>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 4. 轻实践推荐区 ===== -->
+      <div class="section" data-animate>
+        <div class="section-header">
+          <div>
+            <h3 class="section-title">轻实践推荐</h3>
+            <p style="font-size: 13px; color: #8E8E93; margin-top: 2px;">2-3天可完成，低成本试错</p>
+          </div>
+        </div>
+
+        <!-- 竞品分析报告 -->
+        <div class="practice-card" onclick="showPracticeDetail(0)">
+          <div class="practice-icon orange">📊</div>
+          <div class="practice-info">
+            <div class="practice-name">做一份竞品分析报告</div>
+            <div class="practice-desc">了解产品经理日常</div>
+            <div class="practice-tags">
+              <span class="tag tag-warning">2天</span>
+              <span class="tag tag-gray">零门槛</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 采访从业者 -->
+        <div class="practice-card" onclick="showPracticeDetail(1)">
+          <div class="practice-icon blue">🎤</div>
+          <div class="practice-info">
+            <div class="practice-name">采访一位从业者</div>
+            <div class="practice-desc">真实感受岗位日常</div>
+            <div class="practice-tags">
+              <span class="tag tag-primary">1天</span>
+              <span class="tag tag-success">有趣</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 画产品原型 -->
+        <div class="practice-card" onclick="showPracticeDetail(2)">
+          <div class="practice-icon green">✏️</div>
+          <div class="practice-info">
+            <div class="practice-name">画一个产品原型</div>
+            <div class="practice-desc">体验设计思维</div>
+            <div class="practice-tags">
+              <span class="tag tag-warning">3天</span>
+              <span class="tag tag-info">入门</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 5. 学长学姐案例区 ===== -->
+      <div class="section" data-animate>
+        <div class="section-header">
+          <h3 class="section-title">学长学姐说</h3>
+        </div>
+
+        <div class="case-card" onclick="Toast.info('案例详情即将上线')">
+          <div class="case-avatar zhang">👨‍💻</div>
+          <div class="case-info">
+            <div class="case-name">张学长 · 计算机专业</div>
+            <div class="case-detail">计算机专业 → 产品经理（字节跳动）</div>
+          </div>
+          <span style="color: #C7C7CC; font-size: 18px;">›</span>
+        </div>
+
+        <div class="case-card" onclick="Toast.info('案例详情即将上线')">
+          <div class="case-avatar li">👩‍💼</div>
+          <div class="case-info">
+            <div class="case-name">李学姐 · 金融专业</div>
+            <div class="case-detail">金融专业 → 用户研究（腾讯）</div>
+          </div>
+          <span style="color: #C7C7CC; font-size: 18px;">›</span>
+        </div>
+      </div>
+
+    </div><!-- /.container -->
+  </div><!-- /.page -->
+
+  <!-- ===== 6. 底部 Tab 栏 ===== -->
+  <nav class="tab-bar">
+    <a href="home-sophomore.html" class="tab-item active">
+      <span class="tab-icon">🏠</span>
+      <span class="tab-label">首页</span>
+    </a>
+    <a href="jd-translator.html" class="tab-item">
+      <span class="tab-icon">📋</span>
+      <span class="tab-label">探索</span>
+    </a>
+    <a href="task-management.html" class="tab-item">
+      <span class="tab-icon">✅</span>
+      <span class="tab-label">任务</span>
+    </a>
+    <a href="profile.html" class="tab-item">
+      <span class="tab-icon">👤</span>
+      <span class="tab-label">我的</span>
+    </a>
+  </nav>
+
+  <script src="common.js"></script>
+  <script>
+    // ===== 轻实践详情数据 =====
+    const practiceData = [
+      {
+        title: '做一份竞品分析报告',
+        icon: '📊',
+        desc: '选择2-3款同类产品，从功能、用户体验、商业模式等维度进行对比分析，输出一份完整的竞品分析报告。',
+        steps: [
+          '选择一个你感兴趣的产品领域（如社交、工具、电商）',
+          '挑选2-3款代表性产品进行深度体验',
+          '从功能、UI、用户评价、商业模式等维度整理对比',
+          '撰写分析报告，提出你的改进建议'
+        ],
+        tags: ['2天', '零门槛', '产出物']
+      },
+      {
+        title: '采访一位从业者',
+        icon: '🎤',
+        desc: '找到一位在你感兴趣方向工作的学长学姐或从业者，进行一次30分钟的深度访谈，了解真实的岗位日常。',
+        steps: [
+          '确定你想了解的岗位方向',
+          '通过校友群、领英等渠道找到合适的采访对象',
+          '准备5-8个核心问题（日常、挑战、成长路径等）',
+          '整理采访记录，提炼关键收获'
+        ],
+        tags: ['1天', '有趣', '社交']
+      },
+      {
+        title: '画一个产品原型',
+        icon: '✏️',
+        desc: '针对一个你发现的问题或需求，用Figma或纸笔设计一个简单的产品原型，体验从0到1的设计思维过程。',
+        steps: [
+          '观察生活中发现一个可以改进的问题',
+          '定义目标用户和核心需求',
+          '画出用户流程图和关键页面草图',
+          '用Figma制作可交互的高保真原型'
+        ],
+        tags: ['3天', '入门', '设计']
+      }
+    ];
+
+    // ===== 显示轻实践 Bottom Sheet =====
+    function showPracticeDetail(index) {
+      const data = practiceData[index];
+      const stepsHtml = data.steps.map((step, i) =>
+        `<li><span class="step-num">${i + 1}</span><span>${step}</span></li>`
+      ).join('');
+      const tagsHtml = data.tags.map(tag =>
+        `<span class="tag tag-warning">${tag}</span>`
+      ).join('');
+
+      Modal.show({
+        title: data.icon + ' ' + data.title,
+        content: `
+          <div class="practice-detail-section">
+            <h4>实践简介</h4>
+            <p>${data.desc}</p>
+          </div>
+          <div class="practice-detail-section">
+            <h4>实践步骤</h4>
+            <ul class="practice-detail-steps">${stepsHtml}</ul>
+          </div>
+          <div class="practice-detail-section" style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${tagsHtml}
+          </div>
+        `,
+        buttons: [
+          {
+            text: '加入任务',
+            class: 'btn-join-task btn-block',
+            action: `addTask(${index})`
+          }
+        ],
+        onClose: null
+      });
+    }
+
+    // ===== 添加任务 =====
+    function addTask(index) {
+      Modal.close();
+      const name = practiceData[index].title;
+      // 存入 localStorage
+      const tasks = Store.get('tasks', []);
+      if (!tasks.find(t => t.name === name)) {
+        tasks.push({ name: name, status: 'pending', addedAt: Date.now() });
+        Store.set('tasks', tasks);
+      }
+      Toast.success('已加入任务列表：' + name);
+    }
+
+    // ===== Tab 栏切换动画 =====
+    document.querySelectorAll('.tab-item').forEach(tab => {
+      tab.addEventListener('click', function(e) {
+        // 如果是当前页则不处理
+        if (this.classList.contains('active')) return;
+        // 移除所有 active
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+        // 添加 active 动画
+        this.classList.add('active');
+        this.querySelector('.tab-icon').style.transform = 'scale(1.2)';
+        setTimeout(() => {
+          this.querySelector('.tab-icon').style.transform = '';
+        }, 200);
+      });
+    });
+  </script>
+
+</body>
+</html>

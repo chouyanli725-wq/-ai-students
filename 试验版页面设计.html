@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>敢步 - AI 求职陪伴助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#7C3AED',
+                        accent: '#EC4899',
+                        neutral: '#1F2937',
+                        'neutral-light': '#F3F4F6',
+                        'neutral-dark': '#111827',
+                        success: '#10B981',
+                        warning: '#F59E0B',
+                        error: '#EF4444',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Poppins', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            }
+            .bg-gradient-card {
+                background: linear-gradient(145deg, #f8fafc 0%, #ffffff 100%);
+            }
+            .shadow-soft {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 主容器 -->
+    <div class="flex h-screen overflow-hidden">
+        <!-- 左侧导航 -->
+        <div class="w-16 bg-white shadow-md flex flex-col items-center py-6 space-y-8">
+            <div class="w-10 h-10 bg-gradient-primary rounded-full flex items-center justify-center">
+                <span class="text-white font-bold text-lg">敢</span>
+            </div>
+            <div class="flex flex-col space-y-6">
+                <a href="#" class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary">
+                    <i class="fa fa-comment"></i>
+                </a>
+                <a href="#" class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors">
+                    <i class="fa fa-briefcase"></i>
+                </a>
+                <a href="#" class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors">
+                    <i class="fa fa-file-text-o"></i>
+                </a>
+                <a href="#" class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors">
+                    <i class="fa fa-graduation-cap"></i>
+                </a>
+                <a href="#" class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors">
+                    <i class="fa fa-user"></i>
+                </a>
+            </div>
+            <div class="mt-auto">
+                <button class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors">
+                    <i class="fa fa-cog"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 中央聊天区域 -->
+        <div class="flex-1 flex flex-col bg-gray-50 overflow-hidden">
+            <!-- 聊天头部 -->
+            <div class="bg-white shadow-sm px-6 py-4 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-xl font-bold text-neutral">敢步</h1>
+                        <p class="text-sm text-gray-500">AI 求职陪伴助手</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                            <i class="fa fa-plus mr-2"></i> 新对话
+                        </button>
+                        <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                            <i class="fa fa-user text-gray-500"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 聊天内容 -->
+            <div class="flex-1 overflow-y-auto scrollbar-hide p-6 space-y-6" id="chat-container">
+                <!-- 欢迎消息 -->
+                <div class="flex items-start space-x-4 animate-fade-in">
+                    <div class="w-10 h-10 bg-gradient-primary rounded-full flex-shrink-0 flex items-center justify-center">
+                        <i class="fa fa-robot text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="bg-white rounded-2xl p-4 shadow-soft max-w-3xl">
+                            <p class="text-gray-700">嗨，我是你的AI求职陪伴教练小步！不用填任何信息，我们就像朋友一样聊聊。你现在最大的感受是什么？</p>
+                        </div>
+                        <div class="mt-2 flex space-x-2">
+                            <button class="px-4 py-2 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-gray-200 transition-colors">我不知道自己适合什么</button>
+                            <button class="px-4 py-2 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-gray-200 transition-colors">我对未来感到焦虑</button>
+                            <button class="px-4 py-2 bg-gray-100 rounded-full text-sm text-gray-700 hover:bg-gray-200 transition-colors">我想了解更多职业方向</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 用户消息 -->
+                <div class="flex items-start justify-end space-x-4 animate-fade-in">
+                    <div class="flex-1 max-w-3xl">
+                        <div class="bg-primary/10 rounded-2xl p-4 shadow-soft text-right">
+                            <p class="text-gray-700">我不知道自己适合什么，感觉很迷茫</p>
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 bg-gray-200 rounded-full flex-shrink-0 flex items-center justify-center">
+                        <i class="fa fa-user text-gray-500"></i>
+                    </div>
+                </div>
+
+                <!-- AI消息 + 测评卡片 -->
+                <div class="flex items-start space-x-4 animate-fade-in">
+                    <div class="w-10 h-10 bg-gradient-primary rounded-full flex-shrink-0 flex items-center justify-center">
+                        <i class="fa fa-robot text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="bg-white rounded-2xl p-4 shadow-soft max-w-3xl">
+                            <p class="text-gray-700">这种感觉很正常，很多人都会经历。我可以帮你做一个快速的职业性格测评，了解一下你的兴趣和优势，这样我们就能一起找到适合你的方向。</p>
+                        </div>
+
+                        <!-- 测评卡片 -->
+                        <div class="mt-4 bg-white rounded-2xl shadow-soft p-6 max-w-2xl animate-slide-up">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-bold text-lg text-neutral">职业性格快速诊断</h3>
+                                    <p class="text-sm text-gray-500">了解你的兴趣倾向和性格特质</p>
+                                </div>
+                                <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                                    <i class="fa fa-lightbulb-o text-primary"></i>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 mb-4">这个测评会帮助我们更好地了解你，只需要回答几个简单的问题。</p>
+                            <div class="space-y-3 mb-6">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center">
+                                        <span class="text-primary font-medium">1</span>
+                                    </div>
+                                    <p class="text-gray-700">了解你的职业兴趣倾向</p>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center">
+                                        <span class="text-primary font-medium">2</span>
+                                    </div>
+                                    <p class="text-gray-700">分析你的人格类型特点</p>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center">
+                                        <span class="text-primary font-medium">3</span>
+                                    </div>
+                                    <p class="text-gray-700">探索你的职业价值观</p>
+                                </div>
+                            </div>
+                            <button class="w-full py-3 bg-gradient-primary text-white rounded-lg font-medium hover:opacity-90 transition-opacity flex items-center justify-center">
+                                <i class="fa fa-play-circle mr-2"></i> 开始测评
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 聊天输入 -->
+            <div class="bg-white border-t border-gray-200 p-4">
+                <div class="flex items-center space-x-2">
+                    <button class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors">
+                        <i class="fa fa-paperclip"></i>
+                    </button>
+                    <input type="text" placeholder="输入你的想法..." class="flex-1 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/50">
+                    <button class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white hover:bg-primary/90 transition-colors">
+                        <i class="fa fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧职业画布 -->
+        <div class="w-80 bg-white shadow-md border-l border-gray-200 flex flex-col">
+            <!-- 画布头部 -->
+            <div class="p-4 border-b border-gray-200">
+                <h2 class="font-bold text-lg text-neutral">职业画布</h2>
+                <p class="text-sm text-gray-500">你的职业档案</p>
+            </div>
+
+            <!-- 职业画像 -->
+            <div class="p-4 space-y-4 overflow-y-auto flex-1">
+                <!-- 测评结果卡片 -->
+                <div class="bg-neutral-light rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-semibold text-neutral">测评结果</h3>
+                        <span class="text-xs text-gray-500">待完成</span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">霍兰德职业兴趣</span>
+                            <span class="text-xs text-gray-500">未测评</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">MBTI人格类型</span>
+                            <span class="text-xs text-gray-500">未测评</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">职业价值观</span>
+                            <span class="text-xs text-gray-500">未测评</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 求职目标 -->
+                <div class="bg-neutral-light rounded-xl p-4">
+                    <h3 class="font-semibold text-neutral mb-3">求职目标</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">目标岗位</span>
+                            <span class="text-xs text-gray-500">未设置</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">目标行业</span>
+                            <span class="text-xs text-gray-500">未设置</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">目标城市</span>
+                            <span class="text-xs text-gray-500">未设置</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 简历进度 -->
+                <div class="bg-neutral-light rounded-xl p-4">
+                    <h3 class="font-semibold text-neutral mb-3">简历进度</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm text-gray-600">基本信息</span>
+                                <span class="text-xs text-gray-500">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-primary h-2 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm text-gray-600">教育背景</span>
+                                <span class="text-xs text-gray-500">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-primary h-2 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm text-gray-600">项目经历</span>
+                                <span class="text-xs text-gray-500">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-primary h-2 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 行动清单 -->
+                <div class="bg-neutral-light rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-semibold text-neutral">今日行动</h3>
+                        <button class="text-xs text-primary hover:underline">查看全部</button>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex items-center space-x-2">
+                            <input type="checkbox" class="w-4 h-4 text-primary rounded border-gray-300 focus:ring-primary">
+                            <span class="text-sm text-gray-600">完成职业性格测评</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <input type="checkbox" class="w-4 h-4 text-primary rounded border-gray-300 focus:ring-primary">
+                            <span class="text-sm text-gray-600">探索3个感兴趣的职业方向</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <input type="checkbox" class="w-4 h-4 text-primary rounded border-gray-300 focus:ring-primary">
+                            <span class="text-sm text-gray-600">分析1个目标岗位的JD</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 画布底部 -->
+            <div class="p-4 border-t border-gray-200">
+                <button class="w-full py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors">
+                    <i class="fa fa-refresh mr-2"></i> 刷新画布
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 测评模态框 -->
+    <div id="assessment-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[80vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="font-bold text-xl text-neutral">职业性格测评</h3>
+                <button id="close-modal" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
+                    <i class="fa fa-times text-gray-500"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="mb-6">
+                    <h4 class="font-semibold text-lg text-neutral mb-2">霍兰德职业兴趣测评</h4>
+                    <p class="text-gray-600 mb-4">请根据你的真实感受，对以下场景进行评分：</p>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-neutral-light rounded-lg p-4">
+                            <p class="text-gray-700 mb-3">🧪 在实验室里做实验，探索未知的科学问题</p>
+                            <div class="flex justify-between">
+                                <button class="px-3 py-1 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">非常不喜欢</button>
+                                <button class="px-3 py-1 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">不太喜欢</button>
+                                <button class="px-3 py-1 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">一般</button>
+                                <button class="px-3 py-1 bg-primary text-white rounded-full text-xs hover:bg-primary/90 transition-colors">比较喜欢</button>
+                                <button class="px-3 py-1 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">非常喜欢</button>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-neutral-light rounded-lg p-4">
+                            <p class="text-gray-700 mb-3">🎨 设计一个新产品的视觉效果，创造独特的用户体验</p>
+                            <div class="flex justify-between">
+                                <button class="px-3 py-1 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">非常不喜欢</button>
+                                <button class="px-3 py-1 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">不太喜欢</button>
+                                <button class="px-3 py-1 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">一般</button>
+                                <button class="px-3 py-1 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">比较喜欢</button>
+                                <button class="px-3 py-1 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">非常喜欢</button>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-neutral-light rounded-lg p-4">
+                            <p class="text-gray-700 mb-3">👥 组织一场团队活动，协调大家的分工和进度</p>
+                            <div class="flex justify-between">
+                                <button class="px-3 py-1 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">非常不喜欢</button>
+                                <button class="px-3 py-1 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">不太喜欢</button>
+                                <button class="px-3 py-1 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">一般</button>
+                                <button class="px-3 py-1 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">比较喜欢</button>
+                                <button class="px-3 py-1 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">非常喜欢</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between">
+                    <button class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300 transition-colors">
+                        上一题
+                    </button>
+                    <button class="px-6 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors">
+                        下一题
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 等待DOM加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            // 开始对话式测评
+            const startAssessmentBtn = document.querySelector('button:nth-of-type(2)');
+            if (startAssessmentBtn) {
+                startAssessmentBtn.addEventListener('click', function() {
+                    // 显示开始测评的AI消息
+                    addAIMessage('好的，让我们开始一个简单的职业测评，帮助你更好地了解自己。我们会通过几个问题来探索你的职业性格和求职准备情况。');
+                    
+                    // 延迟显示第一个测评问题
+                    setTimeout(() => {
+                        const firstQuestion = {
+                            question: '当你面对一个完全没接触过的课题，你倾向于：',
+                            options: ['A. 找人合作，分工解决', 'B. 自己先查资料，摸清脉络']
+                        };
+                        addDiagnosticCard(
+                            firstQuestion.question,
+                            firstQuestion.options,
+                            'personality',
+                            1,
+                            3
+                        );
+                    }, 1000);
+                });
+            }
+
+            // 关闭测评模态框
+            const closeModalBtn = document.getElementById('close-modal');
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', function() {
+                    document.getElementById('assessment-modal').classList.add('hidden');
+                });
+            }
+
+            // 快捷回复按钮
+            const quickReplyBtns = document.querySelectorAll('.mt-2.flex.space-x-2 button');
+            quickReplyBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const message = this.textContent.trim();
+                    addUserMessage(message);
+                    // 模拟AI回复
+                    setTimeout(() => {
+                        addAIMessage('谢谢你的分享！让我们一起探索这个问题，我会陪伴你找到答案。');
+                    }, 1000);
+                });
+            });
+
+            // 发送按钮
+            const sendBtn = document.querySelector('button:nth-of-type(3)');
+            if (sendBtn) {
+                sendBtn.addEventListener('click', function() {
+                    const input = document.querySelector('input[type="text"]');
+                    const message = input.value.trim();
+                    if (message) {
+                        addUserMessage(message);
+                        input.value = '';
+                        // 模拟AI回复
+                        setTimeout(() => {
+                            addAIMessage('谢谢你的问题！我正在为你分析，稍等片刻...');
+                        }, 1000);
+                    }
+                });
+            }
+
+            // 输入框回车发送
+            const input = document.querySelector('input[type="text"]');
+            if (input) {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        const message = this.value.trim();
+                        if (message) {
+                            addUserMessage(message);
+                            this.value = '';
+                            // 模拟AI回复
+                            setTimeout(() => {
+                                addAIMessage('谢谢你的问题！我正在为你分析，稍等片刻...');
+                            }, 1000);
+                        }
+                    }
+                });
+            }
+
+            // 测评选项按钮
+            const assessmentOptions = document.querySelectorAll('#assessment-modal button:not(#close-modal)');
+            assessmentOptions.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 移除同组其他按钮的选中状态
+                    const parent = this.parentElement;
+                    const siblings = parent.querySelectorAll('button');
+                    siblings.forEach(sibling => {
+                        sibling.classList.remove('bg-primary', 'text-white');
+                        sibling.classList.add('bg-gray-200', 'text-gray-700');
+                    });
+                    // 添加当前按钮的选中状态
+                    this.classList.remove('bg-gray-200', 'text-gray-700');
+                    this.classList.add('bg-primary', 'text-white');
+                });
+            });
+
+            // 测评导航按钮
+            const prevBtn = document.querySelector('#assessment-modal button:nth-of-type(1)');
+            if (prevBtn) {
+                prevBtn.addEventListener('click', function() {
+                    alert('上一题');
+                });
+            }
+
+            const nextBtn = document.querySelector('#assessment-modal button:nth-of-type(2)');
+            if (nextBtn) {
+                nextBtn.addEventListener('click', function() {
+                    alert('下一题');
+                });
+            }
+
+            // 左侧导航按钮
+            const navBtns = document.querySelectorAll('.flex.flex-col.space-y-6 a');
+            navBtns.forEach((btn, index) => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    // 移除所有导航按钮的激活状态
+                    navBtns.forEach(b => {
+                        b.classList.remove('bg-primary/10', 'text-primary');
+                        b.classList.add('bg-gray-100', 'text-gray-500');
+                    });
+                    // 添加当前按钮的激活状态
+                    this.classList.remove('bg-gray-100', 'text-gray-500');
+                    this.classList.add('bg-primary/10', 'text-primary');
+                });
+            });
+
+            // 新对话按钮
+            const newChatBtn = document.querySelector('.bg-primary.text-white');
+            if (newChatBtn) {
+                newChatBtn.addEventListener('click', function() {
+                    alert('开始新对话');
+                });
+            }
+
+            // 刷新画布按钮
+            const refreshBtn = document.querySelector('.fa-refresh').parentElement;
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', function() {
+                    alert('刷新画布');
+                });
+            }
+
+            // 查看全部行动按钮
+            const viewAllBtn = document.querySelector('.text-xs.text-primary');
+            if (viewAllBtn) {
+                viewAllBtn.addEventListener('click', function() {
+                    alert('查看全部行动');
+                });
+            }
+
+            // 辅助函数：添加用户消息
+            function addUserMessage(message) {
+                const chatContainer = document.getElementById('chat-container');
+                const messageHTML = `
+                    <div class="flex items-start justify-end space-x-4 animate-fade-in">
+                        <div class="flex-1 max-w-3xl">
+                            <div class="bg-primary/10 rounded-2xl p-4 shadow-soft text-right">
+                                <p class="text-gray-700">${message}</p>
+                            </div>
+                        </div>
+                        <div class="w-10 h-10 bg-gray-200 rounded-full flex-shrink-0 flex items-center justify-center">
+                            <i class="fa fa-user text-gray-500"></i>
+                        </div>
+                    </div>
+                `;
+                chatContainer.insertAdjacentHTML('beforeend', messageHTML);
+                // 滚动到底部
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+
+            // 辅助函数：添加AI消息
+            function addAIMessage(message) {
+                const chatContainer = document.getElementById('chat-container');
+                const messageHTML = `
+                    <div class="flex items-start space-x-4 animate-fade-in">
+                        <div class="w-10 h-10 bg-gradient-primary rounded-full flex-shrink-0 flex items-center justify-center">
+                            <i class="fa fa-robot text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="bg-white rounded-2xl p-4 shadow-soft max-w-3xl">
+                                <p class="text-gray-700">${message}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                chatContainer.insertAdjacentHTML('beforeend', messageHTML);
+                // 滚动到底部
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+
+            // 辅助函数：添加测评卡片
+            function addDiagnosticCard(question, options, testType, questionIndex, totalQuestions) {
+                const chatContainer = document.getElementById('chat-container');
+                const optionsHTML = options.map((opt, index) => 
+                    `<button class="w-full bg-indigo-50 border border-indigo-200 rounded-lg p-3 my-1 hover:bg-indigo-100 transition" data-option="${index}">${opt}</button>`
+                ).join('');
+                
+                const cardHTML = `
+                    <div class="flex items-start space-x-4 animate-fade-in">
+                        <div class="w-10 h-10 bg-gradient-primary rounded-full flex-shrink-0 flex items-center justify-center">
+                            <i class="fa fa-robot text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="bg-white rounded-2xl p-4 shadow-soft max-w-3xl">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-semibold text-neutral">${testType === 'personality' ? '职业性格测评' : '求职准备度诊断'}</h3>
+                                    <span class="text-xs text-gray-500">${questionIndex}/${totalQuestions}</span>
+                                </div>
+                                <p class="text-gray-700 mb-4">${question}</p>
+                                <div class="space-y-2">
+                                    ${optionsHTML}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                chatContainer.insertAdjacentHTML('beforeend', cardHTML);
+                // 滚动到底部
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+                
+                // 添加选项点击事件
+                setTimeout(() => {
+                    const optionButtons = document.querySelectorAll('.bg-indigo-50');
+                    optionButtons.forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const selectedOption = parseInt(this.getAttribute('data-option'));
+                            handleTestOptionSelection(testType, questionIndex, selectedOption, options[selectedOption]);
+                        });
+                    });
+                }, 100);
+            }
+
+            // 处理测评选项选择
+            let testData = {
+                personality: [],
+                readiness: []
+            };
+            
+            function handleTestOptionSelection(testType, questionIndex, selectedOption, optionText) {
+                // 记录选择
+                testData[testType].push(selectedOption);
+                
+                // 显示用户选择
+                addUserMessage(optionText);
+                
+                // 生成即时反馈
+                let feedback = '';
+                if (testType === 'personality') {
+                    switch(questionIndex) {
+                        case 1:
+                            feedback = selectedOption === 0 ? 
+                                '原来你比较倾向与人合作，这在团队协作中是个很大的优势！很多岗位如产品经理、运营等都非常看重团队协作能力。' : 
+                                '你更倾向独立解决问题，这说明你有较强的自主能力和学习能力，适合需要深度思考的岗位。';
+                            break;
+                        case 2:
+                            feedback = selectedOption === 0 ? 
+                                '你更喜欢结构化的工作，注重细节和规则，这在需要严谨性的岗位中很有优势，比如财务、数据分析等。' : 
+                                '你喜欢灵活多变的工作，追求创新和挑战，适合创意类或创业型岗位。';
+                            break;
+                        case 3:
+                            feedback = selectedOption === 0 ? 
+                                '你更注重个人成长和学习机会，这是非常积极的职业态度，会帮助你在职业发展中不断进步。' : 
+                                '你更看重工作与生活的平衡，这是很健康的职业价值观，有助于长期的职业可持续发展。';
+                            break;
+                    }
+                } else if (testType === 'readiness') {
+                    switch(questionIndex) {
+                        case 1:
+                            feedback = selectedOption === 0 ? 
+                                '职业方向不明确是很常见的问题，很多人都经历过这个阶段。我们可以通过探索不同的岗位来找到适合你的方向。' : 
+                                '投递没有回音可能是简历或求职策略的问题，我们可以一起分析并优化。';
+                            break;
+                        case 2:
+                            feedback = selectedOption === 0 ? 
+                                '简历是求职的第一步，一份好的简历能让你在众多应聘者中脱颖而出。' : 
+                                '面试准备确实需要时间和技巧，我们可以通过模拟面试来提高你的面试能力。';
+                            break;
+                    }
+                }
+                
+                // 显示AI反馈
+                addAIMessage(feedback);
+                
+                // 继续下一题或完成测评
+                if (testType === 'personality' && questionIndex < 3) {
+                    // 继续性格测评
+                    setTimeout(() => {
+                        const personalityQuestions = [
+                            {
+                                question: '当你面对一个完全没接触过的课题，你倾向于：',
+                                options: ['A. 找人合作，分工解决', 'B. 自己先查资料，摸清脉络']
+                            },
+                            {
+                                question: '你更喜欢哪种工作环境：',
+                                options: ['A. 结构化、有明确规则和流程', 'B. 灵活多变、需要不断创新']
+                            },
+                            {
+                                question: '在选择工作时，你更看重：',
+                                options: ['A. 个人成长和学习机会', 'B. 工作与生活的平衡']
+                            }
+                        ];
+                        addDiagnosticCard(
+                            personalityQuestions[questionIndex].question,
+                            personalityQuestions[questionIndex].options,
+                            'personality',
+                            questionIndex + 1,
+                            3
+                        );
+                    }, 1000);
+                } else if (testType === 'personality' && questionIndex === 3) {
+                    // 性格测评完成，开始准备度诊断
+                    setTimeout(() => {
+                        addAIMessage('性格测评已完成，接下来我们来了解一下你的求职准备情况。');
+                        setTimeout(() => {
+                            const readinessQuestions = [
+                                {
+                                    question: '现在的焦虑主要是因为：',
+                                    options: ['A. 不知道投什么岗', 'B. 投了没回音']
+                                },
+                                {
+                                    question: '你觉得自己在求职过程中最需要提升的是：',
+                                    options: ['A. 简历优化', 'B. 面试技巧']
+                                }
+                            ];
+                            addDiagnosticCard(
+                                readinessQuestions[0].question,
+                                readinessQuestions[0].options,
+                                'readiness',
+                                1,
+                                2
+                            );
+                        }, 1000);
+                    }, 1000);
+                } else if (testType === 'readiness' && questionIndex < 2) {
+                    // 继续准备度诊断
+                    setTimeout(() => {
+                        const readinessQuestions = [
+                            {
+                                question: '现在的焦虑主要是因为：',
+                                options: ['A. 不知道投什么岗', 'B. 投了没回音']
+                            },
+                            {
+                                question: '你觉得自己在求职过程中最需要提升的是：',
+                                options: ['A. 简历优化', 'B. 面试技巧']
+                            }
+                        ];
+                        addDiagnosticCard(
+                            readinessQuestions[questionIndex].question,
+                            readinessQuestions[questionIndex].options,
+                            'readiness',
+                            questionIndex + 1,
+                            2
+                        );
+                    }, 1000);
+                } else {
+                    // 所有测评完成，生成结果
+                    setTimeout(() => {
+                        generateTestResults();
+                    }, 1000);
+                }
+            }
+
+            // 生成测评结果
+            function generateTestResults() {
+                // 分析测评数据
+                const personalityResult = analyzePersonalityTest(testData.personality);
+                const readinessResult = analyzeReadinessTest(testData.readiness);
+                
+                // 生成结果消息
+                const resultMessage = `
+                    根据我们的对话，我为你生成了一份职业分析：
+                    
+                    **职业性格画像：** ${personalityResult}
+                    
+                    **求职准备度：** ${readinessResult}
+                    
+                    **建议行动：** ${getActionSuggestions(testData)}
+                    
+                    这份分析已经保存到你的职业画布中，你可以随时查看。如果有任何疑问，随时告诉我！
+                `;
+                
+                // 显示结果
+                addAIMessage(resultMessage);
+                
+                // 更新右侧职业画布
+                updateCareerCanvas(personalityResult, readinessResult);
+            }
+
+            // 分析性格测评
+            function analyzePersonalityTest(data) {
+                // 简单的分析逻辑
+                const scores = { social: 0, independent: 0, structured: 0, creative: 0, growth: 0, balance: 0 };
+                
+                // 第一题：合作 vs 独立
+                if (data[0] === 0) scores.social++;
+                else scores.independent++;
+                
+                // 第二题：结构化 vs 灵活
+                if (data[1] === 0) scores.structured++;
+                else scores.creative++;
+                
+                // 第三题：成长 vs 平衡
+                if (data[2] === 0) scores.growth++;
+                else scores.balance++;
+                
+                // 生成分析
+                let analysis = '';
+                if (scores.social > scores.independent) {
+                    analysis += '你倾向于团队合作，善于与人沟通协作；';
+                } else {
+                    analysis += '你倾向于独立工作，具有较强的自主解决问题能力；';
+                }
+                
+                if (scores.structured > scores.creative) {
+                    analysis += '你偏好结构化的工作环境，注重细节和规则；';
+                } else {
+                    analysis += '你偏好灵活多变的工作，追求创新和挑战；';
+                }
+                
+                if (scores.growth > scores.balance) {
+                    analysis += '你更看重个人成长和学习机会。';
+                } else {
+                    analysis += '你更看重工作与生活的平衡。';
+                }
+                
+                return analysis;
+            }
+
+            // 分析准备度测评
+            function analyzeReadinessTest(data) {
+                // 简单的分析逻辑
+                let analysis = '';
+                
+                // 第一题：焦虑原因
+                if (data[0] === 0) {
+                    analysis += '你目前主要面临职业方向不明确的问题；';
+                } else {
+                    analysis += '你目前主要面临投递没有回音的问题；';
+                }
+                
+                // 第二题：需要提升的方面
+                if (data[1] === 0) {
+                    analysis += '你认为自己在简历优化方面需要提升。';
+                } else {
+                    analysis += '你认为自己在面试技巧方面需要提升。';
+                }
+                
+                return analysis;
+            }
+
+            // 获取行动建议
+            function getActionSuggestions(data) {
+                let suggestions = '';
+                
+                // 根据性格测评结果
+                if (data.personality[0] === 0) {
+                    suggestions += '1. 考虑团队协作性强的岗位，如产品经理、运营等；';
+                } else {
+                    suggestions += '1. 考虑需要独立思考的岗位，如研发、设计等；';
+                }
+                
+                // 根据准备度测评结果
+                if (data.readiness[0] === 0) {
+                    suggestions += '2. 探索不同的职业方向，了解各岗位的工作内容和要求；';
+                } else {
+                    suggestions += '2. 优化简历，突出个人优势和项目经验；';
+                }
+                
+                if (data.readiness[1] === 0) {
+                    suggestions += '3. 学习简历撰写技巧，突出个人亮点；';
+                } else {
+                    suggestions += '3. 进行模拟面试，提高面试技巧；';
+                }
+                
+                return suggestions;
+            }
+
+            // 更新职业画布
+            function updateCareerCanvas(personalityResult, readinessResult) {
+                // 模拟更新右侧职业画布
+                // 实际项目中，这里会更新真实的DOM元素
+                console.log('更新职业画布：', { personalityResult, readinessResult });
+                
+                // 这里可以添加实际的DOM更新代码
+                // 例如更新测评结果、求职目标等
+            }
+        });
+    </script>
+</body>
+</html>

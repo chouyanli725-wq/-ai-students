@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>敢步 - AI 求职陪伴助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#7C3AED',
+                        accent: '#EC4899',
+                        neutral: '#1F2937',
+                        'neutral-light': '#F3F4F6',
+                        'neutral-dark': '#111827',
+                        success: '#10B981',
+                        warning: '#F59E0B',
+                        error: '#EF4444',
+                        'primary-light': '#EEF2FF',
+                        'secondary-light': '#F5F3FF',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Poppins', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'slide-in': 'slideIn 0.4s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        slideIn: {
+                            '0%': { transform: 'translateX(20px)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'card': '0 10px 30px rgba(79, 70, 229, 0.1)',
+                        'hover': '0 15px 35px rgba(79, 70, 229, 0.2)',
+                    },
+                    borderRadius: {
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            }
+            .bg-gradient-secondary {
+                background: linear-gradient(135deg, #7C3AED 0%, #EC4899 100%);
+            }
+            .bg-gradient-card {
+                background: linear-gradient(145deg, #f8fafc 0%, #ffffff 100%);
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-image: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            }
+            .border-gradient {
+                border-image: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%) 1;
+            }
+            .backdrop-blur {
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.8);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans overflow-hidden">
+    <!-- 主容器 -->
+    <div class="flex h-screen">
+        <!-- 左侧导航 -->
+        <div class="w-16 bg-white shadow-md flex flex-col items-center py-6 space-y-8 transition-all duration-300 hover:bg-gray-50">
+            <div class="w-12 h-12 bg-gradient-primary rounded-2xl flex items-center justify-center shadow-lg animate-float">
+                <span class="text-white font-bold text-xl">敢</span>
+            </div>
+            <div class="flex flex-col space-y-6">
+                <a href="#" class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary shadow-sm hover:bg-primary/20 transition-all duration-300 transform hover:scale-110">
+                    <i class="fa fa-comment text-lg"></i>
+                </a>
+                <a href="#" class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500 shadow-sm hover:bg-gray-200 transition-all duration-300 transform hover:scale-110">
+                    <i class="fa fa-briefcase text-lg"></i>
+                </a>
+                <a href="#" class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500 shadow-sm hover:bg-gray-200 transition-all duration-300 transform hover:scale-110">
+                    <i class="fa fa-file-text-o text-lg"></i>
+                </a>
+                <a href="#" class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500 shadow-sm hover:bg-gray-200 transition-all duration-300 transform hover:scale-110">
+                    <i class="fa fa-graduation-cap text-lg"></i>
+                </a>
+                <a href="#" class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500 shadow-sm hover:bg-gray-200 transition-all duration-300 transform hover:scale-110">
+                    <i class="fa fa-user text-lg"></i>
+                </a>
+            </div>
+            <div class="mt-auto">
+                <button class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500 shadow-sm hover:bg-gray-200 transition-all duration-300 transform hover:scale-110">
+                    <i class="fa fa-cog text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 中央聊天区域 -->
+        <div class="flex-1 flex flex-col bg-gray-50 overflow-hidden">
+            <!-- 聊天头部 -->
+            <div class="bg-white shadow-sm px-6 py-4 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-neutral font-display">敢步</h1>
+                        <p class="text-sm text-gray-500">AI 求职陪伴助手</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="px-5 py-2 bg-gradient-primary text-white rounded-xl text-sm font-medium hover:opacity-90 transition-opacity shadow-md transform hover:scale-105 duration-300">
+                            <i class="fa fa-plus mr-2"></i> 新对话
+                        </button>
+                        <div class="w-10 h-10 bg-gradient-primary rounded-full flex items-center justify-center shadow-md">
+                            <i class="fa fa-user text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 聊天内容 -->
+            <div class="flex-1 overflow-y-auto scrollbar-hide p-6 space-y-6" id="chat-container">
+                <!-- 欢迎消息 -->
+                <div class="flex items-start space-x-4 animate-fade-in">
+                    <div class="w-12 h-12 bg-gradient-primary rounded-2xl flex-shrink-0 flex items-center justify-center shadow-lg">
+                        <i class="fa fa-robot text-white text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="bg-white rounded-2xl p-5 shadow-card max-w-3xl">
+                            <p class="text-gray-700 leading-relaxed">嗨，我是你的AI求职陪伴教练小步！不用填任何信息，我们就像朋友一样聊聊。你现在最大的感受是什么？</p>
+                        </div>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button class="px-4 py-2 bg-primary-light text-primary rounded-full text-sm font-medium hover:bg-primary/20 transition-colors">我不知道自己适合什么</button>
+                            <button class="px-4 py-2 bg-primary-light text-primary rounded-full text-sm font-medium hover:bg-primary/20 transition-colors">我对未来感到焦虑</button>
+                            <button class="px-4 py-2 bg-primary-light text-primary rounded-full text-sm font-medium hover:bg-primary/20 transition-colors">我想了解更多职业方向</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 用户消息 -->
+                <div class="flex items-start justify-end space-x-4 animate-fade-in">
+                    <div class="flex-1 max-w-3xl">
+                        <div class="bg-primary/10 rounded-2xl p-5 shadow-soft text-right">
+                            <p class="text-gray-700 leading-relaxed">我不知道自己适合什么，感觉很迷茫</p>
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 bg-gray-200 rounded-2xl flex-shrink-0 flex items-center justify-center shadow-sm">
+                        <i class="fa fa-user text-gray-500 text-xl"></i>
+                    </div>
+                </div>
+
+                <!-- AI消息 + 测评卡片 -->
+                <div class="flex items-start space-x-4 animate-fade-in">
+                    <div class="w-12 h-12 bg-gradient-primary rounded-2xl flex-shrink-0 flex items-center justify-center shadow-lg">
+                        <i class="fa fa-robot text-white text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="bg-white rounded-2xl p-5 shadow-card max-w-3xl">
+                            <p class="text-gray-700 leading-relaxed">这种感觉很正常，很多人都会经历。我可以帮你做一个快速的职业性格测评，了解一下你的兴趣和优势，这样我们就能一起找到适合你的方向。</p>
+                        </div>
+
+                        <!-- 测评卡片 -->
+                        <div class="mt-4 bg-white rounded-2xl shadow-card p-6 max-w-2xl animate-slide-up">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-bold text-xl text-neutral font-display">职业性格快速诊断</h3>
+                                    <p class="text-sm text-gray-500">了解你的兴趣倾向和性格特质</p>
+                                </div>
+                                <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
+                                    <i class="fa fa-lightbulb-o text-primary text-xl"></i>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 mb-4 leading-relaxed">这个测评会帮助我们更好地了解你，只需要回答几个简单的问题。</p>
+                            <div class="space-y-3 mb-6">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center">
+                                        <span class="text-primary font-semibold">1</span>
+                                    </div>
+                                    <p class="text-gray-700">了解你的职业兴趣倾向</p>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center">
+                                        <span class="text-primary font-semibold">2</span>
+                                    </div>
+                                    <p class="text-gray-700">分析你的人格类型特点</p>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center">
+                                        <span class="text-primary font-semibold">3</span>
+                                    </div>
+                                    <p class="text-gray-700">探索你的职业价值观</p>
+                                </div>
+                            </div>
+                            <button id="start-assessment" class="w-full py-3 bg-gradient-primary text-white rounded-xl font-medium hover:opacity-90 transition-opacity flex items-center justify-center shadow-lg transform hover:scale-105 duration-300">
+                                <i class="fa fa-play-circle mr-2 text-lg"></i> 开始测评
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 聊天输入 -->
+            <div class="bg-white border-t border-gray-200 p-4">
+                <div class="flex items-center space-x-3">
+                    <button class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors shadow-sm">
+                        <i class="fa fa-paperclip text-lg"></i>
+                    </button>
+                    <input type="text" placeholder="输入你的想法..." class="flex-1 border border-gray-300 rounded-xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary shadow-sm">
+                    <button class="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center text-white hover:opacity-90 transition-opacity shadow-md transform hover:scale-110 duration-300">
+                        <i class="fa fa-paper-plane text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧职业画布 -->
+        <div class="w-80 bg-white shadow-md border-l border-gray-200 flex flex-col">
+            <!-- 画布头部 -->
+            <div class="p-5 border-b border-gray-200">
+                <h2 class="font-bold text-xl text-neutral font-display">职业画布</h2>
+                <p class="text-sm text-gray-500">你的职业档案</p>
+            </div>
+
+            <!-- 职业画像 -->
+            <div class="p-5 space-y-5 overflow-y-auto flex-1">
+                <!-- 测评结果卡片 -->
+                <div class="bg-primary-light rounded-xl p-4 shadow-soft transition-all duration-300 hover:shadow-card">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-semibold text-neutral font-display">测评结果</h3>
+                        <span class="text-xs text-gray-500 bg-white px-2 py-1 rounded-full">待完成</span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">霍兰德职业兴趣</span>
+                            <span class="text-xs text-gray-500">未测评</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">MBTI人格类型</span>
+                            <span class="text-xs text-gray-500">未测评</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">职业价值观</span>
+                            <span class="text-xs text-gray-500">未测评</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 求职目标 -->
+                <div class="bg-secondary-light rounded-xl p-4 shadow-soft transition-all duration-300 hover:shadow-card">
+                    <h3 class="font-semibold text-neutral font-display mb-3">求职目标</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">目标岗位</span>
+                            <span class="text-xs text-gray-500">未设置</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">目标行业</span>
+                            <span class="text-xs text-gray-500">未设置</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">目标城市</span>
+                            <span class="text-xs text-gray-500">未设置</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 简历进度 -->
+                <div class="bg-white rounded-xl p-4 shadow-soft border border-gray-100 transition-all duration-300 hover:shadow-card">
+                    <h3 class="font-semibold text-neutral font-display mb-3">简历进度</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm text-gray-600">基本信息</span>
+                                <span class="text-xs text-gray-500">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                <div class="bg-gradient-primary h-2.5 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm text-gray-600">教育背景</span>
+                                <span class="text-xs text-gray-500">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                <div class="bg-gradient-primary h-2.5 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm text-gray-600">项目经历</span>
+                                <span class="text-xs text-gray-500">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                <div class="bg-gradient-primary h-2.5 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 行动清单 -->
+                <div class="bg-white rounded-xl p-4 shadow-soft border border-gray-100 transition-all duration-300 hover:shadow-card">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-semibold text-neutral font-display">今日行动</h3>
+                        <button class="text-xs text-primary hover:underline">查看全部</button>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex items-center space-x-3">
+                            <input type="checkbox" class="w-5 h-5 text-primary rounded border-gray-300 focus:ring-primary">
+                            <span class="text-sm text-gray-600">完成职业性格测评</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <input type="checkbox" class="w-5 h-5 text-primary rounded border-gray-300 focus:ring-primary">
+                            <span class="text-sm text-gray-600">探索3个感兴趣的职业方向</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <input type="checkbox" class="w-5 h-5 text-primary rounded border-gray-300 focus:ring-primary">
+                            <span class="text-sm text-gray-600">分析1个目标岗位的JD</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 推荐资源 -->
+                <div class="bg-white rounded-xl p-4 shadow-soft border border-gray-100 transition-all duration-300 hover:shadow-card">
+                    <h3 class="font-semibold text-neutral font-display mb-3">推荐资源</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                            <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <i class="fa fa-book text-primary"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-700">职业规划指南</p>
+                                <p class="text-xs text-gray-500">10分钟阅读</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                            <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <i class="fa fa-video-camera text-primary"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-700">求职技巧视频</p>
+                                <p class="text-xs text-gray-500">15分钟观看</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 画布底部 -->
+            <div class="p-4 border-t border-gray-200">
+                <button class="w-full py-3 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-colors shadow-sm flex items-center justify-center">
+                    <i class="fa fa-refresh mr-2"></i> 刷新画布
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 测评模态框 -->
+    <div id="assessment-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[80vh] overflow-y-auto transform transition-all duration-300 scale-95 opacity-0" id="modal-content">
+            <div class="p-6 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="font-bold text-2xl text-neutral font-display">职业性格测评</h3>
+                <button id="close-modal" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
+                    <i class="fa fa-times text-gray-500 text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="mb-6">
+                    <h4 class="font-semibold text-lg text-neutral font-display mb-3">霍兰德职业兴趣测评</h4>
+                    <p class="text-gray-600 mb-4">请根据你的真实感受，对以下场景进行评分：</p>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-primary-light rounded-lg p-4 shadow-soft">
+                            <p class="text-gray-700 mb-3">🧪 在实验室里做实验，探索未知的科学问题</p>
+                            <div class="flex justify-between">
+                                <button class="px-3 py-1.5 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">非常不喜欢</button>
+                                <button class="px-3 py-1.5 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">不太喜欢</button>
+                                <button class="px-3 py-1.5 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">一般</button>
+                                <button class="px-3 py-1.5 bg-primary text-white rounded-full text-xs hover:bg-primary/90 transition-colors">比较喜欢</button>
+                                <button class="px-3 py-1.5 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">非常喜欢</button>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-primary-light rounded-lg p-4 shadow-soft">
+                            <p class="text-gray-700 mb-3">🎨 设计一个新产品的视觉效果，创造独特的用户体验</p>
+                            <div class="flex justify-between">
+                                <button class="px-3 py-1.5 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">非常不喜欢</button>
+                                <button class="px-3 py-1.5 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">不太喜欢</button>
+                                <button class="px-3 py-1.5 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">一般</button>
+                                <button class="px-3 py-1.5 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">比较喜欢</button>
+                                <button class="px-3 py-1.5 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">非常喜欢</button>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-primary-light rounded-lg p-4 shadow-soft">
+                            <p class="text-gray-700 mb-3">👥 组织一场团队活动，协调大家的分工和进度</p>
+                            <div class="flex justify-between">
+                                <button class="px-3 py-1.5 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">非常不喜欢</button>
+                                <button class="px-3 py-1.5 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">不太喜欢</button>
+                                <button class="px-3 py-1.5 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">一般</button>
+                                <button class="px-3 py-1.5 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">比较喜欢</button>
+                                <button class="px-3 py-1.5 bg-gray-200 rounded-full text-xs text-gray-700 hover:bg-gray-300 transition-colors">非常喜欢</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between">
+                    <button class="px-6 py-2.5 bg-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-300 transition-colors shadow-sm">
+                        上一题
+                    </button>
+                    <button class="px-6 py-2.5 bg-gradient-primary text-white rounded-xl font-medium hover:opacity-90 transition-opacity shadow-md transform hover:scale-105 duration-300">
+                        下一题
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 打开测评模态框
+        document.getElementById('start-assessment').addEventListener('click', function() {
+            const modal = document.getElementById('assessment-modal');
+            const modalContent = document.getElementById('modal-content');
+            modal.classList.remove('hidden');
+            // 添加动画效果
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        });
+
+        // 关闭测评模态框
+        document.getElementById('close-modal').addEventListener('click', function() {
+            const modal = document.getElementById('assessment-modal');
+            const modalContent = document.getElementById('modal-content');
+            // 添加动画效果
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        });
+
+        // 点击模态框背景关闭
+        document.getElementById('assessment-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                const modalContent = document.getElementById('modal-content');
+                modalContent.classList.remove('scale-100', 'opacity-100');
+                modalContent.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    this.classList.add('hidden');
+                }, 300);
+            }
+        });
+
+        // 模拟测评完成后的效果
+        setTimeout(function() {
+            // 这里可以添加测评完成后的逻辑
+        }, 5000);
+
+        // 平滑滚动
+        document.getElementById('chat-container').scrollTop = document.getElementById('chat-container').scrollHeight;
+    </script>
+</body>
+</html>

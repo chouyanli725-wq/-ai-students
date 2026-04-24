@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>岗位与方向探索 - 敢步</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* ========== Page-specific styles ========== */
+    .explore-hero {
+      padding: var(--space-lg) 0 var(--space-md);
+      text-align: center;
+    }
+
+    .explore-hero__icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto var(--space-md);
+      background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .explore-hero__title {
+      font-size: var(--font-xl);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: var(--space-xs);
+    }
+
+    .explore-hero__desc {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+    }
+
+    /* Form Card */
+    .explore-form {
+      margin-bottom: var(--space-lg);
+    }
+
+    .form-section-title {
+      font-size: var(--font-lg);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .form-section-title svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--primary);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Chip group */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .chip-group--single .chip {
+      min-width: 60px;
+      text-align: center;
+      justify-content: center;
+    }
+
+    .chip--custom {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 8px 12px;
+      border-radius: var(--radius-full);
+      background: var(--bg);
+      border: 1.5px dashed var(--border);
+      font-size: var(--font-sm);
+      color: var(--text-light);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .chip--custom:active {
+      transform: scale(0.96);
+    }
+
+    .chip--custom svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--text-light);
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .custom-input-wrap {
+      display: none;
+      margin-bottom: var(--space-lg);
+    }
+
+    .custom-input-wrap--visible {
+      display: block;
+      animation: fadeInUp 0.3s ease;
+    }
+
+    .custom-input-wrap .form-input {
+      padding-right: 40px;
+    }
+
+    .custom-input-add {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Results Section */
+    .results-section {
+      display: none;
+    }
+
+    .results-section--visible {
+      display: block;
+      animation: fadeInUp 0.5s ease;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-md);
+    }
+
+    .results-header__title {
+      font-size: var(--font-lg);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .results-header__count {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+    }
+
+    /* Job Card */
+    .job-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+      cursor: pointer;
+      transition: all var(--transition-normal);
+      overflow: hidden;
+    }
+
+    .job-card:active {
+      transform: scale(0.98);
+    }
+
+    .job-card__top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: var(--space-sm);
+    }
+
+    .job-card__title {
+      font-size: var(--font-lg);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .job-card__match {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: var(--font-xs);
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .job-card__match--high {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .job-card__match--medium {
+      background: var(--secondary-light);
+      color: var(--secondary-dark);
+    }
+
+    .job-card__match--low {
+      background: var(--warning-light);
+      color: #D4A017;
+    }
+
+    .job-card__desc {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: var(--space-md);
+    }
+
+    .job-card__tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .job-card__expand-hint {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: var(--font-sm);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .job-card__expand-hint svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--primary);
+      fill: none;
+      stroke-width: 2;
+      transition: transform var(--transition-normal);
+    }
+
+    .job-card--expanded .job-card__expand-hint svg {
+      transform: rotate(180deg);
+    }
+
+    .job-card__detail {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .job-card--expanded .job-card__detail {
+      max-height: 300px;
+    }
+
+    .job-card__detail-inner {
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--border-light);
+    }
+
+    .job-card__detail-title {
+      font-size: var(--font-md);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: var(--space-sm);
+    }
+
+    .job-card__detail-text {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .job-card__detail-text li {
+      position: relative;
+      padding-left: 16px;
+      margin-bottom: 6px;
+    }
+
+    .job-card__detail-text li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    /* Bottom CTA */
+    .bottom-cta {
+      margin-top: var(--space-lg);
+      text-align: center;
+    }
+
+    .bottom-cta__link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: var(--font-md);
+      color: var(--primary);
+      font-weight: 500;
+      padding: var(--space-md);
+      transition: opacity var(--transition-fast);
+    }
+
+    .bottom-cta__link:active {
+      opacity: 0.7;
+    }
+
+    .bottom-cta__link svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--primary);
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* Skeleton loading for results */
+    .skeleton-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .skeleton-card .skeleton--title {
+      width: 50%;
+      margin-bottom: 12px;
+    }
+
+    .skeleton-card .skeleton--text {
+      width: 100%;
+    }
+
+    .skeleton-card .skeleton--text:last-child {
+      width: 70%;
+    }
+
+    /* Stagger animation for job cards */
+    .job-card:nth-child(1) { animation-delay: 0s; }
+    .job-card:nth-child(2) { animation-delay: 0.1s; }
+    .job-card:nth-child(3) { animation-delay: 0.2s; }
+    .job-card:nth-child(4) { animation-delay: 0.3s; }
+    .job-card:nth-child(5) { animation-delay: 0.4s; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <a href="index.html" class="header__back">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </a>
+    <div class="header__title">岗位与方向探索</div>
+    <div class="header__action" style="visibility:hidden;">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
+    </div>
+  </header>
+
+  <!-- Page Content -->
+  <div class="container page">
+    <!-- Hero -->
+    <div class="explore-hero animate-fadeInUp">
+      <div class="explore-hero__icon">🔍</div>
+      <h1 class="explore-hero__title">找到适合你的方向</h1>
+      <p class="explore-hero__desc">根据你的专业和兴趣，发现最适合的岗位方向</p>
+    </div>
+
+    <!-- Input Section -->
+    <div class="card explore-form animate-fadeInUp delay-2">
+      <div class="form-section-title">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        告诉我你的情况
+      </div>
+
+      <!-- Major -->
+      <div class="form-group">
+        <label class="form-label">专业</label>
+        <input type="text" class="form-input" id="majorInput" placeholder="例如：汉语言文学" maxlength="30">
+      </div>
+
+      <!-- Grade -->
+      <div class="form-group">
+        <label class="form-label">年级</label>
+        <div class="chip-group chip-group--single" id="gradeGroup">
+          <button class="chip" data-value="大一">大一</button>
+          <button class="chip" data-value="大二">大二</button>
+          <button class="chip" data-value="大三">大三</button>
+          <button class="chip" data-value="大四">大四</button>
+          <button class="chip" data-value="研究生">研究生</button>
+        </div>
+      </div>
+
+      <!-- Interest Tags -->
+      <div class="form-group">
+        <label class="form-label">兴趣标签 <span style="font-weight:400;color:var(--text-light);font-size:var(--font-sm);">（可多选）</span></label>
+        <div class="chip-group" id="interestGroup">
+          <button class="chip" data-value="写作">写作</button>
+          <button class="chip" data-value="数据分析">数据分析</button>
+          <button class="chip" data-value="设计">设计</button>
+          <button class="chip" data-value="沟通">沟通</button>
+          <button class="chip" data-value="编程">编程</button>
+          <button class="chip" data-value="策划">策划</button>
+          <button class="chip" data-value="研究">研究</button>
+          <button class="chip" data-value="管理">管理</button>
+          <button class="chip--custom" id="addCustomTag">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            自定义
+          </button>
+        </div>
+        <div class="custom-input-wrap" id="customInputWrap" style="position:relative;">
+          <input type="text" class="form-input" id="customTagInput" placeholder="输入你的兴趣标签" maxlength="10">
+          <button class="custom-input-add" id="addTagBtn">+</button>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button class="btn btn--primary btn--block btn--lg" id="exploreBtn">
+        开始探索
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </button>
+    </div>
+
+    <!-- Results Section -->
+    <div class="results-section" id="resultsSection">
+      <div class="results-header">
+        <div class="results-header__title">为你推荐的岗位</div>
+        <div class="results-header__count" id="resultsCount"></div>
+      </div>
+
+      <div id="resultsList"></div>
+
+      <!-- Bottom CTA -->
+      <div class="bottom-cta">
+        <a href="jd-translator.html" class="bottom-cta__link">
+          找到感兴趣的方向？用JD翻译看看具体要求
+          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+  (function() {
+    'use strict';
+
+    const Ganbu = window.Ganbu;
+
+    // ========== State ==========
+    let selectedGrade = '';
+    let selectedInterests = [];
+
+    // ========== Grade Chip Selection (single) ==========
+    const gradeGroup = document.getElementById('gradeGroup');
+    gradeGroup.addEventListener('click', function(e) {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+
+      gradeGroup.querySelectorAll('.chip').forEach(c => c.classList.remove('chip--active'));
+      chip.classList.add('chip--active');
+      selectedGrade = chip.dataset.value;
+    });
+
+    // ========== Interest Chip Selection (multi) ==========
+    const interestGroup = document.getElementById('interestGroup');
+    interestGroup.addEventListener('click', function(e) {
+      const chip = e.target.closest('.chip');
+      if (!chip || chip.id === 'addCustomTag') return;
+
+      chip.classList.toggle('chip--active');
+      const value = chip.dataset.value;
+      if (chip.classList.contains('chip--active')) {
+        if (!selectedInterests.includes(value)) selectedInterests.push(value);
+      } else {
+        selectedInterests = selectedInterests.filter(v => v !== value);
+      }
+    });
+
+    // ========== Custom Tag ==========
+    const addCustomTag = document.getElementById('addCustomTag');
+    const customInputWrap = document.getElementById('customInputWrap');
+    const customTagInput = document.getElementById('customTagInput');
+    const addTagBtn = document.getElementById('addTagBtn');
+
+    addCustomTag.addEventListener('click', function() {
+      customInputWrap.classList.toggle('custom-input-wrap--visible');
+      if (customInputWrap.classList.contains('custom-input-wrap--visible')) {
+        customTagInput.focus();
+      }
+    });
+
+    function addCustomTagFn() {
+      const value = customTagInput.value.trim();
+      if (!value) return;
+      if (selectedInterests.includes(value)) {
+        Ganbu.Toast.warning('这个标签已经添加了');
+        return;
+      }
+
+      // Create new chip
+      const chip = document.createElement('button');
+      chip.className = 'chip chip--active';
+      chip.dataset.value = value;
+      chip.textContent = value;
+      interestGroup.insertBefore(chip, addCustomTag);
+      selectedInterests.push(value);
+
+      customTagInput.value = '';
+      customInputWrap.classList.remove('custom-input-wrap--visible');
+      Ganbu.Toast.success('标签已添加');
+    }
+
+    addTagBtn.addEventListener('click', addCustomTagFn);
+    customTagInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') addCustomTagFn();
+    });
+
+    // ========== Explore Button ==========
+    const exploreBtn = document.getElementById('exploreBtn');
+    const resultsSection = document.getElementById('resultsSection');
+    const resultsList = document.getElementById('resultsList');
+    const resultsCount = document.getElementById('resultsCount');
+
+    exploreBtn.addEventListener('click', function() {
+      const major = document.getElementById('majorInput').value.trim();
+
+      // Validation
+      if (!major) {
+        Ganbu.Toast.warning('请输入你的专业');
+        document.getElementById('majorInput').focus();
+        return;
+      }
+      if (!selectedGrade) {
+        Ganbu.Toast.warning('请选择你的年级');
+        return;
+      }
+
+      // Show loading
+      Ganbu.Loading.show('正在分析适合你的岗位方向...');
+
+      // Simulate analysis
+      setTimeout(function() {
+        Ganbu.Loading.hide();
+        showResults(major, selectedGrade, selectedInterests);
+      }, 2000);
+    });
+
+    // ========== Show Results ==========
+    function showResults(major, grade, interests) {
+      // Get recommendations based on input
+      const recommendations = getRecommendations(major, grade, interests);
+
+      resultsList.innerHTML = '';
+      resultsCount.textContent = '共 ' + recommendations.length + ' 个推荐';
+
+      recommendations.forEach(function(job, index) {
+        const card = createJobCard(job, index);
+        resultsList.appendChild(card);
+      });
+
+      resultsSection.classList.add('results-section--visible');
+
+      // Scroll to results
+      setTimeout(function() {
+        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+
+    // ========== Create Job Card ==========
+    function createJobCard(job, index) {
+      const card = document.createElement('div');
+      card.className = 'job-card animate-fadeInUp';
+      card.style.animationDelay = (index * 0.1) + 's';
+
+      const matchClass = job.match >= 80 ? 'high' : job.match >= 65 ? 'medium' : 'low';
+
+      card.innerHTML =
+        '<div class="job-card__top">' +
+          '<div class="job-card__title">' + job.title + '</div>' +
+          '<span class="job-card__match job-card__match--' + matchClass + '">' + job.match + '% 匹配</span>' +
+        '</div>' +
+        '<div class="job-card__desc">' + job.desc + '</div>' +
+        '<div class="job-card__tags">' +
+          '<span class="tag tag--accent">' + job.difficulty + '</span>' +
+          '<span class="tag tag--secondary">' + job.salary + '</span>' +
+        '</div>' +
+        '<div class="job-card__expand-hint">' +
+          '<span>为什么适合你</span>' +
+          '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+        '</div>' +
+        '<div class="job-card__detail">' +
+          '<div class="job-card__detail-inner">' +
+            '<div class="job-card__detail-title">为什么适合你？</div>' +
+            '<ul class="job-card__detail-text">' +
+              job.reasons.map(function(r) { return '<li>' + r + '</li>'; }).join('') +
+            '</ul>' +
+          '</div>' +
+        '</div>';
+
+      // Toggle expand
+      card.addEventListener('click', function() {
+        card.classList.toggle('job-card--expanded');
+      });
+
+      return card;
+    }
+
+    // ========== Recommendation Data ==========
+    function getRecommendations(major, grade, interests) {
+      // Default recommendations for common liberal arts major
+      var defaultRecs = [
+        {
+          title: '内容运营',
+          match: 88,
+          desc: '你的写作能力是天然优势。内容运营岗位需要持续产出优质内容，而文科背景赋予你扎实的文字功底和深度思考能力。',
+          difficulty: '入门难度：适中',
+          salary: '薪资范围：6-12K',
+          reasons: [
+            '文科专业训练了你的文字表达和逻辑思维，这是内容运营的核心能力',
+            '大二阶段有充足时间积累内容作品集，小红书/公众号都是很好的起点',
+            '内容运营对专业限制较少，更看重实际产出和创意能力',
+            '该岗位成长路径清晰：内容运营 -> 内容主管 -> 内容总监'
+          ]
+        },
+        {
+          title: '用户研究',
+          match: 82,
+          desc: '你喜欢和人聊天、善于观察和共情。用户研究需要深入理解用户需求，文科生的洞察力是独特优势。',
+          difficulty: '入门难度：适中',
+          salary: '薪资范围：8-15K',
+          reasons: [
+            '文科训练的访谈技巧和深度分析能力，与用户研究高度匹配',
+            '定性研究方法（访谈、焦点小组）是文科生的强项',
+            '大二可以先从校园调研项目练手，积累研究经验',
+            '互联网公司越来越重视用户体验，用户研究岗位需求稳定增长'
+          ]
+        },
+        {
+          title: '品牌策划',
+          match: 75,
+          desc: '结合文字功底和沟通能力，品牌策划岗位需要将品牌理念转化为打动人心的传播方案。',
+          difficulty: '入门难度：偏高',
+          salary: '薪资范围：8-16K',
+          reasons: [
+            '品牌策划需要强大的叙事能力，你的专业背景提供了深厚的文化底蕴',
+            '沟通能力是品牌策划的关键，需要协调多个部门和外部合作伙伴',
+            '建议先从品牌文案入手，逐步过渡到策划岗位',
+            '可以关注各大品牌的营销案例，培养商业思维'
+          ]
+        },
+        {
+          title: '新媒体运营',
+          match: 70,
+          desc: '文科生的热门转型方向。新媒体运营需要网感、创意和执行力，入门门槛相对较低。',
+          difficulty: '入门难度：较低',
+          salary: '薪资范围：5-10K',
+          reasons: [
+            '新媒体运营入门门槛低，适合作为第一份实习或工作',
+            '你的写作能力可以直接应用到公众号、小红书等平台',
+            '大二开始运营个人账号，既能练手又能积累作品',
+            '建议学习基础的数据分析能力，了解平台算法和运营策略'
+          ]
+        }
+      ];
+
+      // If user selected specific interests, adjust matches
+      if (interests.length > 0) {
+        defaultRecs.forEach(function(rec) {
+          if (interests.indexOf('写作') !== -1 && (rec.title === '内容运营' || rec.title === '新媒体运营')) {
+            rec.match = Math.min(99, rec.match + 5);
+          }
+          if (interests.indexOf('数据分析') !== -1 && rec.title === '用户研究') {
+            rec.match = Math.min(99, rec.match + 5);
+          }
+          if (interests.indexOf('策划') !== -1 && rec.title === '品牌策划') {
+            rec.match = Math.min(99, rec.match + 5);
+          }
+          if (interests.indexOf('沟通') !== -1 && rec.title === '用户研究') {
+            rec.match = Math.min(99, rec.match + 3);
+          }
+        });
+
+        // Sort by match descending
+        defaultRecs.sort(function(a, b) { return b.match - a.match; });
+      }
+
+      // Add a 5th recommendation if user has specific interests
+      if (interests.indexOf('设计') !== -1) {
+        defaultRecs.push({
+          title: 'UI文案 / UX写作',
+          match: 68,
+          desc: '结合设计感和文字能力，UX写作是新兴岗位，负责产品界面的文案设计。',
+          difficulty: '入门难度：适中',
+          salary: '薪资范围：10-18K',
+          reasons: [
+            'UX写作是设计+文字的交叉领域，竞争者少，机会多',
+            '可以先学习基础的设计工具（Figma）和交互设计原则',
+            '大厂越来越重视产品文案体验，岗位需求在增长'
+          ]
+        });
+      }
+
+      return defaultRecs.slice(0, 5);
+    }
+
+    // ========== Init ==========
+    Ganbu.PageTransition.init();
+    Ganbu.observeAnimations();
+
+  })();
+  </script>
+</body>
+</html>

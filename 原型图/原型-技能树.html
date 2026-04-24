@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>大学生AI求职助手 - 技能树</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="home.css">
+  <style>
+    /* ===== Skill Tree Page Specific Styles ===== */
+
+    /* Progress Header Card */
+    .skill-progress-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      margin: 16px 0;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .skill-progress-ring {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      flex-shrink: 0;
+    }
+    .skill-progress-ring svg {
+      transform: rotate(-90deg);
+      width: 120px;
+      height: 120px;
+    }
+    .skill-progress-ring .ring-bg {
+      fill: none;
+      stroke: #F2F2F7;
+      stroke-width: 10;
+    }
+    .skill-progress-ring .ring-fill {
+      fill: none;
+      stroke: #34C759;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 314.16;
+      stroke-dashoffset: 314.16;
+      transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .skill-progress-ring .ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .skill-progress-ring .ring-number {
+      font-size: 32px;
+      font-weight: 800;
+      color: #1C1C1E;
+      line-height: 1;
+    }
+    .skill-progress-ring .ring-label {
+      font-size: 12px;
+      color: #8E8E93;
+      margin-top: 2px;
+    }
+    .skill-progress-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .skill-progress-info h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 6px;
+    }
+    .skill-progress-info .target-position {
+      font-size: 14px;
+      color: #8E8E93;
+      margin-bottom: 4px;
+    }
+    .skill-progress-info .skill-count {
+      font-size: 14px;
+      color: #34C759;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .skill-progress-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: #F2F2F7;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .skill-progress-bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #34C759, #5BD97A);
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0%;
+    }
+
+    /* Section Title */
+    .skill-section {
+      margin-bottom: 24px;
+    }
+    .skill-section-header {
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+    .skill-section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 2px;
+    }
+    .skill-section-subtitle {
+      font-size: 13px;
+      color: #8E8E93;
+    }
+
+    /* Skill Card Grid */
+    .skill-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .skill-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+    }
+    .skill-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+    .skill-card:active {
+      transform: translateY(-2px) scale(0.98);
+    }
+
+    /* Skill Card States */
+    .skill-card.completed {
+      border-color: #34C759;
+      background: rgba(52,199,89,0.04);
+    }
+    .skill-card.in-progress {
+      border-color: #FF9500;
+      background: rgba(255,149,0,0.04);
+    }
+    .skill-card.locked {
+      border-color: #E5E5EA;
+      background: #FAFAFA;
+      opacity: 0.75;
+    }
+    .skill-card.locked:hover {
+      opacity: 1;
+    }
+
+    .skill-card-icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+    .skill-card-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1C1C1E;
+      margin-bottom: 4px;
+    }
+    .skill-card-status {
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .skill-card.completed .skill-card-status {
+      color: #34C759;
+      background: rgba(52,199,89,0.12);
+    }
+    .skill-card.in-progress .skill-card-status {
+      color: #FF9500;
+      background: rgba(255,149,0,0.12);
+    }
+    .skill-card.locked .skill-card-status {
+      color: #8E8E93;
+      background: #F2F2F7;
+    }
+
+    /* Skill card mini progress bar */
+    .skill-card-progress {
+      margin-top: 8px;
+      height: 4px;
+      background: #F2F2F7;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .skill-card-progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #FF9500, #FFAD33);
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Bottom Sheet Skill Detail */
+    .skill-detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 20px 16px;
+      border-bottom: 1px solid #F2F2F7;
+    }
+    .skill-detail-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1C1C1E;
+    }
+    .skill-detail-status {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+    .skill-detail-status.completed {
+      color: #34C759;
+      background: rgba(52,199,89,0.12);
+    }
+    .skill-detail-status.in-progress {
+      color: #FF9500;
+      background: rgba(255,149,0,0.12);
+    }
+    .skill-detail-status.locked {
+      color: #8E8E93;
+      background: #F2F2F7;
+    }
+    .skill-detail-body {
+      padding: 20px;
+    }
+    .skill-detail-desc {
+      font-size: 14px;
+      color: #636366;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+    .skill-detail-section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1C1C1E;
+      margin-bottom: 10px;
+    }
+    .skill-resource-list {
+      list-style: none;
+      margin-bottom: 20px;
+    }
+    .skill-resource-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #F2F2F7;
+      font-size: 14px;
+      color: #1C1C1E;
+    }
+    .skill-resource-list li:last-child {
+      border-bottom: none;
+    }
+    .skill-resource-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+      width: 24px;
+      text-align: center;
+    }
+    .skill-resource-name {
+      flex: 1;
+    }
+    .skill-resource-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: #F2F2F7;
+      color: #8E8E93;
+    }
+    .skill-detail-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .skill-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #636366;
+    }
+    .skill-meta-icon {
+      font-size: 16px;
+      width: 24px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .skill-meta-value {
+      font-weight: 500;
+      color: #1C1C1E;
+    }
+    .skill-detail-footer {
+      padding: 16px 20px;
+      border-top: 1px solid #F2F2F7;
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
+    }
+
+    /* Tab bar active for skill tree */
+    .tab-item.active.skill-active {
+      color: #34C759;
+    }
+
+    /* Scroll animation initial state */
+    [data-animate] {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="container">
+
+      <!-- 1. Top Navigation -->
+      <div class="header">
+        <a href="home-junior.html" class="header-back">&#8592;</a>
+        <div class="header-title">技能树</div>
+        <button class="header-action" id="filterBtn">筛选</button>
+      </div>
+
+      <!-- 2. Progress Header Card -->
+      <div class="skill-progress-card" data-animate>
+        <div class="skill-progress-ring">
+          <svg viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="50"></circle>
+            <circle
+              id="skillRingFill"
+              class="ring-fill"
+              cx="60" cy="60" r="50"
+              stroke-dasharray="314.16"
+              stroke-dashoffset="314.16"
+            ></circle>
+          </svg>
+          <div class="ring-text">
+            <span class="ring-number" id="skillRingNumber">0%</span>
+            <span class="ring-label">完成度</span>
+          </div>
+        </div>
+        <div class="skill-progress-info">
+          <h3>技能树完成度</h3>
+          <div class="target-position">目标岗位：产品经理</div>
+          <div class="skill-count" id="skillCountText">5/10 项技能已掌握</div>
+          <div class="skill-progress-bar-wrap">
+            <div class="skill-progress-bar-fill" id="skillProgressBarFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Core Skills Section -->
+      <div class="skill-section" data-animate>
+        <div class="skill-section-header">
+          <div class="skill-section-title">核心技能</div>
+          <div class="skill-section-subtitle">必须掌握的岗位基础能力</div>
+        </div>
+        <div class="skill-grid" id="coreSkillGrid">
+          <!-- Cards will be generated by JS -->
+        </div>
+      </div>
+
+      <!-- 4. Bonus Skills Section -->
+      <div class="skill-section" data-animate>
+        <div class="skill-section-header">
+          <div class="skill-section-title">加分技能</div>
+          <div class="skill-section-subtitle">提升竞争力的额外能力</div>
+        </div>
+        <div class="skill-grid" id="bonusSkillGrid">
+          <!-- Cards will be generated by JS -->
+        </div>
+      </div>
+
+    </div><!-- /container -->
+  </div><!-- /page -->
+
+  <!-- 5. Bottom Tab Bar -->
+  <nav class="tab-bar">
+    <a href="home-junior.html" class="tab-item">
+      <span class="tab-icon">&#127968;</span>
+      <span class="tab-label">首页</span>
+    </a>
+    <a href="skill-tree.html" class="tab-item active skill-active">
+      <span class="tab-icon">&#127795;</span>
+      <span class="tab-label">技能树</span>
+    </a>
+    <a href="task-management.html" class="tab-item">
+      <span class="tab-icon">&#9989;</span>
+      <span class="tab-label">任务</span>
+    </a>
+    <a href="profile.html" class="tab-item">
+      <span class="tab-icon">&#128100;</span>
+      <span class="tab-label">我的</span>
+    </a>
+  </nav>
+
+  <script src="common.js"></script>
+  <script>
+    (function() {
+      'use strict';
+
+      // ===== Skill Data =====
+      const coreSkills = [
+        {
+          id: 'req-analysis',
+          name: '需求分析',
+          icon: '&#128203;',
+          status: 'completed',
+          progress: 100,
+          description: '掌握用户需求收集、分析和整理的方法论，能够编写清晰的PRD文档，理解需求优先级排序和需求变更管理。',
+          resources: [
+            { icon: '&#128214;', name: '《启示录：打造用户喜爱的产品》', tag: '书籍' },
+            { icon: '&#127916;', name: '产品经理需求分析实战课', tag: '视频' },
+            { icon: '&#128187;', name: 'PRD文档撰写在线练习', tag: '练习' }
+          ],
+          time: '约40小时',
+          project: '校园二手交易平台需求文档'
+        },
+        {
+          id: 'prototype-design',
+          name: '原型设计',
+          icon: '&#9999;&#65039;',
+          status: 'completed',
+          progress: 100,
+          description: '熟练使用Axure、Figma等工具进行产品原型设计，能够制作高保真交互原型，理解信息架构和交互设计原则。',
+          resources: [
+            { icon: '&#128214;', name: '《点石成金：访客至上的Web设计》', tag: '书籍' },
+            { icon: '&#127916;', name: 'Figma从入门到精通', tag: '视频' },
+            { icon: '&#128187;', name: '设计一个完整的App原型', tag: '练习' }
+          ],
+          time: '约50小时',
+          project: '课程表App高保真原型'
+        },
+        {
+          id: 'user-research',
+          name: '用户调研',
+          icon: '&#128101;',
+          status: 'completed',
+          progress: 100,
+          description: '掌握用户访谈、问卷调查、可用性测试等调研方法，能够分析用户行为数据，输出用户画像和调研报告。',
+          resources: [
+            { icon: '&#128214;', name: '《用户体验要素》', tag: '书籍' },
+            { icon: '&#127916;', name: '用户调研方法论系列课程', tag: '视频' },
+            { icon: '&#128187;', name: '设计并执行一次用户访谈', tag: '练习' }
+          ],
+          time: '约30小时',
+          project: '校园外卖服务用户调研报告'
+        },
+        {
+          id: 'data-analysis',
+          name: '数据分析',
+          icon: '&#128200;',
+          status: 'in-progress',
+          progress: 60,
+          description: '掌握数据分析基础方法，能够使用Excel/SQL进行数据处理和分析，理解核心数据指标（DAU、留存率、转化率等），具备数据驱动决策能力。',
+          resources: [
+            { icon: '&#128214;', name: '《精益数据分析》', tag: '书籍' },
+            { icon: '&#127916;', name: '产品经理数据分析实战', tag: '视频' },
+            { icon: '&#128187;', name: 'Excel数据分析综合练习', tag: '练习' }
+          ],
+          time: '约45小时',
+          project: '电商App用户行为数据分析'
+        },
+        {
+          id: 'project-management',
+          name: '项目管理',
+          icon: '&#128197;',
+          status: 'locked',
+          progress: 0,
+          description: '掌握敏捷开发流程和项目管理方法，能够使用Jira/Trello等工具进行项目规划和跟踪，具备跨部门沟通协调能力。',
+          resources: [
+            { icon: '&#128214;', name: '《Scrum敏捷软件开发》', tag: '书籍' },
+            { icon: '&#127916;', name: 'PMP项目管理核心课程', tag: '视频' },
+            { icon: '&#128187;', name: '模拟管理一个产品迭代周期', tag: '练习' }
+          ],
+          time: '约35小时',
+          project: '模拟产品从0到1项目管理'
+        }
+      ];
+
+      const bonusSkills = [
+        {
+          id: 'axure',
+          name: 'Axure',
+          icon: '&#128396;',
+          status: 'completed',
+          progress: 100,
+          description: '熟练使用Axure RP进行产品原型设计，掌握组件库、动态面板、变量和函数等高级功能，能够制作复杂交互原型。',
+          resources: [
+            { icon: '&#128214;', name: '《Axure RP 9原型设计实战》', tag: '书籍' },
+            { icon: '&#127916;', name: 'Axure高级交互教程', tag: '视频' },
+            { icon: '&#128187;', name: '制作电商App完整原型', tag: '练习' }
+          ],
+          time: '约30小时',
+          project: '电商App交互原型设计'
+        },
+        {
+          id: 'figma',
+          name: 'Figma',
+          icon: '&#127912;',
+          status: 'completed',
+          progress: 100,
+          description: '熟练使用Figma进行UI设计和原型制作，掌握组件系统、Auto Layout、设计规范等核心功能，能够进行团队协作设计。',
+          resources: [
+            { icon: '&#127916;', name: 'Figma官方教程合集', tag: '视频' },
+            { icon: '&#128187;', name: 'Figma社区优秀案例临摹', tag: '练习' },
+            { icon: '&#128214;', name: '《设计系统》', tag: '书籍' }
+          ],
+          time: '约25小时',
+          project: '社交App UI设计稿'
+        },
+        {
+          id: 'sql',
+          name: 'SQL',
+          icon: '&#128451;',
+          status: 'locked',
+          progress: 0,
+          description: '掌握SQL基础语法和常用查询操作，能够进行数据提取和分析，理解数据库基本概念，为数据驱动产品决策提供支持。',
+          resources: [
+            { icon: '&#128214;', name: '《SQL必知必会》', tag: '书籍' },
+            { icon: '&#127916;', name: 'SQL入门到进阶视频课程', tag: '视频' },
+            { icon: '&#128187;', name: 'LeetCode SQL练习题', tag: '练习' }
+          ],
+          time: '约40小时',
+          project: '用户行为数据SQL分析报告'
+        },
+        {
+          id: 'python',
+          name: 'Python',
+          icon: '&#128013;',
+          status: 'locked',
+          progress: 0,
+          description: '掌握Python基础语法和数据处理库（Pandas、NumPy），能够进行简单的数据分析和自动化脚本编写，提升工作效率。',
+          resources: [
+            { icon: '&#128214;', name: '《Python编程：从入门到实践》', tag: '书籍' },
+            { icon: '&#127916;', name: 'Python数据分析入门课程', tag: '视频' },
+            { icon: '&#128187;', name: 'Kaggle数据分析实战', tag: '练习' }
+          ],
+          time: '约60小时',
+          project: '用户留存率分析脚本'
+        },
+        {
+          id: 'ab-testing',
+          name: 'A/B测试',
+          icon: '&#9878;&#65039;',
+          status: 'locked',
+          progress: 0,
+          description: '掌握A/B测试的基本原理和实验设计方法，能够设计合理的实验方案，理解统计显著性，具备实验结果分析能力。',
+          resources: [
+            { icon: '&#128214;', name: '《精益创业》', tag: '书籍' },
+            { icon: '&#127916;', name: 'A/B测试实战方法论', tag: '视频' },
+            { icon: '&#128187;', name: '设计一个A/B测试实验方案', tag: '练习' }
+          ],
+          time: '约20小时',
+          project: '首页改版A/B测试方案设计'
+        }
+      ];
+
+      // ===== State =====
+      const allSkills = [...coreSkills, ...bonusSkills];
+      const TOTAL_SKILLS = allSkills.length;
+      const CIRCUMFERENCE = 2 * Math.PI * 50; // 314.16
+      let previousMilestone = 50; // track milestone to avoid repeated confetti
+
+      // ===== DOM References =====
+      const ringFill = document.getElementById('skillRingFill');
+      const ringNumber = document.getElementById('skillRingNumber');
+      const skillCountText = document.getElementById('skillCountText');
+      const progressBarFill = document.getElementById('skillProgressBarFill');
+      const coreGrid = document.getElementById('coreSkillGrid');
+      const bonusGrid = document.getElementById('bonusSkillGrid');
+      const filterBtn = document.getElementById('filterBtn');
+
+      // ===== Render Skill Cards =====
+      function renderSkillCard(skill) {
+        const statusMap = {
+          completed: { label: '已掌握', icon: '&#9989;' },
+          inProgress: { label: '进行中 ' + skill.progress + '%', icon: '&#9888;&#65039;' },
+          locked: { label: '待解锁', icon: '&#10060;' }
+        };
+        const statusInfo = statusMap[skill.status];
+        const stateClass = skill.status === 'in-progress' ? 'in-progress' : skill.status;
+
+        let progressHTML = '';
+        if (skill.status === 'in-progress') {
+          progressHTML = `
+            <div class="skill-card-progress">
+              <div class="skill-card-progress-fill" style="width:${skill.progress}%"></div>
+            </div>`;
+        }
+
+        return `
+          <div class="skill-card ${stateClass}" data-skill-id="${skill.id}" onclick="openSkillDetail('${skill.id}')">
+            <div class="skill-card-icon">${skill.icon}</div>
+            <div class="skill-card-name">${skill.name}</div>
+            <div class="skill-card-status">${statusInfo.icon} ${statusInfo.label}</div>
+            ${progressHTML}
+          </div>`;
+      }
+
+      function renderAllCards() {
+        coreGrid.innerHTML = coreSkills.map(renderSkillCard).join('');
+        bonusGrid.innerHTML = bonusSkills.map(renderSkillCard).join('');
+      }
+
+      // ===== Calculate & Update Progress =====
+      function getProgressData() {
+        const completed = allSkills.filter(s => s.status === 'completed').length;
+        const percent = Math.round((completed / TOTAL_SKILLS) * 100);
+        return { completed, percent };
+      }
+
+      function updateProgressUI(animate) {
+        const { completed, percent } = getProgressData();
+
+        // Ring
+        const targetOffset = CIRCUMFERENCE * (1 - percent / 100);
+        ringFill.style.strokeDashoffset = targetOffset;
+
+        // Number
+        if (animate) {
+          const currentNum = parseInt(ringNumber.textContent) || 0;
+          animateNumber(ringNumber, percent, 800, '%');
+        } else {
+          ringNumber.textContent = percent + '%';
+        }
+
+        // Count text
+        skillCountText.textContent = completed + '/' + TOTAL_SKILLS + ' 项技能已掌握';
+
+        // Progress bar
+        progressBarFill.style.width = percent + '%';
+      }
+
+      // ===== Skill Detail Bottom Sheet =====
+      window.openSkillDetail = function(skillId) {
+        const skill = allSkills.find(s => s.id === skillId);
+        if (!skill) return;
+
+        const statusLabels = {
+          completed: '已掌握',
+          inProgress: '进行中 ' + skill.progress + '%',
+          locked: '待解锁'
+        };
+        const statusClass = skill.status === 'in-progress' ? 'in-progress' : skill.status;
+
+        // Build resources HTML
+        let resourcesHTML = skill.resources.map(r => `
+          <li>
+            <span class="skill-resource-icon">${r.icon}</span>
+            <span class="skill-resource-name">${r.name}</span>
+            <span class="skill-resource-tag">${r.tag}</span>
+          </li>`).join('');
+
+        // Determine button
+        let footerHTML = '';
+        if (skill.status === 'completed') {
+          footerHTML = `
+            <div class="skill-detail-footer">
+              <button class="btn btn-success btn-block" disabled style="opacity:0.7;cursor:default;">
+                &#9989; 已掌握
+              </button>
+            </div>`;
+        } else if (skill.status === 'in-progress') {
+          footerHTML = `
+            <div class="skill-detail-footer">
+              <button class="btn btn-primary btn-block" onclick="markSkillComplete('${skill.id}')">
+                &#128218; 继续学习
+              </button>
+            </div>`;
+        } else {
+          footerHTML = `
+            <div class="skill-detail-footer">
+              <button class="btn btn-primary btn-block" onclick="markSkillComplete('${skill.id}')">
+                &#9989; 标记完成
+              </button>
+            </div>`;
+        }
+
+        const content = `
+          <div class="skill-detail-body">
+            <div class="skill-detail-desc">${skill.description}</div>
+            <div class="skill-detail-section-title">推荐学习资源</div>
+            <ul class="skill-resource-list">${resourcesHTML}</ul>
+            <div class="skill-detail-meta">
+              <div class="skill-meta-item">
+                <span class="skill-meta-icon">&#9200;</span>
+                <span>预计学习时间：</span>
+                <span class="skill-meta-value">${skill.time}</span>
+              </div>
+              <div class="skill-meta-item">
+                <span class="skill-meta-icon">&#128188;</span>
+                <span>关联项目：</span>
+                <span class="skill-meta-value">${skill.project}</span>
+              </div>
+            </div>
+          </div>
+          ${footerHTML}`;
+
+        Modal.show({
+          title: '',
+          content: content,
+          buttons: [],
+          onClose: null
+        });
+
+        // Replace sheet header with custom one
+        const sheet = document.getElementById('bottom-sheet');
+        if (sheet) {
+          const existingHeader = sheet.querySelector('.sheet-header');
+          if (existingHeader) {
+            existingHeader.outerHTML = `
+              <div class="skill-detail-header">
+                <div class="skill-detail-title">${skill.icon} ${skill.name}</div>
+                <div class="skill-detail-status ${statusClass}">${statusLabels[skill.status]}</div>
+              </div>`;
+          }
+        }
+      };
+
+      // ===== Mark Skill Complete =====
+      window.markSkillComplete = function(skillId) {
+        const skill = allSkills.find(s => s.id === skillId);
+        if (!skill || skill.status === 'completed') return;
+
+        const oldPercent = getProgressData().percent;
+
+        // Update skill data
+        skill.status = 'completed';
+        skill.progress = 100;
+
+        // Close modal
+        Modal.close();
+
+        // Re-render cards
+        renderAllCards();
+
+        // Update progress
+        setTimeout(() => {
+          updateProgressUI(true);
+
+          const newPercent = getProgressData().percent;
+          Toast.success('技能已掌握！进度 +' + (newPercent - oldPercent) + '%');
+
+          // Check milestone at 75%
+          if (newPercent >= 75 && previousMilestone < 75) {
+            previousMilestone = newPercent;
+            setTimeout(() => {
+              Confetti.trigger();
+              Toast.success('里程碑达成！技能树完成度突破75%！');
+            }, 600);
+          }
+
+          // Check milestone at 100%
+          if (newPercent >= 100 && previousMilestone < 100) {
+            previousMilestone = newPercent;
+            setTimeout(() => {
+              Confetti.trigger();
+              Toast.success('恭喜！所有技能已掌握！');
+            }, 1200);
+          }
+        }, 350);
+      };
+
+      // ===== Filter Button =====
+      filterBtn.addEventListener('click', () => {
+        Toast.info('筛选功能即将上线');
+      });
+
+      // ===== Progress Ring Animation on Load =====
+      function animateRingOnLoad() {
+        const { percent } = getProgressData();
+        const targetOffset = CIRCUMFERENCE * (1 - percent / 100);
+        ringFill.style.strokeDashoffset = targetOffset;
+        animateNumber(ringNumber, percent, 1200, '%');
+        progressBarFill.style.width = percent + '%';
+      }
+
+      const ringObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            setTimeout(animateRingOnLoad, 400);
+            ringObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.3 });
+
+      const progressCard = document.querySelector('.skill-progress-card');
+      if (progressCard) ringObserver.observe(progressCard);
+
+      // ===== Scroll Animations =====
+      document.addEventListener('DOMContentLoaded', () => {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('animate-in');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('[data-animate]').forEach(el => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(20px)';
+          observer.observe(el);
+        });
+      });
+
+      // ===== Init =====
+      renderAllCards();
+
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>大学生AI求职助手 - 简历初稿生成</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* ===== 简历生成器页面专属样式 ===== */
+    .resume-page {
+      min-height: 100vh;
+      background: #F5F5F7;
+      padding-bottom: 100px;
+    }
+
+    /* 步骤指示器 */
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 20px 16px 8px;
+      max-width: 768px;
+      margin: 0 auto;
+    }
+    .step-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      border: 2.5px solid #E5E5EA;
+      color: #C7C7CC;
+      background: #fff;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+    .step-dot.active {
+      border-color: #4F6EF7;
+      background: #4F6EF7;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(79,110,247,0.35);
+      transform: scale(1.1);
+    }
+    .step-dot.completed {
+      border-color: #4F6EF7;
+      background: #4F6EF7;
+      color: #fff;
+    }
+    .step-line {
+      width: 60px;
+      height: 3px;
+      background: #E5E5EA;
+      border-radius: 2px;
+      transition: background 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      flex-shrink: 0;
+    }
+    .step-line.active {
+      background: linear-gradient(90deg, #4F6EF7, #7B93FA);
+    }
+    .step-label {
+      font-size: 12px;
+      color: #8E8E93;
+      text-align: center;
+      margin-top: 6px;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    .step-label.active {
+      color: #4F6EF7;
+      font-weight: 600;
+    }
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* 步骤内容容器 */
+    .step-content-wrapper {
+      position: relative;
+      overflow: hidden;
+      max-width: 768px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .step-panel {
+      display: none;
+      animation: stepFadeIn 0.4s ease forwards;
+    }
+    .step-panel.active {
+      display: block;
+    }
+    @keyframes stepFadeIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes stepFadeOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(-30px); }
+    }
+
+    /* 表单验证错误样式 */
+    .form-input.error {
+      border-color: #FF3B30;
+      box-shadow: 0 0 0 3px rgba(255,59,48,0.12);
+    }
+
+    /* 项目经历卡片 */
+    .project-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      position: relative;
+      animation: cardSlideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .project-card.removing {
+      animation: cardSlideOut 0.3s ease forwards;
+    }
+    @keyframes cardSlideIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cardSlideOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(-10px) scale(0.96); }
+    }
+    .project-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .project-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1C1C1E;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .project-card-title .project-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #EEF1FE;
+      color: #4F6EF7;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .project-delete-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FF3B30;
+      font-size: 18px;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .project-delete-btn:hover {
+      background: rgba(255,59,48,0.08);
+    }
+    .project-delete-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* 添加经历按钮 */
+    .add-project-btn {
+      width: 100%;
+      padding: 16px;
+      border: 2px dashed #D1D1D6;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #8E8E93;
+      background: transparent;
+      transition: all 0.25s;
+      cursor: pointer;
+    }
+    .add-project-btn:hover {
+      border-color: #4F6EF7;
+      color: #4F6EF7;
+      background: rgba(79,110,247,0.04);
+    }
+    .add-project-btn:active {
+      transform: scale(0.98);
+    }
+    .add-project-btn .plus-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #F2F2F7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      transition: all 0.25s;
+    }
+    .add-project-btn:hover .plus-icon {
+      background: #EEF1FE;
+      color: #4F6EF7;
+    }
+
+    /* 底部操作栏 */
+    .resume-bottom-actions {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 768px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid #E5E5EA;
+      padding: 16px;
+      display: flex;
+      gap: 12px;
+      z-index: 200;
+    }
+
+    /* ===== 简历预览卡片 ===== */
+    .resume-preview-card {
+      background: #FAFAFA;
+      border-radius: 16px;
+      padding: 32px 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      margin-bottom: 12px;
+      border: 1px solid #E5E5EA;
+      position: relative;
+      overflow: hidden;
+    }
+    .resume-preview-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #4F6EF7, #7B93FA);
+    }
+    .resume-preview-section {
+      opacity: 0;
+      transform: translateY(15px);
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .resume-preview-section.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .resume-name {
+      font-size: 28px;
+      font-weight: 800;
+      color: #1C1C1E;
+      margin-bottom: 4px;
+      letter-spacing: 1px;
+    }
+    .resume-intention {
+      font-size: 16px;
+      color: #4F6EF7;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .resume-contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: #8E8E93;
+      margin-bottom: 20px;
+    }
+    .resume-contact-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .resume-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #E5E5EA, transparent);
+      margin: 16px 0;
+    }
+    .resume-section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .resume-section-title::before {
+      content: '';
+      width: 3px;
+      height: 16px;
+      background: #4F6EF7;
+      border-radius: 2px;
+    }
+    .resume-edu {
+      font-size: 15px;
+      color: #3C3C43;
+      line-height: 1.6;
+    }
+    .resume-project-item {
+      margin-bottom: 14px;
+    }
+    .resume-project-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 2px;
+    }
+    .resume-project-role {
+      font-size: 13px;
+      color: #4F6EF7;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .resume-project-desc {
+      font-size: 14px;
+      color: #3C3C43;
+      line-height: 1.7;
+    }
+    .resume-skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .resume-skill-tag {
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      background: rgba(79,110,247,0.08);
+      color: #4F6EF7;
+    }
+    .resume-evaluation {
+      font-size: 14px;
+      color: #3C3C43;
+      line-height: 1.8;
+      padding: 12px 16px;
+      background: rgba(79,110,247,0.04);
+      border-radius: 10px;
+      border-left: 3px solid #4F6EF7;
+    }
+
+    /* AI生成按钮loading */
+    .btn-loading .btn-text { visibility: hidden; }
+    .btn-loading::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .btn-primary {
+      position: relative;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="resume-page">
+    <!-- 顶部导航 -->
+    <div class="header">
+      <a href="javascript:void(0)" class="header-back" onclick="history.back()">&#8592;</a>
+      <span class="header-title">简历初稿生成</span>
+      <span class="header-badge blue" id="stepBadge">1/3</span>
+    </div>
+
+    <!-- 步骤进度条 -->
+    <div class="step-indicator" id="stepIndicator">
+      <div class="step-item">
+        <div class="step-dot active" id="stepDot1">1</div>
+        <div class="step-label active" id="stepLabel1">基本信息</div>
+      </div>
+      <div class="step-line" id="stepLine1"></div>
+      <div class="step-item">
+        <div class="step-dot" id="stepDot2">2</div>
+        <div class="step-label" id="stepLabel2">项目经历</div>
+      </div>
+      <div class="step-line" id="stepLine2"></div>
+      <div class="step-item">
+        <div class="step-dot" id="stepDot3">3</div>
+        <div class="step-label" id="stepLabel3">简历预览</div>
+      </div>
+    </div>
+
+    <!-- 步骤内容 -->
+    <div class="step-content-wrapper">
+
+      <!-- ===== 步骤1：基本信息 ===== -->
+      <div class="step-panel active" id="step1">
+        <div class="card" style="margin-top:16px;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">基本信息</div>
+              <div class="card-subtitle">填写你的个人基础信息</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">姓名 <span style="color:#FF3B30;">*</span></label>
+            <input type="text" class="form-input" id="inputName" value="张三" placeholder="请输入姓名">
+            <div class="form-error" id="errorName" style="display:none;">姓名不能为空</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">学校/专业</label>
+            <input type="text" class="form-input" id="inputSchool" value="XX大学 · 计算机科学与技术" placeholder="请输入学校和专业">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">求职意向 <span style="color:#FF3B30;">*</span></label>
+            <input type="text" class="form-input" id="intention" value="产品经理" placeholder="请输入求职意向">
+            <div class="form-error" id="errorIntention" style="display:none;">求职意向不能为空</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">联系电话</label>
+            <input type="tel" class="form-input" id="inputPhone" value="138****8888" placeholder="请输入联系电话">
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">邮箱</label>
+            <input type="email" class="form-input" id="inputEmail" value="zhangsan@example.com" placeholder="请输入邮箱">
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 步骤2：项目经历 ===== -->
+      <div class="step-panel" id="step2">
+        <div style="margin-top:16px;">
+          <div class="card-header" style="padding:0 4px;margin-bottom:12px;">
+            <div>
+              <div class="card-title">项目经历</div>
+              <div class="card-subtitle">添加你的项目经验（至少1个）</div>
+            </div>
+          </div>
+
+          <div id="projectList">
+            <!-- 项目卡片由JS渲染 -->
+          </div>
+
+          <button class="add-project-btn" id="addProjectBtn" onclick="addProject()">
+            <span class="plus-icon">+</span>
+            <span>添加更多经历</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== 步骤3：简历预览 ===== -->
+      <div class="step-panel" id="step3">
+        <div style="margin-top:16px;">
+          <div class="card-header" style="padding:0 4px;margin-bottom:12px;">
+            <div>
+              <div class="card-title">简历预览</div>
+              <div class="card-subtitle">AI已为你生成简历初稿，可返回修改</div>
+            </div>
+          </div>
+
+          <div class="resume-preview-card" id="resumePreviewCard">
+            <!-- 姓名 + 意向 + 联系方式 -->
+            <div class="resume-preview-section" id="previewHeader">
+              <div class="resume-name" id="previewName">张三</div>
+              <div class="resume-intention" id="previewIntention">求职意向：产品经理</div>
+              <div class="resume-contact" id="previewContact">
+                <span class="resume-contact-item">&#128222; 138****8888</span>
+                <span class="resume-contact-item">&#9993; zhangsan@example.com</span>
+              </div>
+            </div>
+
+            <div class="resume-divider"></div>
+
+            <!-- 教育背景 -->
+            <div class="resume-preview-section" id="previewEdu">
+              <div class="resume-section-title">教育背景</div>
+              <div class="resume-edu" id="previewEduContent">XX大学 · 计算机科学与技术</div>
+            </div>
+
+            <div class="resume-divider"></div>
+
+            <!-- 项目经历 -->
+            <div class="resume-preview-section" id="previewProjects">
+              <div class="resume-section-title">项目经历</div>
+              <div id="previewProjectList">
+                <!-- 由JS渲染 -->
+              </div>
+            </div>
+
+            <div class="resume-divider"></div>
+
+            <!-- 技能证书 -->
+            <div class="resume-preview-section" id="previewSkills">
+              <div class="resume-section-title">技能证书</div>
+              <div class="resume-skill-tags">
+                <span class="resume-skill-tag">产品策划</span>
+                <span class="resume-skill-tag">原型设计</span>
+                <span class="resume-skill-tag">数据分析</span>
+                <span class="resume-skill-tag">用户调研</span>
+              </div>
+            </div>
+
+            <div class="resume-divider"></div>
+
+            <!-- 自我评价 -->
+            <div class="resume-preview-section" id="previewEvaluation">
+              <div class="resume-section-title">自我评价</div>
+              <div class="resume-evaluation" id="previewEvalContent">
+                具备扎实的产品思维和数据分析能力，善于从用户需求出发驱动产品迭代。拥有从0到1的产品策划经验，熟悉用户调研、需求分析、原型设计等产品全流程工作。具备良好的团队协作和沟通能力，能够高效推动跨部门项目落地。对互联网产品充满热情，持续关注行业动态，追求极致的用户体验。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 底部操作栏 -->
+    <div class="resume-bottom-actions" id="bottomActions">
+      <button class="btn btn-secondary btn-block" id="btnPrev" style="display:none;" onclick="prevStep()">
+        &#8592; 上一步
+      </button>
+      <button class="btn btn-primary btn-block" id="btnNext" onclick="nextStep()">
+        <span class="btn-text">下一步</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    // ===== 状态管理 =====
+    let currentStep = 1;
+    let projectCounter = 2;
+
+    // 预填项目数据
+    let projects = [
+      {
+        name: '校园二手交易平台',
+        role: '产品经理',
+        desc: '负责产品从0到1的策划与设计，完成用户调研、需求分析、原型设计、项目推进全流程。上线3个月获得2000+注册用户。'
+      },
+      {
+        name: '课程评价小程序',
+        role: '核心成员',
+        desc: '参与产品需求评审，负责用户反馈收集和数据分析，推动3次版本迭代优化。'
+      }
+    ];
+
+    // STAR法则优化后的描述
+    const starEnhanced = {
+      '校园二手交易平台': '【情境】校园二手交易需求旺盛但缺乏统一平台。【任务】作为产品经理主导从0到1搭建校园二手交易平台。【行动】通过用户调研（访谈50+同学）明确核心需求，完成PRD和原型设计，协调技术团队推进开发，制定冷启动运营策略。【结果】产品上线3个月获得2000+注册用户，日均交易量达50+单，用户满意度评分4.6/5.0。',
+      '课程评价小程序': '【情境】学生选课缺乏参考依据，课程信息不对称。【任务】作为核心成员参与课程评价小程序的产品迭代。【行动】建立用户反馈收集机制，每周分析数据并输出优化报告，推动3次版本迭代，新增课程对比、评分排行等功能。【结果】小程序用户量增长150%，日均活跃用户提升至800+，成为校内选课必备工具。'
+    };
+
+    // ===== DOM引用 =====
+    const stepBadge = document.getElementById('stepBadge');
+    const stepDot1 = document.getElementById('stepDot1');
+    const stepDot2 = document.getElementById('stepDot2');
+    const stepDot3 = document.getElementById('stepDot3');
+    const stepLine1 = document.getElementById('stepLine1');
+    const stepLine2 = document.getElementById('stepLine2');
+    const stepLabel1 = document.getElementById('stepLabel1');
+    const stepLabel2 = document.getElementById('stepLabel2');
+    const stepLabel3 = document.getElementById('stepLabel3');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const projectList = document.getElementById('projectList');
+
+    // ===== 步骤切换 =====
+    function updateStepUI() {
+      // 更新徽章
+      stepBadge.textContent = currentStep + '/3';
+
+      // 更新步骤点
+      stepDot1.className = 'step-dot' + (currentStep > 1 ? ' completed' : ' active');
+      stepDot2.className = 'step-dot' + (currentStep > 2 ? ' completed' : (currentStep === 2 ? ' active' : ''));
+      stepDot3.className = 'step-dot' + (currentStep === 3 ? ' active' : '');
+
+      // 更新步骤点内容
+      stepDot1.textContent = currentStep > 1 ? '\u2713' : '1';
+      stepDot2.textContent = currentStep > 2 ? '\u2713' : '2';
+      stepDot3.textContent = '3';
+
+      // 更新连接线
+      stepLine1.className = 'step-line' + (currentStep > 1 ? ' active' : '');
+      stepLine2.className = 'step-line' + (currentStep > 2 ? ' active' : '');
+
+      // 更新标签
+      stepLabel1.className = 'step-label' + (currentStep === 1 ? ' active' : '');
+      stepLabel2.className = 'step-label' + (currentStep === 2 ? ' active' : '');
+      stepLabel3.className = 'step-label' + (currentStep === 3 ? ' active' : '');
+
+      // 更新面板
+      document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('step' + currentStep).classList.add('active');
+
+      // 更新按钮
+      if (currentStep === 1) {
+        btnPrev.style.display = 'none';
+        btnNext.querySelector('.btn-text').textContent = '下一步';
+        btnNext.classList.remove('btn-loading');
+        btnNext.disabled = false;
+        btnNext.onclick = nextStep;
+      } else if (currentStep === 2) {
+        btnPrev.style.display = '';
+        btnNext.querySelector('.btn-text').textContent = 'AI生成简历';
+        btnNext.classList.remove('btn-loading');
+        btnNext.disabled = false;
+        btnNext.onclick = generateResume;
+      } else if (currentStep === 3) {
+        btnPrev.style.display = '';
+        btnPrev.querySelector('.btn-text') || (btnPrev.innerHTML = '&#8592; 返回编辑');
+        btnPrev.innerHTML = '&#8592; 返回编辑';
+        btnPrev.onclick = function() { goToStep(2); };
+        btnNext.querySelector('.btn-text').textContent = '下载简历';
+        btnNext.classList.remove('btn-loading');
+        btnNext.disabled = false;
+        btnNext.onclick = downloadResume;
+      }
+    }
+
+    function goToStep(step) {
+      currentStep = step;
+      updateStepUI();
+
+      // 步骤3时触发预览淡入
+      if (step === 3) {
+        setTimeout(animatePreviewSections, 200);
+      }
+    }
+
+    function nextStep() {
+      if (currentStep === 1) {
+        // 验证表单
+        if (!validateStep1()) return;
+        goToStep(2);
+      }
+    }
+
+    function prevStep() {
+      if (currentStep === 2) {
+        goToStep(1);
+      } else if (currentStep === 3) {
+        goToStep(2);
+      }
+    }
+
+    // ===== 表单验证 =====
+    function validateStep1() {
+      let valid = true;
+      const name = document.getElementById('inputName');
+      const intention = document.getElementById('intention');
+      const errorName = document.getElementById('errorName');
+      const errorIntention = document.getElementById('errorIntention');
+
+      if (!name.value.trim()) {
+        name.classList.add('error');
+        errorName.style.display = 'block';
+        valid = false;
+      } else {
+        name.classList.remove('error');
+        errorName.style.display = 'none';
+      }
+
+      if (!intention.value.trim()) {
+        intention.classList.add('error');
+        errorIntention.style.display = 'block';
+        valid = false;
+      } else {
+        intention.classList.remove('error');
+        errorIntention.style.display = 'none';
+      }
+
+      if (!valid) {
+        Toast.warning('请填写必填项');
+      }
+      return valid;
+    }
+
+    // 实时验证（失焦时）
+    document.getElementById('inputName').addEventListener('blur', function() {
+      if (!this.value.trim()) {
+        this.classList.add('error');
+        document.getElementById('errorName').style.display = 'block';
+      } else {
+        this.classList.remove('error');
+        document.getElementById('errorName').style.display = 'none';
+      }
+    });
+    document.getElementById('intention').addEventListener('blur', function() {
+      if (!this.value.trim()) {
+        this.classList.add('error');
+        document.getElementById('errorIntention').style.display = 'block';
+      } else {
+        this.classList.remove('error');
+        document.getElementById('errorIntention').style.display = 'none';
+      }
+    });
+
+    // ===== 项目经历管理 =====
+    function renderProjects() {
+      projectList.innerHTML = '';
+      projects.forEach((proj, i) => {
+        const card = document.createElement('div');
+        card.className = 'project-card';
+        card.id = 'project-' + i;
+        card.innerHTML = `
+          <div class="project-card-header">
+            <div class="project-card-title">
+              <span class="project-index">${i + 1}</span>
+              <span>项目经历</span>
+            </div>
+            <button class="project-delete-btn" onclick="deleteProject(${i})" title="删除此项目">&#10005;</button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">项目名称</label>
+            <input type="text" class="form-input project-name" value="${escapeHtml(proj.name)}" placeholder="请输入项目名称" onchange="updateProject(${i}, 'name', this.value)">
+          </div>
+          <div class="form-group">
+            <label class="form-label">角色</label>
+            <input type="text" class="form-input project-role" value="${escapeHtml(proj.role)}" placeholder="请输入你的角色" onchange="updateProject(${i}, 'role', this.value)">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">描述</label>
+            <textarea class="form-input project-desc" placeholder="请输入项目描述" onchange="updateProject(${i}, 'desc', this.value)" style="min-height:80px;">${escapeHtml(proj.desc)}</textarea>
+          </div>
+        `;
+        projectList.appendChild(card);
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function updateProject(index, field, value) {
+      if (projects[index]) {
+        projects[index][field] = value;
+      }
+    }
+
+    function addProject() {
+      projectCounter++;
+      projects.push({
+        name: '',
+        role: '',
+        desc: ''
+      });
+      renderProjects();
+      Toast.success('已添加新项目经历');
+      // 滚动到新添加的卡片
+      setTimeout(() => {
+        const lastCard = projectList.lastElementChild;
+        if (lastCard) {
+          lastCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 100);
+    }
+
+    function deleteProject(index) {
+      if (projects.length <= 1) {
+        Toast.warning('至少保留一个项目经历');
+        return;
+      }
+      const card = document.getElementById('project-' + index);
+      if (card) {
+        card.classList.add('removing');
+        setTimeout(() => {
+          projects.splice(index, 1);
+          renderProjects();
+          Toast.info('已删除项目经历');
+        }, 300);
+      }
+    }
+
+    // ===== AI生成简历 =====
+    function generateResume() {
+      // 检查是否有项目
+      if (projects.length === 0) {
+        Toast.warning('请至少添加一个项目经历');
+        return;
+      }
+
+      // 显示loading
+      btnNext.disabled = true;
+      btnNext.classList.add('btn-loading');
+      btnNext.querySelector('.btn-text').textContent = 'AI正在生成简历...';
+
+      // 模拟AI生成过程
+      setTimeout(() => {
+        btnNext.classList.remove('btn-loading');
+        btnNext.disabled = false;
+        // 填充预览数据
+        fillPreview();
+        goToStep(3);
+        Toast.success('简历生成成功');
+      }, 2000);
+    }
+
+    // ===== 填充预览数据 =====
+    function fillPreview() {
+      const name = document.getElementById('inputName').value.trim() || '张三';
+      const school = document.getElementById('inputSchool').value.trim() || 'XX大学 · 计算机科学与技术';
+      const intention = document.getElementById('intention').value.trim() || '产品经理';
+      const phone = document.getElementById('inputPhone').value.trim() || '138****8888';
+      const email = document.getElementById('inputEmail').value.trim() || 'zhangsan@example.com';
+
+      document.getElementById('previewName').textContent = name;
+      document.getElementById('previewIntention').textContent = '求职意向：' + intention;
+      document.getElementById('previewContact').innerHTML = `
+        <span class="resume-contact-item">&#128222; ${escapeHtml(phone)}</span>
+        <span class="resume-contact-item">&#9993; ${escapeHtml(email)}</span>
+      `;
+      document.getElementById('previewEduContent').textContent = school;
+
+      // 渲染项目经历
+      const previewProjectList = document.getElementById('previewProjectList');
+      previewProjectList.innerHTML = '';
+      projects.forEach(proj => {
+        if (!proj.name && !proj.desc) return;
+        const item = document.createElement('div');
+        item.className = 'resume-project-item';
+        const enhancedDesc = starEnhanced[proj.name] || proj.desc || '暂无描述';
+        item.innerHTML = `
+          <div class="resume-project-name">${escapeHtml(proj.name || '未命名项目')}</div>
+          <div class="resume-project-role">${escapeHtml(proj.role || '团队成员')}</div>
+          <div class="resume-project-desc">${escapeHtml(enhancedDesc)}</div>
+        `;
+        previewProjectList.appendChild(item);
+      });
+    }
+
+    // ===== 预览淡入动画 =====
+    function animatePreviewSections() {
+      const sections = document.querySelectorAll('.resume-preview-section');
+      sections.forEach((section, i) => {
+        section.classList.remove('show');
+        setTimeout(() => {
+          section.classList.add('show');
+        }, 150 * i);
+      });
+    }
+
+    // ===== 下载简历 =====
+    function downloadResume() {
+      Toast.info('简历已生成，下载功能即将上线');
+    }
+
+    // ===== 初始化 =====
+    renderProjects();
+    updateStepUI();
+  </script>
+
+</body>
+</html>

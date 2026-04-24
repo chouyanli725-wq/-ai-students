@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JD翻译官 - 建设版</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #F5F5F7;
+  color: #1C1C1E;
+  line-height: 1.6;
+  padding-bottom: 100px;
+}
+.container { max-width: 768px; margin: 0 auto; padding: 0 16px; }
+
+.header {
+  background: #fff;
+  padding: 12px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #F2F2F7;
+}
+.header-content {
+  max-width: 768px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.back-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: #F5F5F7;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.back-btn:hover { background: #E5E5EA; }
+.header-title { font-size: 17px; font-weight: 600; flex: 1; }
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+.job-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.job-logo {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, #4F6EF7, #3B54D6);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #fff;
+}
+.job-meta { flex: 1; }
+.job-name { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.job-company { font-size: 14px; color: #636366; margin-bottom: 6px; }
+.job-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag {
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.tag-blue { background: #EEF1FE; color: #4F6EF7; }
+.tag-orange { background: #FFF4E5; color: #FF9500; }
+.tag-green { background: #E8F9EE; color: #34C759; }
+.tag-red { background: #FFEBEA; color: #FF3B30; }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid #F2F2F7;
+  margin: 0 -20px 20px;
+  padding: 0 20px;
+}
+.tab {
+  flex: 1;
+  padding: 12px 4px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: #8E8E93;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.tab.active {
+  color: #4F6EF7;
+  border-bottom-color: #4F6EF7;
+}
+
+/* Skill Tree */
+.skill-section { margin-bottom: 20px; }
+.skill-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.skill-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #FAFAFA;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+.skill-status {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.status-done { background: #E8F9EE; color: #34C759; }
+.status-warn { background: #FFF4E5; color: #FF9500; }
+.status-undone { background: #FFEBEA; color: #FF3B30; }
+.skill-info { flex: 1; }
+.skill-name { font-size: 14px; font-weight: 500; }
+.skill-desc { font-size: 12px; color: #8E8E93; margin-top: 2px; }
+.skill-action {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.btn-skill-done { background: #E8F9EE; color: #34C759; }
+.btn-skill-warn { background: #4F6EF7; color: #fff; }
+.btn-skill-undone { background: #FFF4E5; color: #FF9500; }
+
+/* Gap Analysis */
+.gap-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 24px;
+  padding: 20px 0;
+}
+.gap-bar-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.gap-bar {
+  width: 60px;
+  border-radius: 6px 6px 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  transition: height 0.5s ease;
+}
+.gap-bar.me { background: linear-gradient(180deg, #4F6EF7, #3B54D6); height: 60px; }
+.gap-bar.need { background: linear-gradient(180deg, #34C759, #2DAF4C); height: 100px; }
+.gap-bar-label { font-size: 12px; color: #636366; }
+
+.gap-list { margin-top: 16px; }
+.gap-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: #FAFAFA;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+.gap-priority {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.prio-high { background: #FFEBEA; color: #FF3B30; }
+.prio-mid { background: #FFF4E5; color: #FF9500; }
+.prio-low { background: #EEF1FE; color: #4F6EF7; }
+.gap-name { font-size: 14px; font-weight: 500; flex: 1; }
+.gap-time { font-size: 12px; color: #8E8E93; }
+
+/* Roadmap */
+.roadmap-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.roadmap-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.roadmap-dot {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #4F6EF7;
+  border: 4px solid #EEF1FE;
+  flex-shrink: 0;
+}
+.roadmap-line {
+  width: 2px;
+  flex: 1;
+  background: #E5E5EA;
+}
+.roadmap-card {
+  flex: 1;
+  background: #FAFAFA;
+  border-radius: 10px;
+  padding: 14px;
+}
+.roadmap-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.roadmap-desc { font-size: 13px; color: #636366; margin-bottom: 8px; }
+.roadmap-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Bottom Bar */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #F2F2F7;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.bottom-bar-inner {
+  max-width: 768px;
+  margin: 0 auto;
+  display: flex;
+  gap: 12px;
+}
+.btn {
+  flex: 1;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+.btn-secondary {
+  background: #F5F5F7;
+  color: #1C1C1E;
+}
+.btn-secondary:hover { background: #E5E5EA; }
+.btn-primary {
+  background: #4F6EF7;
+  color: #fff;
+}
+.btn-primary:hover { background: #3B54D6; }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Progress Ring Small */
+.progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #F2F2F7;
+}
+.progress-info h3 { font-size: 16px; font-weight: 600; }
+.progress-info p { font-size: 13px; color: #8E8E93; margin-top: 2px; }
+.progress-score {
+  font-size: 28px;
+  font-weight: 700;
+  color: #34C759;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-content">
+    <button class="back-btn" onclick="history.back()">&#8592;</button>
+    <div class="header-title">JD翻译官</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card" style="margin-top: 16px;">
+    <div class="job-header">
+      <div class="job-logo">&#127756;</div>
+      <div class="job-meta">
+        <div class="job-name">产品经理</div>
+        <div class="job-company">字节跳动 · 北京</div>
+        <div class="job-tags">
+          <span class="tag tag-blue">互联网</span>
+          <span class="tag tag-orange">全职</span>
+          <span class="tag tag-green">校招</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding-bottom: 16px;">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(0)">技能树</div>
+      <div class="tab" onclick="switchTab(1)">Gap分析</div>
+      <div class="tab" onclick="switchTab(2)">建设路线</div>
+    </div>
+
+    <!-- Tab 1: Skill Tree -->
+    <div class="tab-content active" id="tab0">
+      <div class="progress-header">
+        <div class="progress-info">
+          <h3>&#127919; 技能树完成度</h3>
+          <p>2/4 核心技能已掌握</p>
+        </div>
+        <div class="progress-score">50%</div>
+      </div>
+
+      <div class="skill-section">
+        <div class="skill-section-title">&#128308; 核心技能（必须掌握）</div>
+        <div class="skill-item">
+          <div class="skill-status status-done">&#10003;</div>
+          <div class="skill-info">
+            <div class="skill-name">需求分析</div>
+            <div class="skill-desc">已掌握 · 通过课程学习</div>
+          </div>
+          <button class="skill-action btn-skill-done">已完成</button>
+        </div>
+        <div class="skill-item">
+          <div class="skill-status status-done">&#10003;</div>
+          <div class="skill-info">
+            <div class="skill-name">原型设计</div>
+            <div class="skill-desc">已掌握 · 通过项目实践</div>
+          </div>
+          <button class="skill-action btn-skill-done">已完成</button>
+        </div>
+        <div class="skill-item">
+          <div class="skill-status status-warn">&#9888;</div>
+          <div class="skill-info">
+            <div class="skill-name">数据分析</div>
+            <div class="skill-desc">进行中 · SQL基础待加强</div>
+          </div>
+          <button class="skill-action btn-skill-warn">去学习</button>
+        </div>
+        <div class="skill-item">
+          <div class="skill-status status-undone">&#10007;</div>
+          <div class="skill-info">
+            <div class="skill-name">项目管理</div>
+            <div class="skill-desc">未开始 · 建议先学数据分析</div>
+          </div>
+          <button class="skill-action btn-skill-undone">待解锁</button>
+        </div>
+      </div>
+
+      <div class="skill-section">
+        <div class="skill-section-title">&#128994; 加分技能（提升竞争力）</div>
+        <div class="skill-item">
+          <div class="skill-status status-undone">&#10007;</div>
+          <div class="skill-info">
+            <div class="skill-name">SQL</div>
+            <div class="skill-desc">未开始 · 预计学习1周</div>
+          </div>
+          <button class="skill-action btn-skill-undone">待解锁</button>
+        </div>
+        <div class="skill-item">
+          <div class="skill-status status-undone">&#10007;</div>
+          <div class="skill-info">
+            <div class="skill-name">用户研究</div>
+            <div class="skill-desc">未开始 · 预计学习2周</div>
+          </div>
+          <button class="skill-action btn-skill-undone">待解锁</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Gap Analysis -->
+    <div class="tab-content" id="tab1">
+      <div class="gap-chart">
+        <div class="gap-bar-group">
+          <div class="gap-bar me">60</div>
+          <div class="gap-bar-label">当前能力</div>
+        </div>
+        <div class="gap-bar-group">
+          <div class="gap-bar need">100</div>
+          <div class="gap-bar-label">岗位要求</div>
+        </div>
+      </div>
+      <div style="text-align: center; font-size: 14px; color: #636366; margin-bottom: 16px;">
+        综合差距: <strong style="color: #FF3B30;">40%</strong> · 预计补齐时间: <strong>1个月</strong>
+      </div>
+
+      <div class="section-title" style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">&#128200; 差距清单（按优先级排序）</div>
+      <div class="gap-list">
+        <div class="gap-item">
+          <span class="gap-priority prio-high">高</span>
+          <span class="gap-name">数据分析能力</span>
+          <span class="gap-time">2周</span>
+        </div>
+        <div class="gap-item">
+          <span class="gap-priority prio-high">高</span>
+          <span class="gap-name">项目管理经验</span>
+          <span class="gap-time">3周</span>
+        </div>
+        <div class="gap-item">
+          <span class="gap-priority prio-mid">中</span>
+          <span class="gap-name">SQL查询能力</span>
+          <span class="gap-time">1周</span>
+        </div>
+        <div class="gap-item">
+          <span class="gap-priority prio-low">低</span>
+          <span class="gap-name">用户研究方法</span>
+          <span class="gap-time">2周</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Roadmap -->
+    <div class="tab-content" id="tab2">
+      <div class="section-title" style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">&#128204; 个性化建设路线</div>
+      <div class="roadmap-item">
+        <div class="roadmap-left">
+          <div class="roadmap-dot"></div>
+          <div class="roadmap-line"></div>
+        </div>
+        <div class="roadmap-card">
+          <div class="roadmap-title">阶段1: 补齐数据分析（2周）</div>
+          <div class="roadmap-desc">学习Excel高级功能，掌握基础数据可视化</div>
+          <div class="roadmap-tags">
+            <span class="tag tag-blue">在线课程</span>
+            <span class="tag tag-green">实战练习</span>
+          </div>
+        </div>
+      </div>
+      <div class="roadmap-item">
+        <div class="roadmap-left">
+          <div class="roadmap-dot"></div>
+          <div class="roadmap-line"></div>
+        </div>
+        <div class="roadmap-card">
+          <div class="roadmap-title">阶段2: 学习项目管理（2周）</div>
+          <div class="roadmap-desc">了解敏捷开发流程，实践需求管理</div>
+          <div class="roadmap-tags">
+            <span class="tag tag-blue">阅读书籍</span>
+            <span class="tag tag-orange">小组项目</span>
+          </div>
+        </div>
+      </div>
+      <div class="roadmap-item">
+        <div class="roadmap-left">
+          <div class="roadmap-dot"></div>
+        </div>
+        <div class="roadmap-card">
+          <div class="roadmap-title">阶段3: 完成实战项目（1个月）</div>
+          <div class="roadmap-desc">独立设计一个产品功能，从需求到原型</div>
+          <div class="roadmap-tags">
+            <span class="tag tag-green">作品集</span>
+            <span class="tag tag-orange">可写进简历</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <div class="bottom-bar-inner">
+    <button class="btn btn-secondary" onclick="history.back()">换个岗位</button>
+    <button class="btn btn-primary" onclick="showToast('已添加到建设路线！')">加入建设路线</button>
+  </div>
+</div>
+
+<script>
+function switchTab(idx) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-content').forEach((c, i) => c.classList.toggle('active', i === idx));
+}
+function showToast(msg) {
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;z-index:200;animation:fadeInUp 0.3s ease;';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2000);
+}
+</script>
+
+</body>
+</html>

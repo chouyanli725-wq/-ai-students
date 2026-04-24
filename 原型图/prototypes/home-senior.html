@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大学生AI求职助手 - 首页（冲刺期）</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #F5F5F7;
+  color: #1C1C1E;
+  line-height: 1.6;
+  padding-bottom: 80px;
+}
+.container { max-width: 768px; margin: 0 auto; padding: 0 16px; }
+
+.header {
+  background: #fff;
+  padding: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #F2F2F7;
+}
+.header-content {
+  max-width: 768px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.welcome-text { font-size: 18px; font-weight: 600; }
+.stage-tag {
+  background: #EEF1FE;
+  color: #4F6EF7;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+/* Funnel Chart */
+.funnel-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 0;
+}
+.funnel-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.funnel-bar-inner {
+  border-radius: 6px 6px 0 0;
+  min-width: 60px;
+  transition: all 0.5s ease-out;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+}
+.funnel-bar-label {
+  font-size: 12px;
+  color: #636366;
+  text-align: center;
+}
+.bar-1 { height: 120px; background: linear-gradient(180deg, #4F6EF7 0%, #3B54D6 100%); width: 80px; }
+.bar-2 { height: 80px; background: linear-gradient(180deg, #5AC8FA 0%, #4F6EF7 100%); width: 70px; }
+.bar-3 { height: 50px; background: linear-gradient(180deg, #34C759 0%, #2DAF4C 100%); width: 60px; }
+.bar-4 { height: 30px; background: linear-gradient(180deg, #FF9500 0%, #E68600 100%); width: 50px; }
+
+/* Interview Card */
+.interview-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: #FAFAFA;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.interview-card:hover { background: #F0F0F5; }
+.interview-date {
+  text-align: center;
+  min-width: 50px;
+}
+.interview-date .day { font-size: 22px; font-weight: 700; color: #4F6EF7; }
+.interview-date .week { font-size: 11px; color: #8E8E93; }
+.interview-info { flex: 1; }
+.interview-info .company { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+.interview-info .position { font-size: 13px; color: #636366; margin-bottom: 4px; }
+.interview-info .time { font-size: 12px; color: #8E8E93; }
+.interview-tag {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.tag-blue { background: #EEF1FE; color: #4F6EF7; }
+.tag-green { background: #E8F9EE; color: #34C759; }
+.tag-orange { background: #FFF4E5; color: #FF9500; }
+.btn-small {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-primary-small { background: #4F6EF7; color: #fff; }
+.btn-primary-small:hover { background: #3B54D6; }
+
+/* Job Card */
+.job-card {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  background: #fff;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
+}
+.job-card:hover { border-color: #4F6EF7; }
+.job-logo {
+  width: 48px; height: 48px;
+  background: #EEF1FE;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.job-content { flex: 1; }
+.job-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 4px;
+}
+.job-title { font-size: 15px; font-weight: 600; }
+.match-score {
+  font-size: 18px;
+  font-weight: 700;
+  color: #34C759;
+}
+.job-company { font-size: 13px; color: #636366; margin-bottom: 8px; }
+.job-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.job-match-reason {
+  font-size: 12px;
+  color: #8E8E93;
+  background: #F5F5F7;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 24px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.update-time {
+  font-size: 12px;
+  color: #8E8E93;
+  text-align: right;
+  margin-top: 8px;
+}
+
+/* Tab Bar */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #F2F2F7;
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 16px;
+  cursor: pointer;
+  color: #8E8E93;
+  transition: color 0.2s ease;
+}
+.tab-item.active { color: #4F6EF7; }
+.tab-item .tab-icon { font-size: 22px; }
+.tab-item .tab-label { font-size: 11px; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 200;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeInUp 0.5s ease forwards; }
+.delay-1 { animation-delay: 0.1s; opacity: 0; }
+.delay-2 { animation-delay: 0.2s; opacity: 0; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-content">
+    <div class="welcome-text">冲刺阶段，保持节奏！</div>
+    <div class="stage-tag">冲刺期</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Funnel Stats -->
+  <div class="card animate-in" style="margin-top: 16px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3 style="font-size: 16px; font-weight: 600;">投递漏斗</h3>
+      <span style="font-size: 13px; color: #4F6EF7; cursor: pointer;" onclick="showToast('查看详细数据')">查看详情</span>
+    </div>
+    <div class="funnel-chart">
+      <div class="funnel-bar">
+        <div class="funnel-bar-inner bar-1">32</div>
+        <div class="funnel-bar-label">已投递</div>
+      </div>
+      <div class="funnel-bar">
+        <div class="funnel-bar-inner bar-2">12</div>
+        <div class="funnel-bar-label">简历通过</div>
+      </div>
+      <div class="funnel-bar">
+        <div class="funnel-bar-inner bar-3">5</div>
+        <div class="funnel-bar-label">面试中</div>
+      </div>
+      <div class="funnel-bar">
+        <div class="funnel-bar-inner bar-4">2</div>
+        <div class="funnel-bar-label">待回复</div>
+      </div>
+    </div>
+    <div class="update-time">更新于 2小时前</div>
+  </div>
+
+  <!-- Upcoming Interviews -->
+  <div class="section-title animate-in delay-1">
+    <span>Upcoming 面试</span>
+    <span style="font-size: 13px; color: #4F6EF7; font-weight: 400; cursor: pointer;">查看日历</span>
+  </div>
+
+  <div class="animate-in delay-1">
+    <div class="interview-card">
+      <div class="interview-date">
+        <div class="day">18</div>
+        <div class="week">明天</div>
+      </div>
+      <div class="interview-info">
+        <div class="company">字节跳动</div>
+        <div class="position">产品经理</div>
+        <div class="time">14:00 · 线上视频面试</div>
+      </div>
+      <span class="interview-tag tag-blue">二面</span>
+      <button class="btn-small btn-primary-small" onclick="event.stopPropagation(); goToMockInterview('字节跳动', '产品经理')">模拟训练</button>
+    </div>
+    <div class="interview-card">
+      <div class="interview-date">
+        <div class="day">20</div>
+        <div class="week">周日</div>
+      </div>
+      <div class="interview-info">
+        <div class="company">美团</div>
+        <div class="position">产品运营</div>
+        <div class="time">10:00 · 现场面试</div>
+      </div>
+      <span class="interview-tag tag-green">一面</span>
+      <button class="btn-small btn-primary-small" onclick="event.stopPropagation(); goToMockInterview('美团', '产品运营')">模拟训练</button>
+    </div>
+    <div class="interview-card">
+      <div class="interview-date">
+        <div class="day">22</div>
+        <div class="week">下周二</div>
+      </div>
+      <div class="interview-info">
+        <div class="company">腾讯</div>
+        <div class="position">产品经理</div>
+        <div class="time">15:30 · 线上视频面试</div>
+      </div>
+      <span class="interview-tag tag-orange">HR面</span>
+      <button class="btn-small btn-primary-small" onclick="event.stopPropagation(); goToMockInterview('腾讯', '产品经理')">模拟训练</button>
+    </div>
+  </div>
+
+  <!-- Recommended Jobs -->
+  <div class="section-title animate-in delay-2">高匹配岗位</div>
+
+  <div class="animate-in delay-2">
+    <div class="job-card" onclick="showToast('查看岗位详情')">
+      <div class="job-logo">&#127756;</div>
+      <div class="job-content">
+        <div class="job-header">
+          <span class="job-title">产品经理（实习）</span>
+          <span class="match-score">82%</span>
+        </div>
+        <div class="job-company">腾讯 · 深圳</div>
+        <div class="job-tags">
+          <span class="interview-tag tag-blue">全职</span>
+          <span class="interview-tag tag-green">本科</span>
+          <span class="interview-tag tag-orange">产品</span>
+        </div>
+        <div class="job-match-reason">你的项目经历高度匹配该岗位</div>
+      </div>
+    </div>
+    <div class="job-card" onclick="showToast('查看岗位详情')">
+      <div class="job-logo" style="background: #E8F9EE;">&#127790;</div>
+      <div class="job-content">
+        <div class="job-header">
+          <span class="job-title">产品运营</span>
+          <span class="match-score">76%</span>
+        </div>
+        <div class="job-company">阿里巴巴 · 杭州</div>
+        <div class="job-tags">
+          <span class="interview-tag tag-blue">全职</span>
+          <span class="interview-tag tag-green">本科</span>
+          <span class="interview-tag tag-orange">运营</span>
+        </div>
+        <div class="job-match-reason">数据分析能力匹配度高</div>
+      </div>
+    </div>
+    <div class="job-card" onclick="showToast('查看岗位详情')">
+      <div class="job-logo" style="background: #FFF4E5;">&#128663;</div>
+      <div class="job-content">
+        <div class="job-header">
+          <span class="job-title">用户研究员</span>
+          <span class="match-score">71%</span>
+        </div>
+        <div class="job-company">字节跳动 · 北京</div>
+        <div class="job-tags">
+          <span class="interview-tag tag-blue">全职</span>
+          <span class="interview-tag tag-green">本科</span>
+          <span class="interview-tag tag-orange">用研</span>
+        </div>
+        <div class="job-match-reason">调研经验与该岗位契合</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Bottom Tab Bar -->
+<div class="tab-bar">
+  <div class="tab-item active">
+    <div class="tab-icon">&#127968;</div>
+    <div class="tab-label">首页</div>
+  </div>
+  <div class="tab-item" onclick="window.location.href='jd-translator.html'">
+    <div class="tab-icon">&#128188;</div>
+    <div class="tab-label">投递</div>
+  </div>
+  <div class="tab-item" onclick="window.location.href='mock-interview.html'">
+    <div class="tab-icon">&#127908;</div>
+    <div class="tab-label">面试</div>
+  </div>
+  <div class="tab-item" onclick="window.location.href='profile.html'">
+    <div class="tab-icon">&#128100;</div>
+    <div class="tab-label">我的</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function goToMockInterview(company, position) {
+  showToast('进入AI模拟面试：' + company + ' · ' + position);
+  setTimeout(() => {
+    window.location.href = 'mock-interview.html?company=' + encodeURIComponent(company) + '&position=' + encodeURIComponent(position);
+  }, 500);
+}
+
+document.querySelectorAll('.tab-item').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>
